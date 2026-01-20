@@ -5,7 +5,7 @@
     - [x] Rename package.json name fields (root and frontend)
     - [x] Update root README.md
     - [x] Update frontend translation files (i18n)
-    - [x] Perform global string replacement (AutoOpenCode -> AutoOpenCode, etc.)
+    - [x] Perform global string replacement (Auto-Claude -> AutoOpenCode, etc.)
     - [x] Rename directories and files containing 'opencode'
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Rebranding' (Protocol in workflow.md)
 
@@ -16,7 +16,7 @@
     - [x] Update environment variable passthrough for multiple providers
 - [x] Task: Terminal/Agent Execution Swap
     - [x] Locate and modify terminal/agent execution logic to use 'opencode' CLI
-    - [x] Update MCP server definitions for 'AutoOpenCode'
+    - [x] Create drop-in replacement SDK `opencode_agent_sdk` using ACP protocol
 - [x] Task: Verification
     - [x] Verify 'opencode auth list' integration
     - [x] Verify basic 'opencode' command execution from within the app
