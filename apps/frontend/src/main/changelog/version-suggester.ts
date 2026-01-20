@@ -12,7 +12,7 @@ interface VersionSuggestion {
 }
 
 /**
- * AI-powered version bump suggester using Claude SDK with haiku model
+ * AI-powered version bump suggester using OpenCode SDK with haiku model
  * Analyzes commits to intelligently suggest semantic version bumps
  */
 export class VersionSuggester {
@@ -20,7 +20,7 @@ export class VersionSuggester {
 
   constructor(
     private pythonPath: string,
-    private claudePath: string,
+    private opencodePath: string,
     private autoBuildSourcePath: string,
     debugEnabled: boolean
   ) {
@@ -45,7 +45,7 @@ export class VersionSuggester {
       currentVersion
     });
 
-    // Build prompt for Claude to analyze commits
+    // Build prompt for OpenCode to analyze commits
     const prompt = this.buildPrompt(commits, currentVersion);
     const script = this.createAnalysisScript(prompt);
 
@@ -97,7 +97,7 @@ export class VersionSuggester {
   }
 
   /**
-   * Build prompt for Claude to analyze commits and suggest version bump
+   * Build prompt for OpenCode to analyze commits and suggest version bump
    */
   private buildPrompt(commits: GitCommit[], currentVersion: string): string {
     const commitSummary = commits
@@ -125,7 +125,7 @@ Respond with ONLY a JSON object in this exact format (no markdown, no extra text
   }
 
   /**
-   * Create Python script to run Claude analysis
+   * Create Python script to run OpenCode analysis
    */
   private createAnalysisScript(prompt: string): string {
     // Escape the prompt for Python string literal
@@ -143,7 +143,7 @@ prompt = "${escapedPrompt}"
 
 try:
     result = subprocess.run(
-        ["${this.claudePath}", "chat", "--model", "haiku", "--prompt", prompt],
+        ["${this.opencodePath}", "chat", "--model", "haiku", "--prompt", prompt],
         capture_output=True,
         text=True,
         check=True
@@ -162,7 +162,7 @@ except Exception as e:
    * Parse AI response to extract version suggestion
    */
   private parseAIResponse(output: string, currentVersion: string): VersionSuggestion {
-    // Extract JSON from output (Claude might wrap it in markdown or other text)
+    // Extract JSON from output (OpenCode might wrap it in markdown or other text)
     const jsonMatch = output.match(/\{[\s\S]*"bumpType"[\s\S]*"reason"[\s\S]*\}/);
     if (!jsonMatch) {
       throw new Error('No JSON found in AI response');
@@ -219,13 +219,13 @@ except Exception as e:
     // even when app is launched from Finder/Dock
     const augmentedEnv = getAugmentedEnv();
 
-    // Get active Claude profile environment
+    // Get active OpenCode profile environment
     const profileEnv = getProfileEnv();
 
     const spawnEnv: Record<string, string> = {
       ...augmentedEnv,
       ...profileEnv,
-      // Ensure critical env vars are set for claude CLI
+      // Ensure critical env vars are set for opencode CLI
       ...(isWindows ? { USERPROFILE: homeDir } : { HOME: homeDir }),
       USER: process.env.USER || process.env.USERNAME || 'user',
       PYTHONUNBUFFERED: '1',

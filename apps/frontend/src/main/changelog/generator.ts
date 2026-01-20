@@ -17,7 +17,7 @@ import { getAugmentedEnv } from '../env-utils';
 
 /**
  * Core changelog generation logic
- * Handles AI generation via Claude CLI subprocess
+ * Handles AI generation via OpenCode CLI subprocess
  */
 export class ChangelogGenerator extends EventEmitter {
   private generationProcesses: Map<string, ReturnType<typeof spawn>> = new Map();
@@ -25,7 +25,7 @@ export class ChangelogGenerator extends EventEmitter {
 
   constructor(
     private pythonPath: string,
-    private claudePath: string,
+    private opencodePath: string,
     private autoBuildSourcePath: string,
     private autoBuildEnv: Record<string, string>,
     debugEnabled: boolean
@@ -41,7 +41,7 @@ export class ChangelogGenerator extends EventEmitter {
   }
 
   /**
-   * Generate changelog using Claude AI
+   * Generate changelog using OpenCode AI
    * Supports multiple source modes: tasks (specs), git-history, or branch-diff
    */
   async generate(
@@ -126,13 +126,13 @@ export class ChangelogGenerator extends EventEmitter {
     });
 
     // Create Python script
-    const script = createGenerationScript(prompt, this.claudePath);
+    const script = createGenerationScript(prompt, this.opencodePath);
     this.debug('Python script created', { scriptLength: script.length });
 
     this.emitProgress(projectId, {
       stage: 'generating',
       progress: 30,
-      message: 'Generating changelog with Claude AI...'
+      message: 'Generating changelog with OpenCode AI...'
     });
 
     const startTime = Date.now();
@@ -251,19 +251,19 @@ export class ChangelogGenerator extends EventEmitter {
     // even when app is launched from Finder/Dock
     const augmentedEnv = getAugmentedEnv();
 
-    // Get active Claude profile environment (OAuth token preferred, falls back to CLAUDE_CONFIG_DIR)
+    // Get active OpenCode profile environment (OAuth token preferred, falls back to OPENCODE_CONFIG_DIR)
     const profileEnv = getProfileEnv();
     this.debug('Active profile environment', {
-      hasOAuthToken: !!profileEnv.CLAUDE_CODE_OAUTH_TOKEN,
-      hasConfigDir: !!profileEnv.CLAUDE_CONFIG_DIR,
-      authMethod: profileEnv.CLAUDE_CODE_OAUTH_TOKEN ? 'oauth-token' : (profileEnv.CLAUDE_CONFIG_DIR ? 'config-dir' : 'default')
+      hasOAuthToken: !!profileEnv.OPENCODE_AUTH_TOKEN,
+      hasConfigDir: !!profileEnv.OPENCODE_CONFIG_DIR,
+      authMethod: profileEnv.OPENCODE_AUTH_TOKEN ? 'oauth-token' : (profileEnv.OPENCODE_CONFIG_DIR ? 'config-dir' : 'default')
     });
 
     const spawnEnv: Record<string, string> = {
       ...augmentedEnv,
       ...this.autoBuildEnv,
-      ...profileEnv, // Include active Claude profile config
-      // Ensure critical env vars are set for claude CLI
+      ...profileEnv, // Include active OpenCode profile config
+      // Ensure critical env vars are set for opencode CLI
       // Use USERPROFILE on Windows, HOME on Unix
       ...(isWindows ? { USERPROFILE: homeDir } : { HOME: homeDir }),
       USER: process.env.USER || process.env.USERNAME || 'user',
@@ -276,7 +276,7 @@ export class ChangelogGenerator extends EventEmitter {
       HOME: spawnEnv.HOME,
       USER: spawnEnv.USER,
       pathDirs: spawnEnv.PATH?.split(path.delimiter).length,
-      authMethod: spawnEnv.CLAUDE_CODE_OAUTH_TOKEN ? 'oauth-token' : (spawnEnv.CLAUDE_CONFIG_DIR ? `config-dir:${spawnEnv.CLAUDE_CONFIG_DIR}` : 'default')
+      authMethod: spawnEnv.OPENCODE_AUTH_TOKEN ? 'oauth-token' : (spawnEnv.OPENCODE_CONFIG_DIR ? `config-dir:${spawnEnv.OPENCODE_CONFIG_DIR}` : 'default')
     });
 
     return spawnEnv;

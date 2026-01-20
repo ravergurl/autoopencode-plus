@@ -9,7 +9,7 @@ import { IPC_CHANNELS } from '../../../shared/constants';
 import type { IPCResult } from '../../../shared/types';
 import { getAugmentedEnv, findExecutable } from '../../env-utils';
 import { getIsolatedGitEnv } from '../../utils/git-isolation';
-import { openTerminalWithCommand } from '../claude-code-handlers';
+import { openTerminalWithCommand } from '../opencode-handlers';
 import type { GitLabAuthStartResult } from './types';
 
 const DEFAULT_GITLAB_URL = 'https://gitlab.com';

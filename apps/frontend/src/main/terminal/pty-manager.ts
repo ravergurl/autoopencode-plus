@@ -9,7 +9,7 @@ import { existsSync } from 'fs';
 import type { TerminalProcess, WindowGetter, WindowsShellType } from './types';
 import { isWindows, getWindowsShellPaths } from '../platform';
 import { IPC_CHANNELS } from '../../shared/constants';
-import { getClaudeProfileManager } from '../claude-profile-manager';
+import { getOpenCodeProfileManager } from '../opencode-profile-manager';
 import { readSettingsFile } from '../settings-utils';
 import { debugLog, debugError } from '../../shared/utils/debug-logger';
 import type { SupportedTerminal } from '../../shared/types/settings';
@@ -143,12 +143,12 @@ export function spawnPtyProcess(
 
   debugLog('[PtyManager] Spawning shell:', shell, shellArgs, '(preferred:', preferredTerminal || 'system', ', shellType:', shellType, ')');
 
-  // Create a clean environment without DEBUG to prevent Claude Code from
+  // Create a clean environment without DEBUG to prevent OpenCode CLI from
   // enabling debug mode when the Electron app is run in development mode.
-  // Also remove ANTHROPIC_API_KEY to ensure Claude Code uses OAuth tokens
-  // (CLAUDE_CODE_OAUTH_TOKEN from profileEnv) instead of API keys that may
-  // be present in the shell environment. Without this, Claude Code would
-  // show "Claude API" instead of "Claude Max" when ANTHROPIC_API_KEY is set.
+  // Also remove ANTHROPIC_API_KEY to ensure OpenCode CLI uses OAuth tokens
+  // (OPENCODE_AUTH_TOKEN from profileEnv) instead of API keys that may
+  // be present in the shell environment. Without this, OpenCode CLI would
+  // show "OpenCode API" instead of "OpenCode Max" when ANTHROPIC_API_KEY is set.
   const { DEBUG: _DEBUG, ANTHROPIC_API_KEY: _ANTHROPIC_API_KEY, ...cleanEnv } = process.env;
 
   const ptyProcess = pty.spawn(shell, shellArgs, {
@@ -352,9 +352,9 @@ export function killPty(terminal: TerminalProcess, waitForExit?: boolean): Promi
 }
 
 /**
- * Get the active Claude profile environment variables
+ * Get the active OpenCode profile environment variables
  */
 export function getActiveProfileEnv(): Record<string, string> {
-  const profileManager = getClaudeProfileManager();
+  const profileManager = getOpenCodeProfileManager();
   return profileManager.getActiveProfileEnv();
 }

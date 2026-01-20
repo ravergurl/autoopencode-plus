@@ -55,7 +55,7 @@ import { GitHubSetupModal } from './components/GitHubSetupModal';
 import { useProjectStore, loadProjects, addProject, initializeProject, removeProject } from './stores/project-store';
 import { useTaskStore, loadTasks } from './stores/task-store';
 import { useSettingsStore, loadSettings, loadProfiles } from './stores/settings-store';
-import { useClaudeProfileStore } from './stores/claude-profile-store';
+import { useOpenCodeProfileStore } from './stores/opencode-profile-store';
 import { useTerminalStore, restoreTerminalSessions } from './stores/terminal-store';
 import { initializeGitHubListeners } from './stores/github';
 import { initDownloadProgressListener } from './stores/download-store';
@@ -126,8 +126,8 @@ export function App() {
   // API Profile state
   const profiles = useSettingsStore((state) => state.profiles);
 
-  // Claude Profile state (OAuth)
-  const claudeProfiles = useClaudeProfileStore((state) => state.profiles);
+  // OpenCode Profile state (OAuth)
+  const opencodeProfiles = useOpenCodeProfileStore((state) => state.profiles);
 
   // UI State
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
@@ -148,7 +148,7 @@ export function App() {
   const [skippedInitProjectId, setSkippedInitProjectId] = useState<string | null>(null);
   const [showAddProjectModal, setShowAddProjectModal] = useState(false);
 
-  // GitHub setup state (shown after Auto Claude init)
+  // GitHub setup state (shown after AutoOpenCode init)
   const [showGitHubSetup, setShowGitHubSetup] = useState(false);
   const [gitHubSetupProject, setGitHubSetupProject] = useState<Project | null>(null);
 
@@ -254,7 +254,7 @@ export function App() {
     // Check if either auth method is configured
     // API profiles: if profiles exist, auth is configured (user has gone through setup)
     const hasAPIProfileConfigured = profiles.length > 0;
-    const hasOAuthConfigured = claudeProfiles.some(p =>
+    const hasOAuthConfigured = opencodeProfiles.some(p =>
       p.oauthToken || (p.isDefault && p.configDir)
     );
     const hasAnyAuth = hasAPIProfileConfigured || hasOAuthConfigured;
@@ -265,7 +265,7 @@ export function App() {
         !hasAnyAuth) {
       setIsOnboardingWizardOpen(true);
     }
-  }, [settingsHaveLoaded, settings.onboardingCompleted, profiles, claudeProfiles]);
+  }, [settingsHaveLoaded, settings.onboardingCompleted, profiles, opencodeProfiles]);
 
   // Sync i18n language with settings
   const { t, i18n } = useTranslation('dialogs');
@@ -313,7 +313,7 @@ export function App() {
     setInitError(null);
   }, [selectedProjectId]);
 
-  // Check if selected project needs initialization (e.g., .auto-claude folder was deleted)
+  // Check if selected project needs initialization (e.g., .AutoOpenCode folder was deleted)
   useEffect(() => {
     // Don't show dialog while initialization is in progress
     if (isInitializing) return;
@@ -686,7 +686,7 @@ export function App() {
       } else {
         // Initialization failed - show error but keep dialog open
         console.warn('[InitDialog] Initialization failed, showing error');
-        const errorMessage = result?.error || 'Failed to initialize Auto Claude. Please try again.';
+        const errorMessage = result?.error || 'Failed to initialize AutoOpenCode. Please try again.';
         setInitError(errorMessage);
         setIsInitializing(false);
       }
@@ -709,10 +709,10 @@ export function App() {
 
     try {
       // NOTE: settings.githubToken is a GitHub access token (from gh CLI),
-      // NOT a Claude Code OAuth token. They are different things:
+      // NOT a OpenCode CLI OAuth token. They are different things:
       // - GitHub token: for GitHub API access (repo operations)
-      // - Claude token: for Claude AI access (run.py, roadmap, etc.)
-      // The user needs to separately authenticate with Claude using 'claude setup-token'
+      // - OpenCode token: for OpenCode AI access (run.py, roadmap, etc.)
+      // The user needs to separately authenticate with OpenCode using 'opencode auth login'
 
       // Update project env config with GitHub settings
       await window.electronAPI.updateProjectEnv(gitHubSetupProject.id, {
@@ -951,7 +951,7 @@ export function App() {
           onProjectAdded={handleProjectAdded}
         />
 
-        {/* Initialize Auto Claude Dialog */}
+        {/* Initialize AutoOpenCode Dialog */}
         <Dialog open={showInitDialog} onOpenChange={(open) => {
           console.warn('[InitDialog] onOpenChange called', { open, pendingProject: !!pendingProject, isInitializing, initSuccess });
           // Only trigger skip if user manually closed the dialog
@@ -1030,7 +1030,7 @@ export function App() {
           </DialogContent>
         </Dialog>
 
-        {/* GitHub Setup Modal - shows after Auto Claude init to configure GitHub */}
+        {/* GitHub Setup Modal - shows after AutoOpenCode init to configure GitHub */}
         {gitHubSetupProject && (
           <GitHubSetupModal
             open={showGitHubSetup}
@@ -1069,7 +1069,7 @@ export function App() {
           </DialogContent>
         </Dialog>
 
-        {/* Rate Limit Modal - shows when Claude Code hits usage limits (terminal) */}
+        {/* Rate Limit Modal - shows when OpenCode CLI hits usage limits (terminal) */}
         <RateLimitModal />
 
         {/* SDK Rate Limit Modal - shows when SDK/CLI operations hit limits (changelog, tasks, etc.) */}

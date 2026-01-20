@@ -35,7 +35,7 @@ import {
   SelectValue
 } from './ui/select';
 import { GitHubOAuthFlow } from './project-settings/GitHubOAuthFlow';
-import { ClaudeOAuthFlow } from './project-settings/ClaudeOAuthFlow';
+import { OpenCodeOAuthFlow } from './project-settings/OpenCodeOAuthFlow';
 import type { Project, ProjectSettings } from '../../shared/types';
 
 interface GitHubSetupModalProps {
@@ -46,14 +46,14 @@ interface GitHubSetupModalProps {
   onSkip?: () => void;
 }
 
-type SetupStep = 'github-auth' | 'claude-auth' | 'repo-confirm' | 'repo' | 'branch' | 'complete';
+type SetupStep = 'github-auth' | 'opencode-auth' | 'repo-confirm' | 'repo' | 'branch' | 'complete';
 
 /**
- * Setup Modal - Required setup flow after Auto Claude initialization
+ * Setup Modal - Required setup flow after AutoOpenCode initialization
  *
  * Flow:
  * 1. Authenticate with GitHub (via gh CLI OAuth) - for repo operations
- * 2. Authenticate with Claude (via claude CLI OAuth) - for AI features
+ * 2. Authenticate with OpenCode (via opencode CLI OAuth) - for AI features
  * 3. Detect/confirm repository
  * 4. Select base branch for tasks (with recommended default)
  */
@@ -119,27 +119,27 @@ export function GitHubSetupModal({
           const ghTokenResult = await window.electronAPI.getGitHubToken();
           const hasGitHubAuth = ghTokenResult.success && ghTokenResult.data?.token;
 
-          // Check for existing Claude authentication
-          const profilesResult = await window.electronAPI.getClaudeProfiles();
-          let hasClaudeAuth = false;
+          // Check for existing OpenCode authentication
+          const profilesResult = await window.electronAPI.getOpenCodeProfiles();
+          let hasOpenCodeAuth = false;
           if (profilesResult.success && profilesResult.data) {
             const activeProfile = profilesResult.data.profiles.find(
               (p) => p.id === profilesResult.data!.activeProfileId
             );
-            hasClaudeAuth = !!(activeProfile?.oauthToken || (activeProfile?.isDefault && activeProfile?.configDir));
+            hasOpenCodeAuth = !!(activeProfile?.oauthToken || (activeProfile?.isDefault && activeProfile?.configDir));
           }
 
           // Determine starting step based on existing auth
-          if (hasGitHubAuth && hasClaudeAuth) {
+          if (hasGitHubAuth && hasOpenCodeAuth) {
             // Both authenticated, go directly to repo detection
             setGithubToken(ghTokenResult.data!.token);
             // detectRepository will be called and set the step
             setStep('repo'); // Temporary, detectRepository will update
             await detectRepository();
           } else if (hasGitHubAuth) {
-            // Only GitHub authenticated, go to Claude auth
+            // Only GitHub authenticated, go to OpenCode auth
             setGithubToken(ghTokenResult.data!.token);
-            setStep('claude-auth');
+            setStep('opencode-auth');
           } else {
             // No auth, start from beginning
             setStep('github-auth');
@@ -245,32 +245,32 @@ export function GitHubSetupModal({
   const handleGitHubAuthSuccess = async (token: string) => {
     setGithubToken(token);
 
-    // Check if Claude is already authenticated before showing auth step
+    // Check if OpenCode is already authenticated before showing auth step
     try {
-      const profilesResult = await window.electronAPI.getClaudeProfiles();
+      const profilesResult = await window.electronAPI.getOpenCodeProfiles();
       if (profilesResult.success && profilesResult.data) {
         const activeProfile = profilesResult.data.profiles.find(
           (p) => p.id === profilesResult.data!.activeProfileId
         );
         // Check if active profile has authentication (oauthToken or default with configDir)
         if (activeProfile?.oauthToken || (activeProfile?.isDefault && activeProfile?.configDir)) {
-          // Already authenticated, skip Claude auth and go directly to repo detection
+          // Already authenticated, skip OpenCode auth and go directly to repo detection
           await detectRepository();
           return;
         }
       }
     } catch (err) {
-      console.error('Failed to check Claude profiles:', err);
-      // On error, fall through to show Claude auth step
+      console.error('Failed to check OpenCode profiles:', err);
+      // On error, fall through to show OpenCode auth step
     }
 
-    // Not authenticated, show Claude auth step
-    setStep('claude-auth');
+    // Not authenticated, show OpenCode auth step
+    setStep('opencode-auth');
   };
 
-  // Handle Claude OAuth success
-  const handleClaudeAuthSuccess = async () => {
-    // Claude token is already saved to active profile by the OAuth flow
+  // Handle OpenCode OAuth success
+  const handleOpenCodeAuthSuccess = async () => {
+    // OpenCode token is already saved to active profile by the OAuth flow
     // Move to repo detection
     await detectRepository();
   };
@@ -398,22 +398,22 @@ export function GitHubSetupModal({
           </>
         );
 
-      case 'claude-auth':
+      case 'opencode-auth':
         return (
           <>
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <Key className="h-5 w-5" />
-                {t('githubSetup.claudeTitle')}
+                {t('githubSetup.opencodeTitle')}
               </DialogTitle>
               <DialogDescription>
-                {t('githubSetup.claudeDescription')}
+                {t('githubSetup.opencodeDescription')}
               </DialogDescription>
             </DialogHeader>
 
             <div className="py-4">
-              <ClaudeOAuthFlow
-                onSuccess={handleClaudeAuthSuccess}
+              <OpenCodeOAuthFlow
+                onSuccess={handleOpenCodeAuthSuccess}
                 onCancel={onSkip}
               />
             </div>
@@ -734,7 +734,7 @@ export function GitHubSetupModal({
                 Select Base Branch
               </DialogTitle>
               <DialogDescription>
-                Choose which branch Auto Claude should use as the base for creating task branches.
+                Choose which branch AutoOpenCode should use as the base for creating task branches.
               </DialogDescription>
             </DialogHeader>
 
@@ -787,7 +787,7 @@ export function GitHubSetupModal({
                 </Select>
                 <p className="text-xs text-muted-foreground">
                   All tasks will be created from branches like{' '}
-                  <code className="px-1 bg-muted rounded">auto-claude/task-name</code>
+                  <code className="px-1 bg-muted rounded">AutoOpenCode/task-name</code>
                   {selectedBranch && (
                     <> based on <code className="px-1 bg-muted rounded">{selectedBranch}</code></>
                   )}
@@ -801,7 +801,7 @@ export function GitHubSetupModal({
                   <div className="text-xs text-muted-foreground">
                     <p className="font-medium text-foreground">Why select a branch?</p>
                     <p className="mt-1">
-                      Auto Claude creates isolated workspaces for each task. Selecting the right base branch ensures
+                      AutoOpenCode creates isolated workspaces for each task. Selecting the right base branch ensures
                       your tasks start with the latest code from your main development line.
                     </p>
                   </div>
@@ -847,7 +847,7 @@ export function GitHubSetupModal({
                 <CheckCircle2 className="h-8 w-8 text-success" />
               </div>
               <p className="text-sm text-muted-foreground text-center">
-                Auto Claude is ready to use! You can now create tasks that will be
+                AutoOpenCode is ready to use! You can now create tasks that will be
                 automatically based on <code className="px-1 bg-muted rounded">{selectedBranch}</code>.
               </p>
             </div>
@@ -867,11 +867,11 @@ export function GitHubSetupModal({
     if (step === 'complete') return null;
 
     // Map steps to progress indices
-    // Auth steps (github-auth, claude-auth, repo) = 0
+    // Auth steps (github-auth, opencode-auth, repo) = 0
     // Config steps (branch) = 1
     const currentIndex =
       step === 'github-auth' ? 0 :
-      step === 'claude-auth' ? 0 :
+      step === 'opencode-auth' ? 0 :
       step === 'repo' ? 0 :
       1;
 

@@ -144,7 +144,7 @@ export function useXterm({ terminalId, onCommandEnter, onResize, onDimensionsRea
       const isMod = event.metaKey || event.ctrlKey;
 
       // Handle SHIFT+Enter for multi-line input (send newline character)
-      // This matches VS Code/Cursor behavior for multi-line input in Claude Code
+      // This matches VS Code/Cursor behavior for multi-line input in OpenCode CLI
       if (event.key === 'Enter' && event.shiftKey && !isMod && event.type === 'keydown') {
         // Send ESC + newline - same as OPTION+Enter which works for multi-line
         xterm.input('\x1b\n');

@@ -60,11 +60,11 @@ import type {
   OtherWorktreeInfo,
 } from './terminal';
 import type {
-  ClaudeProfileSettings,
-  ClaudeProfile,
-  ClaudeAutoSwitchSettings,
-  ClaudeAuthResult,
-  ClaudeUsageSnapshot,
+  OpenCodeProfileSettings,
+  OpenCodeProfile,
+  OpenCodeAutoSwitchSettings,
+  OpenCodeAuthResult,
+  OpenCodeUsageSnapshot,
   TerminalProfileChangedEvent
 } from './agent';
 import type { AppSettings, SourceEnvConfig, SourceEnvCheckResult } from './settings';
@@ -196,7 +196,7 @@ export interface ElectronAPI {
   destroyTerminal: (id: string) => Promise<IPCResult>;
   sendTerminalInput: (id: string, data: string) => void;
   resizeTerminal: (id: string, cols: number, rows: number) => void;
-  invokeClaudeInTerminal: (id: string, cwd?: string) => void;
+  invokeOpenCodeInTerminal: (id: string, cwd?: string) => void;
   generateTerminalName: (command: string, cwd?: string) => Promise<IPCResult<string>>;
   setTerminalTitle: (id: string, title: string) => void;
   setTerminalWorktreeConfig: (id: string, config: TerminalWorktreeConfig | undefined) => void;
@@ -205,8 +205,8 @@ export interface ElectronAPI {
   getTerminalSessions: (projectPath: string) => Promise<IPCResult<TerminalSession[]>>;
   restoreTerminalSession: (session: TerminalSession, cols?: number, rows?: number) => Promise<IPCResult<TerminalRestoreResult>>;
   clearTerminalSessions: (projectPath: string) => Promise<IPCResult>;
-  resumeClaudeInTerminal: (id: string, sessionId?: string) => void;
-  activateDeferredClaudeResume: (id: string) => void;
+  resumeOpenCodeInTerminal: (id: string, sessionId?: string) => void;
+  activateDeferredOpenCodeResume: (id: string) => void;
   getTerminalSessionDates: (projectPath?: string) => Promise<IPCResult<SessionDateInfo[]>>;
   getTerminalSessionsForDate: (date: string, projectPath: string) => Promise<IPCResult<TerminalSession[]>>;
   restoreTerminalSessionsFromDate: (date: string, projectPath: string, cols?: number, rows?: number) => Promise<IPCResult<SessionDateRestoreResult>>;
@@ -229,7 +229,7 @@ export interface ElectronAPI {
   onTerminalTitleChange: (callback: (id: string, title: string) => void) => () => void;
   /** Listen for worktree config changes (synced from main process during restoration) */
   onTerminalWorktreeConfigChange: (callback: (id: string, config: TerminalWorktreeConfig | undefined) => void) => () => void;
-  onTerminalClaudeSession: (callback: (id: string, sessionId: string) => void) => () => void;
+  onTerminalOpenCodeSession: (callback: (id: string, sessionId: string) => void) => () => void;
   onTerminalRateLimit: (callback: (info: RateLimitInfo) => void) => () => void;
   /** Listen for OAuth authentication completion (token is auto-saved to profile, never exposed to frontend) */
   onTerminalOAuthToken: (callback: (info: {
@@ -248,17 +248,17 @@ export interface ElectronAPI {
     profileId: string;
     profileName: string
   }) => void) => () => void;
-  /** Listen for Claude busy state changes (for visual indicator: red=busy, green=idle) */
-  onTerminalClaudeBusy: (callback: (id: string, isBusy: boolean) => void) => () => void;
-  /** Listen for Claude exit (user closed Claude within terminal, returned to shell) */
-  onTerminalClaudeExit: (callback: (id: string) => void) => () => void;
-  /** Listen for onboarding complete (Claude shows ready state after login/onboarding) */
+  /** Listen for OpenCode busy state changes (for visual indicator: red=busy, green=idle) */
+  onTerminalOpenCodeBusy: (callback: (id: string, isBusy: boolean) => void) => () => void;
+  /** Listen for OpenCode exit (user closed OpenCode within terminal, returned to shell) */
+  onTerminalOpenCodeExit: (callback: (id: string) => void) => () => void;
+  /** Listen for onboarding complete (OpenCode shows ready state after login/onboarding) */
   onTerminalOnboardingComplete: (callback: (info: {
     terminalId: string;
     profileId?: string;
     detectedAt: string;
   }) => void) => () => void;
-  /** Listen for pending Claude resume notifications (for deferred resume on tab activation) */
+  /** Listen for pending OpenCode resume notifications (for deferred resume on tab activation) */
   onTerminalPendingResume: (callback: (id: string, sessionId?: string) => void) => () => void;
   /** Listen for profile change events - terminals need to be recreated with new profile env vars */
   onTerminalProfileChanged: (callback: (event: TerminalProfileChangedEvent) => void) => () => void;
@@ -271,30 +271,30 @@ export interface ElectronAPI {
   /** Submit OAuth code from user (for manual OAuth flow) */
   submitOAuthCode: (terminalId: string, code: string) => Promise<IPCResult>;
 
-  // Claude profile management (multi-account support)
-  getClaudeProfiles: () => Promise<IPCResult<ClaudeProfileSettings>>;
-  saveClaudeProfile: (profile: ClaudeProfile) => Promise<IPCResult<ClaudeProfile>>;
-  deleteClaudeProfile: (profileId: string) => Promise<IPCResult>;
-  renameClaudeProfile: (profileId: string, newName: string) => Promise<IPCResult>;
-  setActiveClaudeProfile: (profileId: string) => Promise<IPCResult>;
-  /** Switch terminal to use a different Claude profile (restarts Claude with new config) */
-  switchClaudeProfile: (terminalId: string, profileId: string) => Promise<IPCResult>;
-  /** Initialize authentication for a Claude profile (legacy - uses hidden terminal) */
-  initializeClaudeProfile: (profileId: string) => Promise<IPCResult>;
+  // OpenCode profile management (multi-account support)
+  getOpenCodeProfiles: () => Promise<IPCResult<OpenCodeProfileSettings>>;
+  saveOpenCodeProfile: (profile: OpenCodeProfile) => Promise<IPCResult<OpenCodeProfile>>;
+  deleteOpenCodeProfile: (profileId: string) => Promise<IPCResult>;
+  renameOpenCodeProfile: (profileId: string, newName: string) => Promise<IPCResult>;
+  setActiveOpenCodeProfile: (profileId: string) => Promise<IPCResult>;
+  /** Switch terminal to use a different OpenCode profile (restarts OpenCode with new config) */
+  switchOpenCodeProfile: (terminalId: string, profileId: string) => Promise<IPCResult>;
+  /** Initialize authentication for a OpenCode profile (legacy - uses hidden terminal) */
+  initializeOpenCodeProfile: (profileId: string) => Promise<IPCResult>;
   /** Set OAuth token for a profile (used when capturing from terminal) */
-  setClaudeProfileToken: (profileId: string, token: string, email?: string) => Promise<IPCResult>;
-  /** Prepare authentication for a Claude profile - returns terminal config for embedded terminal */
-  authenticateClaudeProfile: (profileId: string) => Promise<IPCResult<{ terminalId: string; configDir: string }>>;
-  /** Check if a profile has been authenticated (by checking .claude.json) */
-  verifyClaudeProfileAuth: (profileId: string) => Promise<IPCResult<{ authenticated: boolean; email?: string }>>;
+  setOpenCodeProfileToken: (profileId: string, token: string, email?: string) => Promise<IPCResult>;
+  /** Prepare authentication for a OpenCode profile - returns terminal config for embedded terminal */
+  authenticateOpenCodeProfile: (profileId: string) => Promise<IPCResult<{ terminalId: string; configDir: string }>>;
+  /** Check if a profile has been authenticated (by checking .opencode.json) */
+  verifyOpenCodeProfileAuth: (profileId: string) => Promise<IPCResult<{ authenticated: boolean; email?: string }>>;
   /** Get auto-switch settings */
-  getAutoSwitchSettings: () => Promise<IPCResult<ClaudeAutoSwitchSettings>>;
+  getAutoSwitchSettings: () => Promise<IPCResult<OpenCodeAutoSwitchSettings>>;
   /** Update auto-switch settings */
-  updateAutoSwitchSettings: (settings: Partial<ClaudeAutoSwitchSettings>) => Promise<IPCResult>;
+  updateAutoSwitchSettings: (settings: Partial<OpenCodeAutoSwitchSettings>) => Promise<IPCResult>;
   /** Request usage fetch from a terminal (sends /usage command) */
-  fetchClaudeUsage: (terminalId: string) => Promise<IPCResult>;
+  fetchOpenCodeUsage: (terminalId: string) => Promise<IPCResult>;
   /** Get the best available profile (for manual switching) */
-  getBestAvailableProfile: (excludeProfileId?: string) => Promise<IPCResult<ClaudeProfile | null>>;
+  getBestAvailableProfile: (excludeProfileId?: string) => Promise<IPCResult<OpenCodeProfile | null>>;
   /** Listen for SDK/CLI rate limit events (non-terminal) */
   onSDKRateLimit: (callback: (info: SDKRateLimitInfo) => void) => () => void;
   /** Retry a rate-limited operation with a different profile */
@@ -302,15 +302,15 @@ export interface ElectronAPI {
 
   // Usage Monitoring (Proactive Account Switching)
   /** Request current usage snapshot */
-  requestUsageUpdate: () => Promise<IPCResult<ClaudeUsageSnapshot | null>>;
+  requestUsageUpdate: () => Promise<IPCResult<OpenCodeUsageSnapshot | null>>;
   /** Listen for usage data updates */
-  onUsageUpdated: (callback: (usage: ClaudeUsageSnapshot) => void) => () => void;
+  onUsageUpdated: (callback: (usage: OpenCodeUsageSnapshot) => void) => () => void;
   /** Listen for proactive swap notifications */
   onProactiveSwapNotification: (callback: (notification: {
     fromProfile: { id: string; name: string };
     toProfile: { id: string; name: string };
     reason: string;
-    usageSnapshot: ClaudeUsageSnapshot;
+    usageSnapshot: OpenCodeUsageSnapshot;
   }) => void) => () => void;
 
   // App settings
@@ -326,7 +326,7 @@ export interface ElectronAPI {
     python: import('./cli').ToolDetectionResult;
     git: import('./cli').ToolDetectionResult;
     gh: import('./cli').ToolDetectionResult;
-    claude: import('./cli').ToolDetectionResult;
+    opencode: import('./cli').ToolDetectionResult;
   }>>;
 
   // API Profile management (custom Anthropic-compatible endpoints)
@@ -388,8 +388,8 @@ export interface ElectronAPI {
   // Environment configuration operations
   getProjectEnv: (projectId: string) => Promise<IPCResult<ProjectEnvConfig>>;
   updateProjectEnv: (projectId: string, config: Partial<ProjectEnvConfig>) => Promise<IPCResult>;
-  checkClaudeAuth: (projectId: string) => Promise<IPCResult<ClaudeAuthResult>>;
-  invokeClaudeSetup: (projectId: string) => Promise<IPCResult<ClaudeAuthResult>>;
+  checkOpenCodeAuth: (projectId: string) => Promise<IPCResult<OpenCodeAuthResult>>;
+  invokeOpenCodeSetup: (projectId: string) => Promise<IPCResult<OpenCodeAuthResult>>;
 
   // Memory Infrastructure operations (LadybugDB - no Docker required)
   getMemoryInfrastructureStatus: (dbPath?: string) => Promise<IPCResult<InfrastructureStatus>>;
@@ -648,9 +648,9 @@ export interface ElectronAPI {
   openExternal: (url: string) => Promise<void>;
   openTerminal: (dirPath: string) => Promise<IPCResult<void>>;
 
-  // Auto Claude source environment operations
+  // AutoOpenCode source environment operations
   getSourceEnv: () => Promise<IPCResult<SourceEnvConfig>>;
-  updateSourceEnv: (config: { claudeOAuthToken?: string }) => Promise<IPCResult>;
+  updateSourceEnv: (config: { opencodeOAuthToken?: string }) => Promise<IPCResult>;
   checkSourceToken: () => Promise<IPCResult<SourceEnvCheckResult>>;
 
   // Changelog operations
@@ -804,13 +804,13 @@ export interface ElectronAPI {
   // GitHub API (nested for organized access)
   github: import('../../preload/api/modules/github-api').GitHubAPI;
 
-  // Claude Code CLI operations
-  checkClaudeCodeVersion: () => Promise<IPCResult<import('./cli').ClaudeCodeVersionInfo>>;
-  installClaudeCode: () => Promise<IPCResult<{ command: string }>>;
-  getClaudeCodeVersions: () => Promise<IPCResult<import('./cli').ClaudeCodeVersionList>>;
-  installClaudeCodeVersion: (version: string) => Promise<IPCResult<{ command: string; version: string }>>;
-  getClaudeCodeInstallations: () => Promise<IPCResult<import('./cli').ClaudeInstallationList>>;
-  setClaudeCodeActivePath: (cliPath: string) => Promise<IPCResult<{ path: string }>>;
+  // OpenCode CLI CLI operations
+  checkOpenCodeCodeVersion: () => Promise<IPCResult<import('./cli').OpenCodeCodeVersionInfo>>;
+  installOpenCodeCode: () => Promise<IPCResult<{ command: string }>>;
+  getOpenCodeCodeVersions: () => Promise<IPCResult<import('./cli').OpenCodeCodeVersionList>>;
+  installOpenCodeCodeVersion: (version: string) => Promise<IPCResult<{ command: string; version: string }>>;
+  getOpenCodeCodeInstallations: () => Promise<IPCResult<import('./cli').OpenCodeInstallationList>>;
+  setOpenCodeCodeActivePath: (cliPath: string) => Promise<IPCResult<{ path: string }>>;
 
   // Debug operations
   getDebugInfo: () => Promise<{

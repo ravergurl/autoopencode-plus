@@ -1,8 +1,8 @@
 """
-Auto Claude CLI - Main Entry Point
+AutoOpenCode CLI - Main Entry Point
 ===================================
 
-Command-line interface for the Auto Claude autonomous coding framework.
+Command-line interface for the AutoOpenCode autonomous coding framework.
 """
 
 import argparse
@@ -49,37 +49,37 @@ from .workspace_commands import (
 def parse_args() -> argparse.Namespace:
     """Parse command line arguments."""
     parser = argparse.ArgumentParser(
-        description="Auto Claude Framework - Autonomous multi-session coding agent",
+        description="AutoOpenCode Framework - Autonomous multi-session coding agent",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
   # List all specs
-  python auto-claude/run.py --list
+  python AutoOpenCode/run.py --list
 
   # Run a specific spec (by number or full name)
-  python auto-claude/run.py --spec 001
-  python auto-claude/run.py --spec 001-initial-app
+  python AutoOpenCode/run.py --spec 001
+  python AutoOpenCode/run.py --spec 001-initial-app
 
   # Workspace management (after build completes)
-  python auto-claude/run.py --spec 001 --merge     # Add build to your project
-  python auto-claude/run.py --spec 001 --review    # See what was built
-  python auto-claude/run.py --spec 001 --discard   # Delete build (with confirmation)
+  python AutoOpenCode/run.py --spec 001 --merge     # Add build to your project
+  python AutoOpenCode/run.py --spec 001 --review    # See what was built
+  python AutoOpenCode/run.py --spec 001 --discard   # Delete build (with confirmation)
 
   # Advanced options
-  python auto-claude/run.py --spec 001 --direct       # Skip workspace isolation
-  python auto-claude/run.py --spec 001 --isolated     # Force workspace isolation
+  python AutoOpenCode/run.py --spec 001 --direct       # Skip workspace isolation
+  python AutoOpenCode/run.py --spec 001 --isolated     # Force workspace isolation
 
   # Status checks
-  python auto-claude/run.py --spec 001 --review-status  # Check human review status
-  python auto-claude/run.py --spec 001 --qa-status      # Check QA validation status
+  python AutoOpenCode/run.py --spec 001 --review-status  # Check human review status
+  python AutoOpenCode/run.py --spec 001 --qa-status      # Check QA validation status
 
 Prerequisites:
-  1. Authenticate: Run 'claude' and type '/login'
-  2. Create a spec first: claude /spec
+  1. Authenticate: Run 'opencode' and type '/login'
+  2. Create a spec first: opencode /spec
 
 Environment Variables:
-  CLAUDE_CODE_OAUTH_TOKEN  Your Claude Code OAuth token (auto-detected from Keychain)
-                           Or authenticate via: claude → /login
+  OPENCODE_AUTH_TOKEN  Your OpenCode CLI OAuth token (auto-detected from Keychain)
+                           Or authenticate via: opencode → /login
   AUTO_BUILD_MODEL         Override default model (optional)
         """,
     )
@@ -115,7 +115,7 @@ Environment Variables:
         "--model",
         type=str,
         default=None,
-        help=f"Claude model to use (default: {DEFAULT_MODEL})",
+        help=f"opencode model to use (default: {DEFAULT_MODEL})",
     )
 
     parser.add_argument(
@@ -361,10 +361,10 @@ def _run_cli() -> None:
         print_banner()
         print("\nError: --spec is required")
         print("\nUsage:")
-        print("  python auto-claude/run.py --list           # See all specs")
-        print("  python auto-claude/run.py --spec 001       # Run a spec")
+        print("  python AutoOpenCode/run.py --list           # See all specs")
+        print("  python AutoOpenCode/run.py --spec 001       # Run a spec")
         print("\nCreate a new spec with:")
-        print("  claude /spec")
+        print("  opencode /spec")
         sys.exit(1)
 
     # Find the spec

@@ -24,7 +24,7 @@ function debug(...args: unknown[]): void {
 }
 
 /**
- * Service for generating task titles from descriptions using Claude AI
+ * Service for generating task titles from descriptions using OpenCode AI
  */
 export class TitleGenerator extends EventEmitter {
   // Python path will be configured by pythonEnvManager after venv is ready
@@ -58,7 +58,7 @@ export class TitleGenerator extends EventEmitter {
   }
 
   /**
-   * Get the auto-claude source path (detects automatically if not configured)
+   * Get the AutoOpenCode source path (detects automatically if not configured)
    */
   private getAutoBuildSourcePath(): string | null {
     if (this.autoBuildSourcePath && existsSync(this.autoBuildSourcePath)) {
@@ -81,7 +81,7 @@ export class TitleGenerator extends EventEmitter {
   }
 
   /**
-   * Load environment variables from auto-claude .env file
+   * Load environment variables from AutoOpenCode .env file
    */
   private loadAutoBuildEnv(): Record<string, string> {
     const autoBuildSource = this.getAutoBuildSourcePath();
@@ -120,7 +120,7 @@ export class TitleGenerator extends EventEmitter {
   }
 
   /**
-   * Generate a task title from a description using Claude AI
+   * Generate a task title from a description using OpenCode AI
    * @param description - The task description to generate a title from
    * @returns Promise resolving to the generated title or null on failure
    */
@@ -128,7 +128,7 @@ export class TitleGenerator extends EventEmitter {
     const autoBuildSource = this.getAutoBuildSourcePath();
 
     if (!autoBuildSource) {
-      debug('Auto-claude source path not found');
+      debug('AutoOpenCode source path not found');
       return null;
     }
 
@@ -139,10 +139,10 @@ export class TitleGenerator extends EventEmitter {
 
     const autoBuildEnv = this.loadAutoBuildEnv();
     debug('Environment loaded', {
-      hasOAuthToken: !!autoBuildEnv.CLAUDE_CODE_OAUTH_TOKEN
+      hasOAuthToken: !!autoBuildEnv.OPENCODE_AUTH_TOKEN
     });
 
-    // Get active Claude profile environment (CLAUDE_CONFIG_DIR if not default)
+    // Get active OpenCode profile environment (OPENCODE_CONFIG_DIR if not default)
     const profileEnv = getProfileEnv();
 
     return new Promise((resolve) => {
@@ -153,7 +153,7 @@ export class TitleGenerator extends EventEmitter {
         env: {
           ...process.env,
           ...autoBuildEnv,
-          ...profileEnv, // Include active Claude profile config
+          ...profileEnv, // Include active OpenCode profile config
           PYTHONUNBUFFERED: '1',
           PYTHONIOENCODING: 'utf-8',
           PYTHONUTF8: '1'
@@ -230,7 +230,7 @@ Title:`;
   }
 
   /**
-   * Create the Python script to generate title using Claude Agent SDK
+   * Create the Python script to generate title using OpenCode Agent SDK
    */
   private createGenerationScript(prompt: string): string {
     // Escape the prompt for Python string - use JSON.stringify for safe escaping
@@ -242,14 +242,14 @@ import sys
 
 async def generate_title():
     try:
-        from claude_agent_sdk import ClaudeAgentOptions, ClaudeSDKClient
+        from opencode_agent_sdk import OpenCodeAgentOptions, OpenCodeSDKClient
 
         prompt = ${escapedPrompt}
 
         # Create a minimal client for simple text generation (no tools needed)
-        client = ClaudeSDKClient(
-            options=ClaudeAgentOptions(
-                model="claude-haiku-4-5",
+        client = OpenCodeSDKClient(
+            options=OpenCodeAgentOptions(
+                model="opencode-haiku-4-5",
                 system_prompt="You generate short, concise task titles (3-7 words). Output ONLY the title, nothing else. No quotes, no explanation, no preamble.",
                 max_turns=1,
             )

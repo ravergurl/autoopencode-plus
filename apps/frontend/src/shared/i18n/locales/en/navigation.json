@@ -28,7 +28,7 @@
     "help": "Help & Feedback"
   },
   "messages": {
-    "initializeToCreateTasks": "Initialize Auto Claude to create tasks"
+    "initializeToCreateTasks": "Initialize autoopencode to create tasks"
   },
   "updateBanner": {
     "title": "Update Available",
@@ -39,12 +39,12 @@
     "dismiss": "Dismiss",
     "downloadError": "Failed to download update"
   },
-  "claudeCode": {
-    "checking": "Checking Claude Code...",
-    "upToDate": "Claude Code is up to date",
-    "updateAvailable": "Claude Code update available",
-    "notInstalled": "Claude Code not installed",
-    "error": "Error checking Claude Code",
+  "opencodeCode": {
+    "checking": "Checking OpenCode CLI...",
+    "upToDate": "OpenCode CLI is up to date",
+    "updateAvailable": "OpenCode CLI update available",
+    "notInstalled": "OpenCode CLI not installed",
+    "error": "Error checking OpenCode CLI",
     "installed": "Installed",
     "outdated": "Update available",
     "missing": "Not installed",
@@ -52,12 +52,12 @@
     "latest": "Latest",
     "path": "Path",
     "lastChecked": "Last checked",
-    "learnMore": "Learn more about Claude Code",
-    "learnMoreAriaLabel": "Learn more about Claude Code (opens in new window)",
-    "viewChangelog": "View Claude Code Changelog",
-    "viewChangelogAriaLabel": "View Claude Code Changelog (opens in new window)",
-    "updateWarningTitle": "Update Claude Code?",
-    "updateWarningDescription": "Updating will close all running Claude Code sessions. Any unsaved work in those sessions may be lost. Make sure to save your work before proceeding.",
+    "learnMore": "Learn more about OpenCode CLI",
+    "learnMoreAriaLabel": "Learn more about OpenCode CLI (opens in new window)",
+    "viewChangelog": "View OpenCode CLI Changelog",
+    "viewChangelogAriaLabel": "View OpenCode CLI Changelog (opens in new window)",
+    "updateWarningTitle": "Update OpenCode CLI?",
+    "updateWarningDescription": "Updating will close all running OpenCode CLI sessions. Any unsaved work in those sessions may be lost. Make sure to save your work before proceeding.",
     "updateWarningTerminalNote": "A terminal window will open to run the installation command. Please wait for the installation to complete before continuing.",
     "updateAnyway": "Open Terminal & Update",
     "switchVersion": "Switch Version",
@@ -66,7 +66,7 @@
     "failedToLoadVersions": "Failed to load versions",
     "installingVersion": "Installing version {{version}}...",
     "rollbackWarningTitle": "Switch to version {{version}}?",
-    "rollbackWarningDescription": "Switching versions will close all running Claude Code sessions. Any unsaved work in those sessions may be lost. Make sure to save your work before proceeding.",
+    "rollbackWarningDescription": "Switching versions will close all running OpenCode CLI sessions. Any unsaved work in those sessions may be lost. Make sure to save your work before proceeding.",
     "rollbackWarningTerminalNote": "A terminal window will open to run the installation command. Please wait for the installation to complete before continuing.",
     "switchAnyway": "Open Terminal & Switch",
     "currentVersion": "Current",
@@ -76,7 +76,7 @@
     "failedToLoadInstallations": "Failed to load installations",
     "activeInstallation": "Active",
     "pathChangeWarningTitle": "Switch CLI installation?",
-    "pathChangeWarningDescription": "Switching CLI installations will use a different Claude Code binary. Any running sessions will continue using the previous installation until restarted.",
+    "pathChangeWarningDescription": "Switching CLI installations will use a different OpenCode CLI binary. Any running sessions will continue using the previous installation until restarted.",
     "switchInstallationConfirm": "Switch",
     "versionUnknown": "version unknown"
   }

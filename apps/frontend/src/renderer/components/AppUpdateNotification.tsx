@@ -13,8 +13,8 @@ import {
 } from "./ui/dialog";
 import type { AppUpdateAvailableEvent, AppUpdateProgress } from "../../shared/types";
 
-const CLAUDE_CODE_CHANGELOG_URL =
-  "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md";
+const OPENCODE_CODE_CHANGELOG_URL =
+  "https://github.com/anthropics/opencode/blob/main/CHANGELOG.md";
 
 /**
  * Simple markdown renderer for release notes
@@ -150,7 +150,7 @@ export function AppUpdateNotification() {
           <DialogDescription>
             {t(
               "dialogs:appUpdate.description",
-              "A new version of Auto Claude is ready to download"
+              "A new version of AutoOpenCode is ready to download"
             )}
           </DialogDescription>
         </DialogHeader>
@@ -188,18 +188,18 @@ export function AppUpdateNotification() {
             </div>
           )}
 
-          {/* Claude Code Changelog Link */}
+          {/* OpenCode CLI Changelog Link */}
           <Button
             variant="link"
             size="sm"
             className="w-full text-xs text-muted-foreground gap-1"
-            onClick={() => window.electronAPI?.openExternal?.(CLAUDE_CODE_CHANGELOG_URL)}
+            onClick={() => window.electronAPI?.openExternal?.(OPENCODE_CODE_CHANGELOG_URL)}
             aria-label={t(
-              "dialogs:appUpdate.claudeCodeChangelogAriaLabel",
-              "View Claude Code Changelog (opens in new window)"
+              "dialogs:appUpdate.opencodeCodeChangelogAriaLabel",
+              "View OpenCode CLI Changelog (opens in new window)"
             )}
           >
-            {t("dialogs:appUpdate.claudeCodeChangelog", "View Claude Code Changelog")}
+            {t("dialogs:appUpdate.opencodeCodeChangelog", "View OpenCode CLI Changelog")}
             <ExternalLink className="h-3 w-3" aria-hidden="true" />
           </Button>
 

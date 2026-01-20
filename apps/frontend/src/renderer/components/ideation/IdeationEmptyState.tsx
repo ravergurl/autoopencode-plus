@@ -76,7 +76,7 @@ export function IdeationEmptyState({
         {hasToken === false && !isCheckingToken && (
           <p className="mt-3 text-sm text-muted-foreground">
             <AlertCircle className="h-4 w-4 inline-block mr-1 text-warning" />
-            Claude token not configured. You'll be prompted to enter it when generating.
+            OpenCode token not configured. You'll be prompted to enter it when generating.
           </p>
         )}
       </Card>

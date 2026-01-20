@@ -24,7 +24,7 @@ from core.platform import (
     with_executable_extension,
     get_binary_directories,
     get_homebrew_path,
-    get_claude_detection_paths,
+    get_opencode_detection_paths,
     get_python_commands,
     validate_cli_path,
     requires_shell,
@@ -96,17 +96,17 @@ class TestWithExecutableExtension:
 
     @patch('core.platform.is_windows', return_value=True)
     def test_adds_extension_on_windows(self, mock_is_windows):
-        assert with_executable_extension('claude') == 'claude.exe'
+        assert with_executable_extension('opencode') == 'opencode.exe'
         assert with_executable_extension('node') == 'node.exe'
 
     @patch('core.platform.is_windows', return_value=True)
     def test_preserves_existing_extension(self, mock_is_windows):
-        assert with_executable_extension('claude.exe') == 'claude.exe'
+        assert with_executable_extension('opencode.exe') == 'opencode.exe'
         assert with_executable_extension('npm.cmd') == 'npm.cmd'
 
     @patch('core.platform.is_windows', return_value=False)
     def test_no_extension_on_unix(self, mock_is_windows):
-        assert with_executable_extension('claude') == 'claude'
+        assert with_executable_extension('opencode') == 'opencode'
         assert with_executable_extension('node') == 'node'
 
 
@@ -168,14 +168,14 @@ class TestHomebrewPath:
 # Tool Detection Tests
 # ============================================================================
 
-class TestClaudeDetectionPaths:
-    """Tests for Claude CLI path detection."""
+class TestOpenCodeDetectionPaths:
+    """Tests for OpenCode CLI path detection."""
 
     @patch('core.platform.is_macos', return_value=False)
     @patch('core.platform.is_windows', return_value=True)
     @patch('pathlib.Path.home', return_value=Path('/home/user'))
-    def test_windows_claude_paths(self, mock_home, mock_is_windows, mock_is_macos):
-        paths = get_claude_detection_paths()
+    def test_windows_opencode_paths(self, mock_home, mock_is_windows, mock_is_macos):
+        paths = get_opencode_detection_paths()
 
         assert any('AppData' in p for p in paths)
         assert any('Program Files' in p for p in paths)
@@ -184,8 +184,8 @@ class TestClaudeDetectionPaths:
     @patch('core.platform.is_macos', return_value=False)
     @patch('core.platform.is_windows', return_value=False)
     @patch('pathlib.Path.home', return_value=Path('/home/user'))
-    def test_unix_claude_paths(self, mock_home, mock_is_windows, mock_is_macos):
-        paths = get_claude_detection_paths()
+    def test_unix_opencode_paths(self, mock_home, mock_is_windows, mock_is_macos):
+        paths = get_opencode_detection_paths()
 
         assert any('.local' in p for p in paths)
         assert not any(p.endswith('.exe') for p in paths)
@@ -246,7 +246,7 @@ class TestPathValidation:
 
     @patch('core.platform.is_windows', return_value=True)
     def test_validates_windows_names(self, mock_is_windows):
-        assert validate_cli_path('claude.exe') is True
+        assert validate_cli_path('opencode.exe') is True
         assert validate_cli_path('my-script.cmd') is True
         assert validate_cli_path('dangerous;command.exe') is False
 

@@ -55,7 +55,7 @@ def get_isolated_git_env(base_env: dict | None = None) -> dict:
     for key in GIT_ENV_VARS_TO_CLEAR:
         env.pop(key, None)
 
-    # Disable user's pre-commit hooks during Auto-Claude managed git operations
+    # Disable user's pre-commit hooks during AutoOpenCode managed git operations
     # to prevent double-hook execution and potential conflicts
     env["HUSKY"] = "0"
 
@@ -66,7 +66,7 @@ def get_git_executable() -> str:
     """Find the git executable, with Windows-specific fallbacks.
 
     Returns the path to git executable. On Windows, checks multiple sources:
-    1. CLAUDE_CODE_GIT_BASH_PATH env var (set by Electron frontend)
+    1. OPENCODE_GIT_BASH_PATH env var (set by Electron frontend)
     2. shutil.which (if git is in PATH)
     3. Common installation locations
     4. Windows 'where' command
@@ -86,9 +86,9 @@ def get_git_executable() -> str:
 
 def _find_git_executable() -> str:
     """Internal function to find git executable."""
-    # 1. Check CLAUDE_CODE_GIT_BASH_PATH (set by Electron frontend)
+    # 1. Check OPENCODE_GIT_BASH_PATH (set by Electron frontend)
     # This env var points to bash.exe, we can derive git.exe from it
-    bash_path = os.environ.get("CLAUDE_CODE_GIT_BASH_PATH")
+    bash_path = os.environ.get("OPENCODE_GIT_BASH_PATH")
     if bash_path:
         try:
             bash_path_obj = Path(bash_path)

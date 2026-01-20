@@ -14,7 +14,7 @@ from pathlib import Path
 
 # Memory integration for cross-session learning
 from agents.memory_manager import get_graphiti_context, save_session_memory
-from claude_agent_sdk import ClaudeSDKClient
+from opencode_agent_sdk import OpenCodeSDKClient
 from debug import debug, debug_detailed, debug_error, debug_section, debug_success
 from prompts_pkg import get_qa_reviewer_prompt
 from security.tool_input_validator import get_safe_tool_input
@@ -32,7 +32,7 @@ from .criteria import get_qa_signoff_status
 
 
 async def run_qa_agent_session(
-    client: ClaudeSDKClient,
+    client: OpenCodeSDKClient,
     project_dir: Path,
     spec_dir: Path,
     qa_session: int,
@@ -44,7 +44,7 @@ async def run_qa_agent_session(
     Run a QA reviewer agent session.
 
     Args:
-        client: Claude SDK client
+        client: opencode SDK client
         project_dir: Project root directory (for capability detection)
         spec_dir: Spec directory
         qa_session: QA iteration number
@@ -184,7 +184,7 @@ This is attempt {previous_error.get("consecutive_errors", 1) + 1}. If you fail t
         )
 
     try:
-        debug("qa_reviewer", "Sending query to Claude SDK...")
+        debug("qa_reviewer", "Sending query to opencode SDK...")
         await client.query(prompt)
         debug_success("qa_reviewer", "Query sent successfully")
 

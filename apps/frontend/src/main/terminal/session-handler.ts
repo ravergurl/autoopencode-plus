@@ -1,6 +1,6 @@
 /**
  * Session Handler Module
- * Manages terminal session persistence, restoration, and Claude session tracking
+ * Manages terminal session persistence, restoration, and OpenCode session tracking
  */
 
 import * as fs from 'fs';
@@ -13,7 +13,7 @@ import { debugLog, debugError } from '../../shared/utils/debug-logger';
 
 /**
  * Track session IDs that have been claimed by terminals to prevent race conditions.
- * When multiple terminals invoke Claude simultaneously, this prevents them from
+ * When multiple terminals invoke OpenCode simultaneously, this prevents them from
  * all capturing the same session ID.
  *
  * Key: sessionId, Value: terminalId that claimed it
@@ -54,78 +54,78 @@ export function getClaimedSessionIds(): Set<string> {
 }
 
 /**
- * Get the Claude project slug from a project path.
- * Claude uses the full path with forward slashes replaced by dashes.
+ * Get the OpenCode project slug from a project path.
+ * OpenCode uses the full path with forward slashes replaced by dashes.
  */
-function getClaudeProjectSlug(projectPath: string): string {
+function getOpenCodeProjectSlug(projectPath: string): string {
   return projectPath.replace(/[/\\]/g, '-');
 }
 
 /**
- * Find the most recent Claude session file for a project
+ * Find the most recent OpenCode session file for a project
  */
-export function findMostRecentClaudeSession(projectPath: string): string | null {
-  const slug = getClaudeProjectSlug(projectPath);
-  const claudeProjectDir = path.join(os.homedir(), '.claude', 'projects', slug);
+export function findMostRecentOpenCodeSession(projectPath: string): string | null {
+  const slug = getOpenCodeProjectSlug(projectPath);
+  const opencodeProjectDir = path.join(os.homedir(), '.opencode', 'projects', slug);
 
   try {
-    if (!fs.existsSync(claudeProjectDir)) {
-      debugLog('[SessionHandler] Claude project directory not found:', claudeProjectDir);
+    if (!fs.existsSync(opencodeProjectDir)) {
+      debugLog('[SessionHandler] OpenCode project directory not found:', opencodeProjectDir);
       return null;
     }
 
-    const files = fs.readdirSync(claudeProjectDir)
+    const files = fs.readdirSync(opencodeProjectDir)
       .filter(f => f.endsWith('.jsonl'))
       .map(f => ({
         name: f,
-        path: path.join(claudeProjectDir, f),
-        mtime: fs.statSync(path.join(claudeProjectDir, f)).mtime.getTime()
+        path: path.join(opencodeProjectDir, f),
+        mtime: fs.statSync(path.join(opencodeProjectDir, f)).mtime.getTime()
       }))
       .sort((a, b) => b.mtime - a.mtime);
 
     if (files.length === 0) {
-      debugLog('[SessionHandler] No Claude session files found in:', claudeProjectDir);
+      debugLog('[SessionHandler] No OpenCode session files found in:', opencodeProjectDir);
       return null;
     }
 
     const sessionId = files[0].name.replace('.jsonl', '');
-    debugLog('[SessionHandler] Found most recent Claude session:', sessionId);
+    debugLog('[SessionHandler] Found most recent OpenCode session:', sessionId);
     return sessionId;
   } catch (error) {
-    debugError('[SessionHandler] Error finding Claude session:', error);
+    debugError('[SessionHandler] Error finding OpenCode session:', error);
     return null;
   }
 }
 
 /**
- * Find a Claude session created/modified after a given timestamp.
+ * Find a OpenCode session created/modified after a given timestamp.
  * Excludes session IDs that have already been claimed by other terminals
- * to prevent race conditions when multiple terminals invoke Claude simultaneously.
+ * to prevent race conditions when multiple terminals invoke OpenCode simultaneously.
  *
  * @param projectPath - The project path to search sessions for
  * @param afterTimestamp - Only consider sessions modified after this timestamp
  * @param excludeSessionIds - Optional set of session IDs to exclude (already claimed)
  */
-export function findClaudeSessionAfter(
+export function findOpenCodeSessionAfter(
   projectPath: string,
   afterTimestamp: number,
   excludeSessionIds?: Set<string>
 ): string | null {
-  const slug = getClaudeProjectSlug(projectPath);
-  const claudeProjectDir = path.join(os.homedir(), '.claude', 'projects', slug);
+  const slug = getOpenCodeProjectSlug(projectPath);
+  const opencodeProjectDir = path.join(os.homedir(), '.opencode', 'projects', slug);
 
   try {
-    if (!fs.existsSync(claudeProjectDir)) {
+    if (!fs.existsSync(opencodeProjectDir)) {
       return null;
     }
 
-    const files = fs.readdirSync(claudeProjectDir)
+    const files = fs.readdirSync(opencodeProjectDir)
       .filter(f => f.endsWith('.jsonl'))
       .map(f => ({
         name: f,
         sessionId: f.replace('.jsonl', ''),
-        path: path.join(claudeProjectDir, f),
-        mtime: fs.statSync(path.join(claudeProjectDir, f)).mtime.getTime()
+        path: path.join(opencodeProjectDir, f),
+        mtime: fs.statSync(path.join(opencodeProjectDir, f)).mtime.getTime()
       }))
       .filter(f => f.mtime > afterTimestamp)
       // Exclude already-claimed session IDs to prevent race conditions
@@ -140,7 +140,7 @@ export function findClaudeSessionAfter(
     debugLog('[SessionHandler] Found unclaimed session after timestamp:', sessionId, 'excluded:', excludeSessionIds?.size ?? 0);
     return sessionId;
   } catch (error) {
-    debugError('[SessionHandler] Error finding Claude session:', error);
+    debugError('[SessionHandler] Error finding OpenCode session:', error);
     return null;
   }
 }
@@ -155,8 +155,8 @@ function createSessionObject(terminal: TerminalProcess): TerminalSession {
     title: terminal.title,
     cwd: terminal.cwd,
     projectPath: terminal.projectPath!,
-    isClaudeMode: terminal.isClaudeMode,
-    claudeSessionId: terminal.claudeSessionId,
+    isOpenCodeMode: terminal.isOpenCodeMode,
+    opencodeSessionId: terminal.opencodeSessionId,
     outputBuffer: terminal.outputBuffer,
     createdAt: new Date().toISOString(),
     lastActiveAt: new Date().toISOString(),
@@ -237,15 +237,15 @@ export function removePersistedSession(terminal: TerminalProcess): void {
 }
 
 /**
- * Update Claude session ID in persistent storage
+ * Update OpenCode session ID in persistent storage
  */
-export function updateClaudeSessionId(
+export function updateOpenCodeSessionId(
   projectPath: string,
   terminalId: string,
   sessionId: string
 ): void {
   const store = getTerminalSessionStore();
-  store.updateClaudeSessionId(projectPath, terminalId, sessionId);
+  store.updateOpenCodeSessionId(projectPath, terminalId, sessionId);
 }
 
 /**
@@ -294,11 +294,11 @@ export function updateDisplayOrders(
 }
 
 /**
- * Attempt to capture Claude session ID by polling the session directory.
+ * Attempt to capture OpenCode session ID by polling the session directory.
  * Uses the claim mechanism to prevent race conditions when multiple terminals
- * invoke Claude simultaneously - each terminal will get a unique session ID.
+ * invoke OpenCode simultaneously - each terminal will get a unique session ID.
  */
-export function captureClaudeSessionId(
+export function captureOpenCodeSessionId(
   terminalId: string,
   projectPath: string,
   startTime: number,
@@ -312,33 +312,33 @@ export function captureClaudeSessionId(
     attempts++;
 
     const terminal = terminals.get(terminalId);
-    if (!terminal || !terminal.isClaudeMode) {
-      debugLog('[SessionHandler] Terminal no longer in Claude mode, stopping session capture:', terminalId);
+    if (!terminal || !terminal.isOpenCodeMode) {
+      debugLog('[SessionHandler] Terminal no longer in OpenCode mode, stopping session capture:', terminalId);
       return;
     }
 
-    if (terminal.claudeSessionId) {
+    if (terminal.opencodeSessionId) {
       debugLog('[SessionHandler] Terminal already has session ID, stopping capture:', terminalId);
       return;
     }
 
     // Get currently claimed session IDs to exclude from search
     const claimedIds = getClaimedSessionIds();
-    const sessionId = findClaudeSessionAfter(projectPath, startTime, claimedIds);
+    const sessionId = findOpenCodeSessionAfter(projectPath, startTime, claimedIds);
 
     if (sessionId) {
       // Try to claim this session ID - if another terminal beat us to it, keep searching
       if (claimSessionId(sessionId, terminalId)) {
-        terminal.claudeSessionId = sessionId;
-        debugLog('[SessionHandler] Captured and claimed Claude session ID:', sessionId, 'for terminal:', terminalId);
+        terminal.opencodeSessionId = sessionId;
+        debugLog('[SessionHandler] Captured and claimed OpenCode session ID:', sessionId, 'for terminal:', terminalId);
 
         if (terminal.projectPath) {
-          updateClaudeSessionId(terminal.projectPath, terminalId, sessionId);
+          updateOpenCodeSessionId(terminal.projectPath, terminalId, sessionId);
         }
 
         const win = getWindow();
         if (win) {
-          win.webContents.send(IPC_CHANNELS.TERMINAL_CLAUDE_SESSION, terminalId, sessionId);
+          win.webContents.send(IPC_CHANNELS.TERMINAL_OPENCODE_SESSION, terminalId, sessionId);
         }
       } else {
         // Session was claimed by another terminal, keep polling for a different one
@@ -350,7 +350,7 @@ export function captureClaudeSessionId(
     } else if (attempts < maxAttempts) {
       setTimeout(checkForSession, 1000);
     } else {
-      debugLog('[SessionHandler] Could not capture Claude session ID after', maxAttempts, 'attempts for terminal:', terminalId);
+      debugLog('[SessionHandler] Could not capture OpenCode session ID after', maxAttempts, 'attempts for terminal:', terminalId);
     }
   };
 

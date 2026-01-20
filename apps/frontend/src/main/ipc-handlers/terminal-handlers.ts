@@ -1,16 +1,16 @@
 import { ipcMain } from 'electron';
 import type { BrowserWindow } from 'electron';
 import { IPC_CHANNELS } from '../../shared/constants';
-import type { IPCResult, TerminalCreateOptions, ClaudeProfile, ClaudeProfileSettings, ClaudeUsageSnapshot } from '../../shared/types';
-import { getClaudeProfileManager } from '../claude-profile-manager';
-import { getUsageMonitor } from '../claude-profile/usage-monitor';
+import type { IPCResult, TerminalCreateOptions, OpenCodeProfile, OpenCodeProfileSettings, OpenCodeUsageSnapshot } from '../../shared/types';
+import { getOpenCodeProfileManager } from '../opencode-profile-manager';
+import { getUsageMonitor } from '../opencode-profile/usage-monitor';
 import { TerminalManager } from '../terminal-manager';
 import { projectStore } from '../project-store';
 import { terminalNameGenerator } from '../terminal-name-generator';
 import { readSettingsFileAsync } from '../settings-utils';
 import { debugLog, debugError } from '../../shared/utils/debug-logger';
-import { migrateSession } from '../claude-profile/session-utils';
-import { DEFAULT_CLAUDE_CONFIG_DIR } from '../claude-profile/profile-utils';
+import { migrateSession } from '../opencode-profile/session-utils';
+import { DEFAULT_OPENCODE_CONFIG_DIR } from '../opencode-profile/profile-utils';
 import { isValidConfigDir } from '../utils/config-path-validator';
 
 
@@ -63,7 +63,7 @@ export function registerTerminalHandlers(
   );
 
   ipcMain.on(
-    IPC_CHANNELS.TERMINAL_INVOKE_CLAUDE,
+    IPC_CHANNELS.TERMINAL_INVOKE_OPENCODE,
     (_, id: string, cwd?: string) => {
       // Wrap in async IIFE to allow async settings read without blocking
       (async () => {
@@ -72,9 +72,9 @@ export function registerTerminalHandlers(
         const dangerouslySkipPermissions = settings?.dangerouslySkipPermissions === true;
 
         // Use async version to avoid blocking main process during CLI detection
-        await terminalManager.invokeClaudeAsync(id, cwd, undefined, dangerouslySkipPermissions);
+        await terminalManager.invokeOpenCodeAsync(id, cwd, undefined, dangerouslySkipPermissions);
       })().catch((error) => {
-        console.warn('[terminal-handlers] Failed to invoke Claude:', error);
+        console.warn('[terminal-handlers] Failed to invoke OpenCode:', error);
       });
     }
   );
@@ -114,28 +114,28 @@ export function registerTerminalHandlers(
     }
   );
 
-  // Claude profile management (multi-account support)
+  // OpenCode profile management (multi-account support)
   ipcMain.handle(
-    IPC_CHANNELS.CLAUDE_PROFILES_GET,
-    async (): Promise<IPCResult<ClaudeProfileSettings>> => {
+    IPC_CHANNELS.OPENCODE_PROFILES_GET,
+    async (): Promise<IPCResult<OpenCodeProfileSettings>> => {
       try {
-        const profileManager = getClaudeProfileManager();
+        const profileManager = getOpenCodeProfileManager();
         const settings = profileManager.getSettings();
         return { success: true, data: settings };
       } catch (error) {
         return {
           success: false,
-          error: error instanceof Error ? error.message : 'Failed to get Claude profiles'
+          error: error instanceof Error ? error.message : 'Failed to get OpenCode profiles'
         };
       }
     }
   );
 
   ipcMain.handle(
-    IPC_CHANNELS.CLAUDE_PROFILE_SAVE,
-    async (_, profile: ClaudeProfile): Promise<IPCResult<ClaudeProfile>> => {
+    IPC_CHANNELS.OPENCODE_PROFILE_SAVE,
+    async (_, profile: OpenCodeProfile): Promise<IPCResult<OpenCodeProfile>> => {
       try {
-        const profileManager = getClaudeProfileManager();
+        const profileManager = getOpenCodeProfileManager();
 
         // If this is a new profile without an ID, generate one
         if (!profile.id) {
@@ -164,17 +164,17 @@ export function registerTerminalHandlers(
       } catch (error) {
         return {
           success: false,
-          error: error instanceof Error ? error.message : 'Failed to save Claude profile'
+          error: error instanceof Error ? error.message : 'Failed to save OpenCode profile'
         };
       }
     }
   );
 
   ipcMain.handle(
-    IPC_CHANNELS.CLAUDE_PROFILE_DELETE,
+    IPC_CHANNELS.OPENCODE_PROFILE_DELETE,
     async (_, profileId: string): Promise<IPCResult> => {
       try {
-        const profileManager = getClaudeProfileManager();
+        const profileManager = getOpenCodeProfileManager();
         const success = profileManager.deleteProfile(profileId);
         if (!success) {
           return { success: false, error: 'Cannot delete default or last profile' };
@@ -183,17 +183,17 @@ export function registerTerminalHandlers(
       } catch (error) {
         return {
           success: false,
-          error: error instanceof Error ? error.message : 'Failed to delete Claude profile'
+          error: error instanceof Error ? error.message : 'Failed to delete OpenCode profile'
         };
       }
     }
   );
 
   ipcMain.handle(
-    IPC_CHANNELS.CLAUDE_PROFILE_RENAME,
+    IPC_CHANNELS.OPENCODE_PROFILE_RENAME,
     async (_, profileId: string, newName: string): Promise<IPCResult> => {
       try {
-        const profileManager = getClaudeProfileManager();
+        const profileManager = getOpenCodeProfileManager();
         const success = profileManager.renameProfile(profileId, newName);
         if (!success) {
           return { success: false, error: 'Profile not found or invalid name' };
@@ -202,17 +202,17 @@ export function registerTerminalHandlers(
       } catch (error) {
         return {
           success: false,
-          error: error instanceof Error ? error.message : 'Failed to rename Claude profile'
+          error: error instanceof Error ? error.message : 'Failed to rename OpenCode profile'
         };
       }
     }
   );
 
   ipcMain.handle(
-    IPC_CHANNELS.CLAUDE_PROFILE_SET_ACTIVE,
+    IPC_CHANNELS.OPENCODE_PROFILE_SET_ACTIVE,
     async (_, profileId: string): Promise<IPCResult> => {
       try {
-        const profileManager = getClaudeProfileManager();
+        const profileManager = getOpenCodeProfileManager();
         const previousProfile = profileManager.getActiveProfile();
         const previousProfileId = previousProfile.id;
 
@@ -224,21 +224,21 @@ export function registerTerminalHandlers(
 
         const newProfile = profileManager.getProfile(profileId);
 
-        // If the profile actually changed, restart Claude in active terminals
-        // This ensures existing Claude sessions use the new profile's OAuth token
+        // If the profile actually changed, restart OpenCode in active terminals
+        // This ensures existing OpenCode sessions use the new profile's OAuth token
         const profileChanged = previousProfileId !== profileId;
 
         if (profileChanged) {
           // Get all terminal info for profile change
           const terminals = terminalManager.getTerminalsForProfileChange();
-          debugLog('[terminal-handlers:CLAUDE_PROFILE_SET_ACTIVE] Terminals for profile change:', terminals.length);
+          debugLog('[terminal-handlers:OPENCODE_PROFILE_SET_ACTIVE] Terminals for profile change:', terminals.length);
 
           // Determine config directories for session migration
           const sourceConfigDir = previousProfile.isDefault
-            ? DEFAULT_CLAUDE_CONFIG_DIR
+            ? DEFAULT_OPENCODE_CONFIG_DIR
             : previousProfile.configDir;
           const targetConfigDir = newProfile?.isDefault
-            ? DEFAULT_CLAUDE_CONFIG_DIR
+            ? DEFAULT_OPENCODE_CONFIG_DIR
             : newProfile?.configDir;
 
           // Build terminal refresh info for frontend
@@ -250,19 +250,19 @@ export function registerTerminalHandlers(
 
           // Process each terminal
           for (const terminal of terminals) {
-            debugLog('[terminal-handlers:CLAUDE_PROFILE_SET_ACTIVE] Processing terminal:', {
+            debugLog('[terminal-handlers:OPENCODE_PROFILE_SET_ACTIVE] Processing terminal:', {
               id: terminal.id,
-              isClaudeMode: terminal.isClaudeMode,
-              claudeSessionId: terminal.claudeSessionId,
+              isOpenCodeMode: terminal.isOpenCodeMode,
+              opencodeSessionId: terminal.opencodeSessionId,
               cwd: terminal.cwd
             });
 
             let sessionMigrated = false;
 
-            // If terminal has an active Claude session, migrate it to new profile
-            if (terminal.claudeSessionId && sourceConfigDir && targetConfigDir) {
-              debugLog('[terminal-handlers:CLAUDE_PROFILE_SET_ACTIVE] Migrating session:', {
-                sessionId: terminal.claudeSessionId,
+            // If terminal has an active OpenCode session, migrate it to new profile
+            if (terminal.opencodeSessionId && sourceConfigDir && targetConfigDir) {
+              debugLog('[terminal-handlers:OPENCODE_PROFILE_SET_ACTIVE] Migrating session:', {
+                sessionId: terminal.opencodeSessionId,
                 from: sourceConfigDir,
                 to: targetConfigDir
               });
@@ -271,22 +271,22 @@ export function registerTerminalHandlers(
                 sourceConfigDir,
                 targetConfigDir,
                 terminal.cwd,
-                terminal.claudeSessionId
+                terminal.opencodeSessionId
               );
 
               sessionMigrated = migrationResult.success;
-              debugLog('[terminal-handlers:CLAUDE_PROFILE_SET_ACTIVE] Session migration result:', migrationResult);
+              debugLog('[terminal-handlers:OPENCODE_PROFILE_SET_ACTIVE] Session migration result:', migrationResult);
             }
 
             // All terminals need refresh (PTY env vars can't be updated)
             terminalsNeedingRefresh.push({
               id: terminal.id,
-              sessionId: terminal.claudeSessionId,
+              sessionId: terminal.opencodeSessionId,
               sessionMigrated
             });
           }
 
-          debugLog('[terminal-handlers:CLAUDE_PROFILE_SET_ACTIVE] Terminals needing refresh:', terminalsNeedingRefresh);
+          debugLog('[terminal-handlers:OPENCODE_PROFILE_SET_ACTIVE] Terminals needing refresh:', terminalsNeedingRefresh);
 
           // Notify frontend that terminals need to be refreshed
           // Frontend will destroy and recreate terminals with new profile env vars
@@ -297,7 +297,7 @@ export function registerTerminalHandlers(
               newProfileId: profileId,
               terminals: terminalsNeedingRefresh
             });
-            debugLog('[terminal-handlers:CLAUDE_PROFILE_SET_ACTIVE] Sent TERMINAL_PROFILE_CHANGED event to frontend');
+            debugLog('[terminal-handlers:OPENCODE_PROFILE_SET_ACTIVE] Sent TERMINAL_PROFILE_CHANGED event to frontend');
           }
         }
 
@@ -305,38 +305,38 @@ export function registerTerminalHandlers(
       } catch (error) {
         return {
           success: false,
-          error: error instanceof Error ? error.message : 'Failed to set active Claude profile'
+          error: error instanceof Error ? error.message : 'Failed to set active OpenCode profile'
         };
       }
     }
   );
 
   ipcMain.handle(
-    IPC_CHANNELS.CLAUDE_PROFILE_SWITCH,
+    IPC_CHANNELS.OPENCODE_PROFILE_SWITCH,
     async (_, terminalId: string, profileId: string): Promise<IPCResult> => {
       try {
-        const result = await terminalManager.switchClaudeProfile(terminalId, profileId);
+        const result = await terminalManager.switchOpenCodeProfile(terminalId, profileId);
         return result;
       } catch (error) {
         return {
           success: false,
-          error: error instanceof Error ? error.message : 'Failed to switch Claude profile'
+          error: error instanceof Error ? error.message : 'Failed to switch OpenCode profile'
         };
       }
     }
   );
 
-  // CLAUDE_PROFILE_INITIALIZE handler has been removed.
-  // Use CLAUDE_PROFILE_AUTHENTICATE (in claude-code-handlers.ts) instead,
+  // OPENCODE_PROFILE_INITIALIZE handler has been removed.
+  // Use OPENCODE_PROFILE_AUTHENTICATE (in opencode-handlers.ts) instead,
   // which opens a visible terminal for the user to run /login manually.
-  // Authentication status is checked via CLAUDE_PROFILE_VERIFY_AUTH with polling.
+  // Authentication status is checked via OPENCODE_PROFILE_VERIFY_AUTH with polling.
 
   // Set OAuth token for a profile (used when capturing from terminal or manual input)
   ipcMain.handle(
-    IPC_CHANNELS.CLAUDE_PROFILE_SET_TOKEN,
+    IPC_CHANNELS.OPENCODE_PROFILE_SET_TOKEN,
     async (_, profileId: string, token: string, email?: string): Promise<IPCResult> => {
       try {
-        const profileManager = getClaudeProfileManager();
+        const profileManager = getOpenCodeProfileManager();
         const success = profileManager.setProfileToken(profileId, token, email);
         if (!success) {
           return { success: false, error: 'Profile not found' };
@@ -352,15 +352,15 @@ export function registerTerminalHandlers(
   );
 
   // TERMINAL_OAUTH_CODE_SUBMIT handler has been removed.
-  // The new authentication flow (CLAUDE_PROFILE_AUTHENTICATE) doesn't require
+  // The new authentication flow (OPENCODE_PROFILE_AUTHENTICATE) doesn't require
   // manual code submission - the user completes OAuth directly in the browser.
 
   // Get auto-switch settings
   ipcMain.handle(
-    IPC_CHANNELS.CLAUDE_PROFILE_AUTO_SWITCH_SETTINGS,
-    async (): Promise<IPCResult<import('../../shared/types').ClaudeAutoSwitchSettings>> => {
+    IPC_CHANNELS.OPENCODE_PROFILE_AUTO_SWITCH_SETTINGS,
+    async (): Promise<IPCResult<import('../../shared/types').OpenCodeAutoSwitchSettings>> => {
       try {
-        const profileManager = getClaudeProfileManager();
+        const profileManager = getOpenCodeProfileManager();
         const settings = profileManager.getAutoSwitchSettings();
         return { success: true, data: settings };
       } catch (error) {
@@ -374,10 +374,10 @@ export function registerTerminalHandlers(
 
   // Update auto-switch settings
   ipcMain.handle(
-    IPC_CHANNELS.CLAUDE_PROFILE_UPDATE_AUTO_SWITCH,
-    async (_, settings: Partial<import('../../shared/types').ClaudeAutoSwitchSettings>): Promise<IPCResult> => {
+    IPC_CHANNELS.OPENCODE_PROFILE_UPDATE_AUTO_SWITCH,
+    async (_, settings: Partial<import('../../shared/types').OpenCodeAutoSwitchSettings>): Promise<IPCResult> => {
       try {
-        const profileManager = getClaudeProfileManager();
+        const profileManager = getOpenCodeProfileManager();
         profileManager.updateAutoSwitchSettings(settings);
 
         // Restart usage monitor with new settings
@@ -397,7 +397,7 @@ export function registerTerminalHandlers(
 
   // Fetch usage by sending /usage command to terminal
   ipcMain.handle(
-    IPC_CHANNELS.CLAUDE_PROFILE_FETCH_USAGE,
+    IPC_CHANNELS.OPENCODE_PROFILE_FETCH_USAGE,
     async (_, terminalId: string): Promise<IPCResult> => {
       try {
         // Send /usage command to the terminal
@@ -414,10 +414,10 @@ export function registerTerminalHandlers(
 
   // Get best available profile
   ipcMain.handle(
-    IPC_CHANNELS.CLAUDE_PROFILE_GET_BEST_PROFILE,
-    async (_, excludeProfileId?: string): Promise<IPCResult<ClaudeProfile | null>> => {
+    IPC_CHANNELS.OPENCODE_PROFILE_GET_BEST_PROFILE,
+    async (_, excludeProfileId?: string): Promise<IPCResult<OpenCodeProfile | null>> => {
       try {
-        const profileManager = getClaudeProfileManager();
+        const profileManager = getOpenCodeProfileManager();
         const bestProfile = profileManager.getBestAvailableProfile(excludeProfileId);
         return { success: true, data: bestProfile };
       } catch (error) {
@@ -431,10 +431,10 @@ export function registerTerminalHandlers(
 
   // Retry rate-limited operation with a different profile
   ipcMain.handle(
-    IPC_CHANNELS.CLAUDE_RETRY_WITH_PROFILE,
+    IPC_CHANNELS.OPENCODE_RETRY_WITH_PROFILE,
     async (_, request: import('../../shared/types').RetryWithProfileRequest): Promise<IPCResult> => {
       try {
-        const profileManager = getClaudeProfileManager();
+        const profileManager = getOpenCodeProfileManager();
 
         // Set the new active profile
         profileManager.setActiveProfile(request.profileId);
@@ -484,7 +484,7 @@ export function registerTerminalHandlers(
   // Request current usage snapshot
   ipcMain.handle(
     IPC_CHANNELS.USAGE_REQUEST,
-    async (): Promise<IPCResult<import('../../shared/types').ClaudeUsageSnapshot | null>> => {
+    async (): Promise<IPCResult<import('../../shared/types').OpenCodeUsageSnapshot | null>> => {
       try {
         const monitor = getUsageMonitor();
         const usage = monitor.getCurrentUsage();
@@ -554,17 +554,17 @@ export function registerTerminalHandlers(
   );
 
   ipcMain.on(
-    IPC_CHANNELS.TERMINAL_RESUME_CLAUDE,
+    IPC_CHANNELS.TERMINAL_RESUME_OPENCODE,
     (_, id: string, sessionId?: string) => {
       // Use async version to avoid blocking main process during CLI detection
-      terminalManager.resumeClaudeAsync(id, sessionId).catch((error) => {
-        console.warn('[terminal-handlers] Failed to resume Claude:', error);
+      terminalManager.resumeOpenCodeAsync(id, sessionId).catch((error) => {
+        console.warn('[terminal-handlers] Failed to resume OpenCode:', error);
       });
     }
   );
 
-  // Activate deferred Claude resume when terminal becomes active
-  // This is triggered by the renderer when a terminal with pendingClaudeResume becomes the active tab
+  // Activate deferred OpenCode resume when terminal becomes active
+  // This is triggered by the renderer when a terminal with pendingOpenCodeResume becomes the active tab
   ipcMain.on(
     IPC_CHANNELS.TERMINAL_ACTIVATE_DEFERRED_RESUME,
     (_, id: string) => {
@@ -672,7 +672,7 @@ export function initializeUsageMonitorForwarding(mainWindow: BrowserWindow): voi
   const monitor = getUsageMonitor();
 
   // Forward usage updates to renderer
-  monitor.on('usage-updated', (usage: ClaudeUsageSnapshot) => {
+  monitor.on('usage-updated', (usage: OpenCodeUsageSnapshot) => {
     mainWindow.webContents.send(IPC_CHANNELS.USAGE_UPDATED, usage);
   });
 

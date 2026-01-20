@@ -9,7 +9,7 @@ memory updates, recovery tracking, and Linear integration.
 import logging
 from pathlib import Path
 
-from claude_agent_sdk import ClaudeSDKClient
+from opencode_agent_sdk import OpenCodeSDKClient
 from debug import debug, debug_detailed, debug_error, debug_section, debug_success
 from insight_extractor import extract_session_insights
 from linear_updater import (
@@ -312,17 +312,17 @@ async def post_session_processing(
 
 
 async def run_agent_session(
-    client: ClaudeSDKClient,
+    client: OpenCodeSDKClient,
     message: str,
     spec_dir: Path,
     verbose: bool = False,
     phase: LogPhase = LogPhase.CODING,
 ) -> tuple[str, str]:
     """
-    Run a single agent session using Claude Agent SDK.
+    Run a single agent session using opencode Agent SDK.
 
     Args:
-        client: Claude SDK client
+        client: opencode SDK client
         message: The prompt to send
         spec_dir: Spec directory path
         verbose: Whether to show detailed output
@@ -343,7 +343,7 @@ async def run_agent_session(
         prompt_length=len(message),
         prompt_preview=message[:200] + "..." if len(message) > 200 else message,
     )
-    print("Sending prompt to Claude Agent SDK...\n")
+    print("Sending prompt to opencode Agent SDK...\n")
 
     # Get task logger for this spec
     task_logger = get_task_logger(spec_dir)
@@ -353,7 +353,7 @@ async def run_agent_session(
 
     try:
         # Send the query
-        debug("session", "Sending query to Claude SDK...")
+        debug("session", "Sending query to opencode SDK...")
         await client.query(message)
         debug_success("session", "Query sent successfully")
 

@@ -1,6 +1,6 @@
 /**
  * Model and agent profile constants
- * Claude models, thinking levels, memory backends, and agent profiles
+ * OpenCode models, thinking levels, memory backends, and agent profiles
  */
 
 import type { AgentProfile, PhaseModelConfig, FeatureModelConfig, FeatureThinkingConfig } from '../types/settings';
@@ -10,16 +10,16 @@ import type { AgentProfile, PhaseModelConfig, FeatureModelConfig, FeatureThinkin
 // ============================================
 
 export const AVAILABLE_MODELS = [
-  { value: 'opus', label: 'Claude Opus 4.5' },
-  { value: 'sonnet', label: 'Claude Sonnet 4.5' },
-  { value: 'haiku', label: 'Claude Haiku 4.5' }
+  { value: 'opus', label: 'OpenCode Opus 4.5' },
+  { value: 'sonnet', label: 'OpenCode Sonnet 4.5' },
+  { value: 'haiku', label: 'OpenCode Haiku 4.5' }
 ] as const;
 
-// Maps model shorthand to actual Claude model IDs
+// Maps model shorthand to actual OpenCode model IDs
 export const MODEL_ID_MAP: Record<string, string> = {
-  opus: 'claude-opus-4-5-20251101',
-  sonnet: 'claude-sonnet-4-5-20250929',
-  haiku: 'claude-haiku-4-5-20251001'
+  opus: 'opencode-opus-4-5-20251101',
+  sonnet: 'opencode-sonnet-4-5-20250929',
+  haiku: 'opencode-haiku-4-5-20251001'
 } as const;
 
 // Maps thinking levels to budget tokens (null = no extended thinking)
@@ -35,7 +35,7 @@ export const THINKING_BUDGET_MAP: Record<string, number | null> = {
 // Thinking Levels
 // ============================================
 
-// Thinking levels for Claude model (budget token allocation)
+// Thinking levels for OpenCode model (budget token allocation)
 export const THINKING_LEVELS = [
   { value: 'none', label: 'None', description: 'No extended thinking' },
   { value: 'low', label: 'Low', description: 'Brief consideration' },

@@ -12,7 +12,7 @@ import {
   taskMock,
   workspaceMock,
   terminalMock,
-  claudeProfileMock,
+  opencodeProfileMock,
   contextMock,
   integrationMock,
   changelogMock,
@@ -41,8 +41,8 @@ const browserMockAPI: ElectronAPI = {
   // Terminal Operations
   ...terminalMock,
 
-  // Claude Profile Management
-  ...claudeProfileMock,
+  // OpenCode Profile Management
+  ...opencodeProfileMock,
 
   // Settings
   ...settingsMock,
@@ -231,52 +231,52 @@ const browserMockAPI: ElectronAPI = {
     onAnalyzePreviewError: () => () => {}
   },
 
-  // Claude Code Operations
-  checkClaudeCodeVersion: async () => ({
+  // OpenCode CLI Operations
+  checkOpenCodeCodeVersion: async () => ({
     success: true,
     data: {
       installed: '1.0.0',
       latest: '1.0.0',
       isOutdated: false,
-      path: '/usr/local/bin/claude',
+      path: '/usr/local/bin/opencode',
       detectionResult: {
         found: true,
         version: '1.0.0',
-        path: '/usr/local/bin/claude',
+        path: '/usr/local/bin/opencode',
         source: 'system-path' as const,
-        message: 'Claude Code CLI found'
+        message: 'OpenCode CLI CLI found'
       }
     }
   }),
-  installClaudeCode: async () => ({
+  installOpenCodeCode: async () => ({
     success: true,
-    data: { command: 'npm install -g @anthropic-ai/claude-code' }
+    data: { command: 'npm install -g @anthropic-ai/opencode' }
   }),
-  getClaudeCodeVersions: async () => ({
+  getOpenCodeCodeVersions: async () => ({
     success: true,
     data: {
       versions: ['1.0.5', '1.0.4', '1.0.3', '1.0.2', '1.0.1', '1.0.0']
     }
   }),
-  installClaudeCodeVersion: async (version: string) => ({
+  installOpenCodeCodeVersion: async (version: string) => ({
     success: true,
-    data: { command: `npm install -g @anthropic-ai/claude-code@${version}`, version }
+    data: { command: `npm install -g @anthropic-ai/opencode@${version}`, version }
   }),
-  getClaudeCodeInstallations: async () => ({
+  getOpenCodeCodeInstallations: async () => ({
     success: true,
     data: {
       installations: [
         {
-          path: '/usr/local/bin/claude',
+          path: '/usr/local/bin/opencode',
           version: '1.0.0',
           source: 'system-path' as const,
           isActive: true,
         }
       ],
-      activePath: '/usr/local/bin/claude',
+      activePath: '/usr/local/bin/opencode',
     }
   }),
-  setClaudeCodeActivePath: async (cliPath: string) => ({
+  setOpenCodeCodeActivePath: async (cliPath: string) => ({
     success: true,
     data: { path: cliPath }
   }),

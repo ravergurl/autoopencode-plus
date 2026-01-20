@@ -51,8 +51,8 @@ vi.mock('child_process', async (importOriginal) => {
   };
 });
 
-// Mock claude-profile-manager to bypass auth checks in tests
-// Profile shape must match ClaudeProfile interface (id, name, isDefault, etc.)
+// Mock opencode-profile-manager to bypass auth checks in tests
+// Profile shape must match OpenCodeProfile interface (id, name, isDefault, etc.)
 const mockProfile = {
   id: 'default',
   name: 'Default',
@@ -69,9 +69,9 @@ const mockProfileManager = {
   getProfileToken: (_profileId: string) => 'mock-decrypted-token-for-testing'
 };
 
-vi.mock('../../main/claude-profile-manager', () => ({
-  getClaudeProfileManager: () => mockProfileManager,
-  initializeClaudeProfileManager: () => Promise.resolve(mockProfileManager)
+vi.mock('../../main/opencode-profile-manager', () => ({
+  getOpenCodeProfileManager: () => mockProfileManager,
+  initializeOpenCodeProfileManager: () => Promise.resolve(mockProfileManager)
 }));
 
 // Mock validatePythonPath to allow test paths (security validation is tested separately)
@@ -93,29 +93,29 @@ vi.mock('../../main/python-env-manager', () => ({
   getConfiguredPythonPath: vi.fn(() => DETECTED_PYTHON_CMD)
 }));
 
-// Auto-claude source path (for getAutoBuildSourcePath to find)
-let AUTO_CLAUDE_SOURCE: string;
+// AutoOpenCode source path (for getAutoBuildSourcePath to find)
+let AUTO_OPENCODE_SOURCE: string;
 
 // Setup test directories
 function setupTestDirs(): void {
   initTestDirectories();
-  AUTO_CLAUDE_SOURCE = path.join(TEST_DIR, 'auto-claude-source');
+  AUTO_OPENCODE_SOURCE = path.join(TEST_DIR, 'AutoOpenCode-source');
   mkdirSync(TEST_PROJECT_PATH, { recursive: true });
 
-  // Create auto-claude source directory that getAutoBuildSourcePath looks for
-  mkdirSync(AUTO_CLAUDE_SOURCE, { recursive: true });
+  // Create AutoOpenCode source directory that getAutoBuildSourcePath looks for
+  mkdirSync(AUTO_OPENCODE_SOURCE, { recursive: true });
 
   // Create runners subdirectory with spec_runner.py marker (used by getAutoBuildSourcePath)
-  mkdirSync(path.join(AUTO_CLAUDE_SOURCE, 'runners'), { recursive: true });
+  mkdirSync(path.join(AUTO_OPENCODE_SOURCE, 'runners'), { recursive: true });
 
   // Create mock spec_runner.py in runners/ subdirectory (used as backend marker)
   writeFileSync(
-    path.join(AUTO_CLAUDE_SOURCE, 'runners', 'spec_runner.py'),
+    path.join(AUTO_OPENCODE_SOURCE, 'runners', 'spec_runner.py'),
     '# Mock spec runner\nprint("Starting spec creation")'
   );
   // Create mock run.py
   writeFileSync(
-    path.join(AUTO_CLAUDE_SOURCE, 'run.py'),
+    path.join(AUTO_OPENCODE_SOURCE, 'run.py'),
     '# Mock run.py\nprint("Starting task execution")'
   );
 }
@@ -150,7 +150,7 @@ describe('Subprocess Spawn Integration', () => {
       const { AgentManager } = await import('../../main/agent');
 
       const manager = new AgentManager();
-      manager.configure(undefined, AUTO_CLAUDE_SOURCE);
+      manager.configure(undefined, AUTO_OPENCODE_SOURCE);
 
       // Start the async operation
       const promise = manager.startSpecCreation('task-1', TEST_PROJECT_PATH, 'Test task description');
@@ -169,7 +169,7 @@ describe('Subprocess Spawn Integration', () => {
           'Test task description'
         ]),
         expect.objectContaining({
-          cwd: AUTO_CLAUDE_SOURCE,  // Process runs from auto-claude source directory
+          cwd: AUTO_OPENCODE_SOURCE,  // Process runs from AutoOpenCode source directory
           env: expect.objectContaining({
             PYTHONUNBUFFERED: '1'
           })
@@ -182,7 +182,7 @@ describe('Subprocess Spawn Integration', () => {
       const { AgentManager } = await import('../../main/agent');
 
       const manager = new AgentManager();
-      manager.configure(undefined, AUTO_CLAUDE_SOURCE);
+      manager.configure(undefined, AUTO_OPENCODE_SOURCE);
 
       // Start the async operation
       const promise = manager.startTaskExecution('task-1', TEST_PROJECT_PATH, 'spec-001');
@@ -201,7 +201,7 @@ describe('Subprocess Spawn Integration', () => {
           'spec-001'
         ]),
         expect.objectContaining({
-          cwd: AUTO_CLAUDE_SOURCE  // Process runs from auto-claude source directory
+          cwd: AUTO_OPENCODE_SOURCE  // Process runs from AutoOpenCode source directory
         })
       );
     }, 15000);  // Increase timeout for Windows CI
@@ -211,7 +211,7 @@ describe('Subprocess Spawn Integration', () => {
       const { AgentManager } = await import('../../main/agent');
 
       const manager = new AgentManager();
-      manager.configure(undefined, AUTO_CLAUDE_SOURCE);
+      manager.configure(undefined, AUTO_OPENCODE_SOURCE);
 
       // Start the async operation
       const promise = manager.startQAProcess('task-1', TEST_PROJECT_PATH, 'spec-001');
@@ -231,7 +231,7 @@ describe('Subprocess Spawn Integration', () => {
           '--qa'
         ]),
         expect.objectContaining({
-          cwd: AUTO_CLAUDE_SOURCE  // Process runs from auto-claude source directory
+          cwd: AUTO_OPENCODE_SOURCE  // Process runs from AutoOpenCode source directory
         })
       );
     }, 15000);  // Increase timeout for Windows CI
@@ -242,7 +242,7 @@ describe('Subprocess Spawn Integration', () => {
       const { AgentManager } = await import('../../main/agent');
 
       const manager = new AgentManager();
-      manager.configure(undefined, AUTO_CLAUDE_SOURCE);
+      manager.configure(undefined, AUTO_OPENCODE_SOURCE);
 
       // Start the async operation
       const promise = manager.startTaskExecution('task-1', TEST_PROJECT_PATH, 'spec-001', {
@@ -271,7 +271,7 @@ describe('Subprocess Spawn Integration', () => {
       const { AgentManager } = await import('../../main/agent');
 
       const manager = new AgentManager();
-      manager.configure(undefined, AUTO_CLAUDE_SOURCE);
+      manager.configure(undefined, AUTO_OPENCODE_SOURCE);
       const logHandler = vi.fn();
       manager.on('log', logHandler);
 
@@ -287,7 +287,7 @@ describe('Subprocess Spawn Integration', () => {
       const { AgentManager } = await import('../../main/agent');
 
       const manager = new AgentManager();
-      manager.configure(undefined, AUTO_CLAUDE_SOURCE);
+      manager.configure(undefined, AUTO_OPENCODE_SOURCE);
       const logHandler = vi.fn();
       manager.on('log', logHandler);
 
@@ -303,7 +303,7 @@ describe('Subprocess Spawn Integration', () => {
       const { AgentManager } = await import('../../main/agent');
 
       const manager = new AgentManager();
-      manager.configure(undefined, AUTO_CLAUDE_SOURCE);
+      manager.configure(undefined, AUTO_OPENCODE_SOURCE);
       const exitHandler = vi.fn();
       manager.on('exit', exitHandler);
 
@@ -320,7 +320,7 @@ describe('Subprocess Spawn Integration', () => {
       const { AgentManager } = await import('../../main/agent');
 
       const manager = new AgentManager();
-      manager.configure(undefined, AUTO_CLAUDE_SOURCE);
+      manager.configure(undefined, AUTO_OPENCODE_SOURCE);
       const errorHandler = vi.fn();
       manager.on('error', errorHandler);
 
@@ -336,7 +336,7 @@ describe('Subprocess Spawn Integration', () => {
       const { AgentManager } = await import('../../main/agent');
 
       const manager = new AgentManager();
-      manager.configure(undefined, AUTO_CLAUDE_SOURCE);
+      manager.configure(undefined, AUTO_OPENCODE_SOURCE);
       await manager.startSpecCreation('task-1', TEST_PROJECT_PATH, 'Test');
 
       expect(manager.isRunning('task-1')).toBe(true);
@@ -366,7 +366,7 @@ describe('Subprocess Spawn Integration', () => {
       const { AgentManager } = await import('../../main/agent');
 
       const manager = new AgentManager();
-      manager.configure(undefined, AUTO_CLAUDE_SOURCE);
+      manager.configure(undefined, AUTO_OPENCODE_SOURCE);
       expect(manager.getRunningTasks()).toHaveLength(0);
 
       // Start tasks in parallel
@@ -394,7 +394,7 @@ describe('Subprocess Spawn Integration', () => {
       const { AgentManager } = await import('../../main/agent');
 
       const manager = new AgentManager();
-      manager.configure('/custom/python3', AUTO_CLAUDE_SOURCE);
+      manager.configure('/custom/python3', AUTO_OPENCODE_SOURCE);
 
       await manager.startSpecCreation('task-1', TEST_PROJECT_PATH, 'Test');
 
@@ -409,7 +409,7 @@ describe('Subprocess Spawn Integration', () => {
       const { AgentManager } = await import('../../main/agent');
 
       const manager = new AgentManager();
-      manager.configure(undefined, AUTO_CLAUDE_SOURCE);
+      manager.configure(undefined, AUTO_OPENCODE_SOURCE);
 
       // Start two async operations
       const promise1 = manager.startSpecCreation('task-1', TEST_PROJECT_PATH, 'Test 1');
@@ -431,7 +431,7 @@ describe('Subprocess Spawn Integration', () => {
       const { AgentManager } = await import('../../main/agent');
 
       const manager = new AgentManager();
-      manager.configure(undefined, AUTO_CLAUDE_SOURCE);
+      manager.configure(undefined, AUTO_OPENCODE_SOURCE);
 
       // Start first operation
       const promise1 = manager.startSpecCreation('task-1', TEST_PROJECT_PATH, 'Test 1');

@@ -137,7 +137,7 @@ describe('runPythonSubprocess', () => {
           USER: 'testuser',
           SHELL: '/bin/bash',
           LANG: 'en_US.UTF-8',
-          CLAUDE_CODE_OAUTH_TOKEN: 'oauth-token',
+          OPENCODE_AUTH_TOKEN: 'oauth-token',
           ANTHROPIC_API_KEY: 'api-key',
           SENSITIVE_VAR: 'should-not-leak',
         };
@@ -161,8 +161,8 @@ describe('runPythonSubprocess', () => {
         expect(envArg.HOME).toBe('/home/user');
         expect(envArg.USER).toBe('testuser');
 
-        // CLAUDE_ and ANTHROPIC_ prefixed vars should be included
-        expect(envArg.CLAUDE_CODE_OAUTH_TOKEN).toBe('oauth-token');
+        // OPENCODE_ and ANTHROPIC_ prefixed vars should be included
+        expect(envArg.OPENCODE_AUTH_TOKEN).toBe('oauth-token');
         expect(envArg.ANTHROPIC_API_KEY).toBe('api-key');
 
         // Sensitive vars should NOT be included

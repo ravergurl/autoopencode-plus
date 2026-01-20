@@ -34,7 +34,7 @@ import { getRunnerEnv } from './utils/runner-env';
 const { debug: debugLog } = createContextLogger('GitHub AutoFix');
 
 /**
- * Auto-fix configuration stored in .auto-claude/github/config.json
+ * Auto-fix configuration stored in .AutoOpenCode/github/config.json
  */
 export interface AutoFixConfig {
   enabled: boolean;
@@ -105,7 +105,7 @@ export interface BatchProgress {
  * Get the GitHub directory for a project
  */
 function getGitHubDir(project: Project): string {
-  return path.join(project.path, '.auto-claude', 'github');
+  return path.join(project.path, '.AutoOpenCode', 'github');
 }
 
 /**
@@ -122,7 +122,7 @@ function getAutoFixConfig(project: Project): AutoFixConfig {
       labels: data.auto_fix_labels ?? ['auto-fix'],
       requireHumanApproval: data.require_human_approval ?? true,
       botToken: data.bot_token,
-      model: data.model ?? 'claude-sonnet-4-5-20250929',
+      model: data.model ?? 'opencode-sonnet-4-5-20250929',
       thinkingLevel: data.thinking_level ?? 'medium',
     };
   } catch {
@@ -133,7 +133,7 @@ function getAutoFixConfig(project: Project): AutoFixConfig {
     enabled: false,
     labels: ['auto-fix'],
     requireHumanApproval: true,
-    model: 'claude-sonnet-4-5-20250929',
+    model: 'opencode-sonnet-4-5-20250929',
     thinkingLevel: 'medium',
   };
 }

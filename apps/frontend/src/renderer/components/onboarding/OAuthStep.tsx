@@ -25,9 +25,9 @@ import { Label } from '../ui/label';
 import { Card, CardContent } from '../ui/card';
 import { cn } from '../../lib/utils';
 import { AuthTerminal } from '../settings/AuthTerminal';
-import { loadClaudeProfiles as loadGlobalClaudeProfiles } from '../../stores/claude-profile-store';
+import { loadOpenCodeProfiles as loadGlobalOpenCodeProfiles } from '../../stores/opencode-profile-store';
 import { useToast } from '../../hooks/use-toast';
-import type { ClaudeProfile } from '../../../shared/types';
+import type { OpenCodeProfile } from '../../../shared/types';
 
 interface OAuthStepProps {
   onNext: () => void;
@@ -37,15 +37,15 @@ interface OAuthStepProps {
 
 /**
  * OAuth step component for the onboarding wizard.
- * Guides users through Claude profile management and OAuth authentication,
+ * Guides users through OpenCode profile management and OAuth authentication,
  * reusing patterns from IntegrationSettings.tsx.
  */
 export function OAuthStep({ onNext, onBack, onSkip }: OAuthStepProps) {
   const { t } = useTranslation('onboarding');
   const { toast } = useToast();
 
-  // Claude Profiles state
-  const [claudeProfiles, setClaudeProfiles] = useState<ClaudeProfile[]>([]);
+  // OpenCode Profiles state
+  const [opencodeProfiles, setOpenCodeProfiles] = useState<OpenCodeProfile[]>([]);
   const [activeProfileId, setActiveProfileId] = useState<string | null>(null);
   const [isLoadingProfiles, setIsLoadingProfiles] = useState(true);
   const [newProfileName, setNewProfileName] = useState('');
@@ -74,21 +74,21 @@ export function OAuthStep({ onNext, onBack, onSkip }: OAuthStepProps) {
   } | null>(null);
 
   // Derived state: check if at least one profile is authenticated
-  const hasAuthenticatedProfile = claudeProfiles.some(
+  const hasAuthenticatedProfile = opencodeProfiles.some(
     (profile) => profile.oauthToken || (profile.isDefault && profile.configDir)
   );
 
-  // Reusable function to load Claude profiles
-  const loadClaudeProfiles = async () => {
+  // Reusable function to load OpenCode profiles
+  const loadOpenCodeProfiles = async () => {
     setIsLoadingProfiles(true);
     setError(null);
     try {
-      const result = await window.electronAPI.getClaudeProfiles();
+      const result = await window.electronAPI.getOpenCodeProfiles();
       if (result.success && result.data) {
-        setClaudeProfiles(result.data.profiles);
+        setOpenCodeProfiles(result.data.profiles);
         setActiveProfileId(result.data.activeProfileId);
         // Also update the global store
-        await loadGlobalClaudeProfiles();
+        await loadGlobalOpenCodeProfiles();
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load profiles');
@@ -97,9 +97,9 @@ export function OAuthStep({ onNext, onBack, onSkip }: OAuthStepProps) {
     }
   };
 
-  // Load Claude profiles on mount
+  // Load OpenCode profiles on mount
   useEffect(() => {
-    loadClaudeProfiles();
+    loadOpenCodeProfiles();
   }, []);
 
   // Profile management handlers - following patterns from IntegrationSettings.tsx
@@ -124,21 +124,21 @@ export function OAuthStep({ onNext, onBack, onSkip }: OAuthStepProps) {
         return;
       }
 
-      const result = await window.electronAPI.saveClaudeProfile({
+      const result = await window.electronAPI.saveOpenCodeProfile({
         id: `profile-${Date.now()}`,
         name: profileName,
-        configDir: `~/.claude-profiles/${profileSlug}`,
+        configDir: `~/.opencode-profiles/${profileSlug}`,
         isDefault: false,
         createdAt: new Date()
       });
 
       if (result.success && result.data) {
-        await loadClaudeProfiles();
+        await loadOpenCodeProfiles();
         const savedProfileName = newProfileName.trim();
         setNewProfileName('');
 
         // Get terminal config for authentication
-        const authResult = await window.electronAPI.authenticateClaudeProfile(result.data.id);
+        const authResult = await window.electronAPI.authenticateOpenCodeProfile(result.data.id);
 
         if (authResult.success && authResult.data) {
           setAuthenticatingProfileId(result.data.id);
@@ -172,9 +172,9 @@ export function OAuthStep({ onNext, onBack, onSkip }: OAuthStepProps) {
     setDeletingProfileId(profileId);
     setError(null);
     try {
-      const result = await window.electronAPI.deleteClaudeProfile(profileId);
+      const result = await window.electronAPI.deleteOpenCodeProfile(profileId);
       if (result.success) {
-        await loadClaudeProfiles();
+        await loadOpenCodeProfiles();
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to delete profile');
@@ -183,7 +183,7 @@ export function OAuthStep({ onNext, onBack, onSkip }: OAuthStepProps) {
     }
   };
 
-  const startEditingProfile = (profile: ClaudeProfile) => {
+  const startEditingProfile = (profile: OpenCodeProfile) => {
     setEditingProfileId(profile.id);
     setEditingProfileName(profile.name);
   };
@@ -198,9 +198,9 @@ export function OAuthStep({ onNext, onBack, onSkip }: OAuthStepProps) {
 
     setError(null);
     try {
-      const result = await window.electronAPI.renameClaudeProfile(editingProfileId, editingProfileName.trim());
+      const result = await window.electronAPI.renameOpenCodeProfile(editingProfileId, editingProfileName.trim());
       if (result.success) {
-        await loadClaudeProfiles();
+        await loadOpenCodeProfiles();
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to rename profile');
@@ -213,10 +213,10 @@ export function OAuthStep({ onNext, onBack, onSkip }: OAuthStepProps) {
   const handleSetActiveProfile = async (profileId: string) => {
     setError(null);
     try {
-      const result = await window.electronAPI.setActiveClaudeProfile(profileId);
+      const result = await window.electronAPI.setActiveOpenCodeProfile(profileId);
       if (result.success) {
         setActiveProfileId(profileId);
-        await loadGlobalClaudeProfiles();
+        await loadGlobalOpenCodeProfiles();
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to set active profile');
@@ -238,7 +238,7 @@ export function OAuthStep({ onNext, onBack, onSkip }: OAuthStepProps) {
     setAuthenticatingProfileId(null);
 
     // Reload profiles to get updated auth state
-    await loadClaudeProfiles();
+    await loadOpenCodeProfiles();
   }, []);
 
   // Handle auth terminal error
@@ -249,14 +249,14 @@ export function OAuthStep({ onNext, onBack, onSkip }: OAuthStepProps) {
 
   const handleAuthenticateProfile = async (profileId: string) => {
     // Find the profile name for display
-    const profile = claudeProfiles.find(p => p.id === profileId);
+    const profile = opencodeProfiles.find(p => p.id === profileId);
     const profileName = profile?.name || 'Profile';
 
     setAuthenticatingProfileId(profileId);
     setError(null);
     try {
       // Get terminal config from backend (terminalId and configDir)
-      const result = await window.electronAPI.authenticateClaudeProfile(profileId);
+      const result = await window.electronAPI.authenticateOpenCodeProfile(profileId);
 
       if (!result.success || !result.data) {
         alert(t('oauth.alerts.authPrepareFailed', { error: result.error || t('oauth.toast.tryAgain') }));
@@ -300,13 +300,13 @@ export function OAuthStep({ onNext, onBack, onSkip }: OAuthStepProps) {
     setSavingTokenProfileId(profileId);
     setError(null);
     try {
-      const result = await window.electronAPI.setClaudeProfileToken(
+      const result = await window.electronAPI.setOpenCodeProfileToken(
         profileId,
         manualToken.trim(),
         manualTokenEmail.trim() || undefined
       );
       if (result.success) {
-        await loadClaudeProfiles();
+        await loadOpenCodeProfiles();
         setExpandedTokenProfileId(null);
         setManualToken('');
         setManualTokenEmail('');
@@ -413,13 +413,13 @@ export function OAuthStep({ onNext, onBack, onSkip }: OAuthStepProps) {
 
             {/* Profile list */}
             <div className="rounded-lg bg-muted/30 border border-border p-4">
-              {claudeProfiles.length === 0 ? (
+              {opencodeProfiles.length === 0 ? (
                 <div className="rounded-lg border border-dashed border-border p-4 text-center mb-4">
                   <p className="text-sm text-muted-foreground">{t('oauth.noAccountsYet')}</p>
                 </div>
               ) : (
                 <div className="space-y-2 mb-4">
-                  {claudeProfiles.map((profile) => (
+                  {opencodeProfiles.map((profile) => (
                     <div
                       key={profile.id}
                       className={cn(
@@ -585,7 +585,7 @@ export function OAuthStep({ onNext, onBack, onSkip }: OAuthStepProps) {
                                 Manual Token Entry
                               </Label>
                               <span className="text-xs text-muted-foreground">
-                                Run <code className="px-1 py-0.5 bg-muted rounded font-mono text-xs">claude setup-token</code> to get your token
+                                Run <code className="px-1 py-0.5 bg-muted rounded font-mono text-xs">opencode auth login</code> to get your token
                               </span>
                             </div>
 
@@ -699,7 +699,7 @@ export function OAuthStep({ onNext, onBack, onSkip }: OAuthStepProps) {
                   <div className="flex items-start gap-3">
                     <CheckCircle2 className="h-5 w-5 text-success shrink-0 mt-0.5" />
                     <p className="text-sm text-success">
-                      You have at least one authenticated Claude account. You can continue to the next step.
+                      You have at least one authenticated OpenCode account. You can continue to the next step.
                     </p>
                   </div>
                 </CardContent>

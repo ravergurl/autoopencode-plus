@@ -1,10 +1,10 @@
 # Docker-Native Web UI Architecture
 
-> Design document for converting Auto-Claude from Electron to a containerized web application.
+> Design document for converting AutoOpenCode from Electron to a containerized web application.
 
 ## Executive Summary
 
-This document outlines the architecture for a Docker-native version of Auto-Claude that:
+This document outlines the architecture for a Docker-native version of AutoOpenCode that:
 1. Runs entirely in containers for security isolation
 2. Provides a web-based UI accessible via browser
 3. Maintains feature parity with the Electron app
@@ -35,7 +35,7 @@ This document outlines the architecture for a Docker-native version of Auto-Clau
 └─────────────────────────────────────────────────────────────────────────┘
 
 ┌─────────────────────────────────────────────────────────────────────────┐
-│                         auto-claude Container                            │
+│                         AutoOpenCode Container                            │
 │                                                                          │
 │  ┌─────────────────────────────────────────────────────────────────────┐│
 │  │                         Caddy / Nginx                                ││
@@ -52,7 +52,7 @@ This document outlines the architecture for a Docker-native version of Auto-Clau
 │  │  │  REST API   │  │  WebSocket   │  │     PTY Manager            │ ││
 │  │  │             │  │  Handlers    │  │                            │ ││
 │  │  │ /api/       │  │              │  │ - Spawn shell processes    │ ││
-│  │  │  projects   │  │ /ws/terminal │  │ - Manage Claude sessions   │ ││
+│  │  │  projects   │  │ /ws/terminal │  │ - Manage OpenCode sessions   │ ││
 │  │  │  tasks      │  │ /ws/events   │  │ - Stream output via WS     │ ││
 │  │  │  settings   │  │ /ws/logs     │  │                            │ ││
 │  │  │  worktrees  │  │              │  │ Uses: ptyprocess (Python)  │ ││
@@ -60,10 +60,10 @@ This document outlines the architecture for a Docker-native version of Auto-Clau
 │  │                          │                                          ││
 │  │                          ▼                                          ││
 │  │  ┌──────────────────────────────────────────────────────────────┐  ││
-│  │  │              Auto-Claude Python Core                          │  ││
+│  │  │              AutoOpenCode Python Core                          │  ││
 │  │  │                                                                │  ││
 │  │  │  - runners/         Agent orchestration                       │  ││
-│  │  │  - core/client.py   Claude SDK integration                    │  ││
+│  │  │  - core/client.py   OpenCode SDK integration                    │  ││
 │  │  │  - core/worktree.py Git worktree management                   │  ││
 │  │  │  - security/        Command validation                        │  ││
 │  │  └──────────────────────────────────────────────────────────────┘  ││
@@ -74,7 +74,7 @@ This document outlines the architecture for a Docker-native version of Auto-Clau
 │  ┌─────────────────────────────────────────────────────────────────────┐│
 │  │  /projects    ← Host project directories (bind mount)              ││
 │  │  /data        ← Persistent data (settings, sessions, specs)        ││
-│  │  /home/claude ← Claude CLI config, OAuth tokens                    ││
+│  │  /home/opencode ← OpenCode CLI config, OAuth tokens                    ││
 │  └─────────────────────────────────────────────────────────────────────┘│
 │                                                                          │
 └─────────────────────────────────────────────────────────────────────────┘
@@ -98,11 +98,11 @@ This document outlines the architecture for a Docker-native version of Auto-Clau
 
 ### 1. FastAPI Backend
 
-**Location:** `auto-claude/api/`
+**Location:** `AutoOpenCode/api/`
 
 **Structure:**
 ```
-auto-claude/api/
+AutoOpenCode/api/
 ├── __init__.py
 ├── main.py              # FastAPI app, CORS, lifespan
 ├── routes/
@@ -126,7 +126,7 @@ auto-claude/api/
 │   ├── project_service.py
 │   ├── task_service.py
 │   ├── terminal_service.py  # PTY management
-│   └── agent_service.py     # Claude SDK wrapper
+│   └── agent_service.py     # OpenCode SDK wrapper
 ├── models/
 │   ├── __init__.py
 │   ├── project.py
@@ -143,21 +143,21 @@ auto-claude/api/
 ```typescript
 // Client → Server
 interface TerminalInput {
-  type: 'input' | 'resize' | 'invoke_claude' | 'resume_claude';
+  type: 'input' | 'resize' | 'invoke_opencode' | 'resume_opencode';
   data?: string;           // For 'input'
   cols?: number;           // For 'resize'
   rows?: number;           // For 'resize'
-  cwd?: string;            // For 'invoke_claude'
-  sessionId?: string;      // For 'resume_claude'
+  cwd?: string;            // For 'invoke_opencode'
+  sessionId?: string;      // For 'resume_opencode'
 }
 
 // Server → Client
 interface TerminalOutput {
-  type: 'output' | 'exit' | 'title' | 'claude_session' | 'rate_limit' | 'oauth_token';
+  type: 'output' | 'exit' | 'title' | 'opencode_session' | 'rate_limit' | 'oauth_token';
   data?: string;           // For 'output'
   exitCode?: number;       // For 'exit'
   title?: string;          // For 'title'
-  sessionId?: string;      // For 'claude_session'
+  sessionId?: string;      // For 'opencode_session'
   rateLimitInfo?: object;  // For 'rate_limit'
   oauthInfo?: object;      // For 'oauth_token'
 }
@@ -187,8 +187,8 @@ interface ProjectEvent {
 | POST | `/api/projects` | Add project by path |
 | DELETE | `/api/projects/{id}` | Remove project |
 | PATCH | `/api/projects/{id}/settings` | Update project settings |
-| POST | `/api/projects/{id}/initialize` | Initialize auto-claude in project |
-| GET | `/api/projects/{id}/version` | Check auto-claude version |
+| POST | `/api/projects/{id}/initialize` | Initialize AutoOpenCode in project |
+| GET | `/api/projects/{id}/version` | Check AutoOpenCode version |
 | GET | `/api/projects/{id}/context` | Get project context/index |
 | POST | `/api/projects/{id}/refresh-index` | Refresh project index |
 
@@ -234,9 +234,9 @@ interface ProjectEvent {
 |--------|----------|-------------|
 | GET | `/api/settings` | Get app settings |
 | PATCH | `/api/settings` | Update settings |
-| GET | `/api/settings/claude-profiles` | Get Claude profiles |
-| POST | `/api/settings/claude-profiles` | Create profile |
-| DELETE | `/api/settings/claude-profiles/{id}` | Delete profile |
+| GET | `/api/settings/opencode-profiles` | Get OpenCode profiles |
+| POST | `/api/settings/opencode-profiles` | Create profile |
+| DELETE | `/api/settings/opencode-profiles/{id}` | Delete profile |
 
 ---
 
@@ -247,7 +247,7 @@ interface ProjectEvent {
 ```
 /data/
 ├── settings.json           # Global app settings
-├── claude-profiles.json    # Multi-account Claude profiles
+├── opencode-profiles.json    # Multi-account OpenCode profiles
 ├── projects/
 │   └── {project_id}/
 │       ├── project.json    # Project metadata
@@ -313,7 +313,7 @@ class TerminalSession(BaseModel):
     project_path: str
     cwd: str
     created_at: datetime
-    claude_session_id: Optional[str] = None
+    opencode_session_id: Optional[str] = None
     buffer_path: Optional[str] = None
 ```
 
@@ -331,29 +331,29 @@ RUN apt-get update && apt-get install -y \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Claude CLI
-RUN curl -fsSL https://claude.ai/install.sh | sh
+# Install OpenCode CLI
+RUN curl -fsSL https://opencode.ai/install.sh | sh
 
 # Set up Python environment
 WORKDIR /app
-COPY auto-claude/requirements.txt .
+COPY AutoOpenCode/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Install API dependencies
-COPY auto-claude/api/requirements.txt ./api-requirements.txt
+COPY AutoOpenCode/api/requirements.txt ./api-requirements.txt
 RUN pip install --no-cache-dir -r api-requirements.txt
 
 # Copy application code
-COPY auto-claude/ ./auto-claude/
+COPY AutoOpenCode/ ./AutoOpenCode/
 
 # --- Frontend Build Stage ---
 FROM node:22-alpine AS frontend-build
 
 WORKDIR /app
-COPY auto-claude-ui/package*.json ./
+COPY AutoOpenCode-ui/package*.json ./
 RUN npm ci
 
-COPY auto-claude-ui/ ./
+COPY AutoOpenCode-ui/ ./
 # Modify for web build (remove Electron-specific code)
 ENV VITE_API_URL=/api
 ENV VITE_WS_URL=/ws
@@ -372,13 +372,13 @@ COPY --from=frontend-build /app/dist/web /var/www/html
 COPY docker/Caddyfile /etc/caddy/Caddyfile
 
 # Create data directories
-RUN mkdir -p /data /projects /home/claude
+RUN mkdir -p /data /projects /home/opencode
 
 # Environment
-ENV PYTHONPATH=/app/auto-claude
+ENV PYTHONPATH=/app/AutoOpenCode
 ENV DATA_DIR=/data
 ENV PROJECTS_DIR=/projects
-ENV CLAUDE_CONFIG_DIR=/home/claude/.claude
+ENV OPENCODE_CONFIG_DIR=/home/opencode/.opencode
 
 # Expose port
 EXPOSE 3000
@@ -400,7 +400,7 @@ CMD ["/start.sh"]
 # docker/start.sh
 
 # Start FastAPI in background
-cd /app/auto-claude
+cd /app/AutoOpenCode
 uvicorn api.main:app --host 0.0.0.0 --port 8000 &
 
 # Start Caddy (foreground)
@@ -435,39 +435,39 @@ caddy run --config /etc/caddy/Caddyfile
 
 ```yaml
 # docker-compose.yml
-name: auto-claude
+name: AutoOpenCode
 
 services:
   app:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: auto-claude
+    container_name: AutoOpenCode
     ports:
       - "3000:3000"
     volumes:
       # Mount user's projects (read-write for agent work)
       - ${PROJECTS_PATH:-./projects}:/projects
       # Persistent data
-      - auto-claude-data:/data
-      # Claude CLI config (for OAuth tokens)
-      - auto-claude-claude:/home/claude/.claude
+      - AutoOpenCode-data:/data
+      # OpenCode CLI config (for OAuth tokens)
+      - AutoOpenCode-opencode:/home/opencode/.opencode
     environment:
-      - CLAUDE_CODE_OAUTH_TOKEN=${CLAUDE_CODE_OAUTH_TOKEN:-}
+      - OPENCODE_AUTH_TOKEN=${OPENCODE_AUTH_TOKEN:-}
       - SECURITY_STRICT_MODE=${SECURITY_STRICT_MODE:-true}
       - GRAPHITI_ENABLED=${GRAPHITI_ENABLED:-false}
     depends_on:
       - falkordb
     networks:
-      - auto-claude-net
+      - AutoOpenCode-net
 
   falkordb:
     image: falkordb/falkordb:latest
-    container_name: auto-claude-falkordb
+    container_name: AutoOpenCode-falkordb
     volumes:
       - falkordb-data:/data
     networks:
-      - auto-claude-net
+      - AutoOpenCode-net
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
@@ -476,7 +476,7 @@ services:
 
   graphiti-mcp:
     image: falkordb/graphiti-knowledge-graph-mcp:latest
-    container_name: auto-claude-graphiti
+    container_name: AutoOpenCode-graphiti
     platform: linux/amd64
     environment:
       DATABASE_TYPE: falkordb
@@ -487,15 +487,15 @@ services:
       falkordb:
         condition: service_healthy
     networks:
-      - auto-claude-net
+      - AutoOpenCode-net
 
 volumes:
-  auto-claude-data:
-  auto-claude-claude:
+  AutoOpenCode-data:
+  AutoOpenCode-opencode:
   falkordb-data:
 
 networks:
-  auto-claude-net:
+  AutoOpenCode-net:
     driver: bridge
 ```
 
@@ -516,7 +516,7 @@ networks:
 ```yaml
 # Future: Per-agent containers
 agent-sandbox:
-  image: auto-claude-agent
+  image: AutoOpenCode-agent
   read_only: true
   tmpfs:
     - /tmp
@@ -530,7 +530,7 @@ agent-sandbox:
 
 ### Secrets Management
 
-1. OAuth tokens stored in named volume (`auto-claude-claude`)
+1. OAuth tokens stored in named volume (`AutoOpenCode-opencode`)
 2. API keys passed via environment variables
 3. Never logged or exposed via API
 4. Consider Docker secrets for production
@@ -623,7 +623,7 @@ export function useTerminal(terminalId: string) {
 
 ### Phase 2: Terminal & Agent Execution (Week 2-3)
 - [ ] Terminal WebSocket handler
-- [ ] Claude session management
+- [ ] OpenCode session management
 - [ ] Agent execution integration
 - [ ] Log streaming
 
@@ -653,7 +653,7 @@ export function useTerminal(terminalId: string) {
 2. **Authentication**: Add user authentication for multi-user deployments?
 3. **Scaling**: Support multiple concurrent users?
 4. **Persistence**: SQLite vs PostgreSQL for production?
-5. **Claude CLI**: Bundle in container or require host installation?
+5. **OpenCode CLI**: Bundle in container or require host installation?
 
 ---
 
@@ -661,4 +661,4 @@ export function useTerminal(terminalId: string) {
 
 | Date | Author | Changes |
 |------|--------|---------|
-| 2025-12-18 | Claude | Initial design document |
+| 2025-12-18 | OpenCode | Initial design document |

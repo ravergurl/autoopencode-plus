@@ -5,7 +5,7 @@ Insight Extractor
 Automatically extracts structured insights from completed coding sessions.
 Runs after each session to capture rich, actionable knowledge for Graphiti memory.
 
-Uses the Claude Agent SDK (same as the rest of the system) for extraction.
+Uses the opencode Agent SDK (same as the rest of the system) for extraction.
 Falls back to generic insights if extraction fails (never blocks the build).
 """
 
@@ -20,22 +20,22 @@ from typing import Any
 
 logger = logging.getLogger(__name__)
 
-# Check for Claude SDK availability
+# Check for opencode SDK availability
 try:
-    from claude_agent_sdk import ClaudeAgentOptions, ClaudeSDKClient
+    from opencode_agent_sdk import OpenCodeAgentOptions, OpenCodeSDKClient
 
     SDK_AVAILABLE = True
 except ImportError:
     SDK_AVAILABLE = False
-    ClaudeAgentOptions = None
-    ClaudeSDKClient = None
+    OpenCodeAgentOptions = None
+    OpenCodeSDKClient = None
 
-from core.auth import ensure_claude_code_oauth_token, get_auth_token
+from core.auth import ensure_OPENCODE_AUTH_TOKEN, get_auth_token
 
 # Default model for insight extraction (fast and cheap)
 # Note: Using Haiku 4.5 for fast, cheap extraction. Haiku does not support
 # extended thinking, so thinking_default is set to "none" in models.py
-DEFAULT_EXTRACTION_MODEL = "claude-haiku-4-5-20251001"
+DEFAULT_EXTRACTION_MODEL = "opencode-haiku-4-5-20251001"
 
 # Maximum diff size to send to the LLM (avoid context limits)
 MAX_DIFF_CHARS = 15000
@@ -46,7 +46,7 @@ MAX_ATTEMPTS_TO_INCLUDE = 3
 
 def is_extraction_enabled() -> bool:
     """Check if insight extraction is enabled."""
-    # Extraction requires Claude SDK and authentication token
+    # Extraction requires opencode SDK and authentication token
     if not SDK_AVAILABLE:
         return False
     if not get_auth_token():
@@ -341,7 +341,7 @@ async def run_insight_extraction(
     inputs: dict, project_dir: Path | None = None
 ) -> dict | None:
     """
-    Run the insight extraction using Claude Agent SDK.
+    Run the insight extraction using opencode Agent SDK.
 
     Args:
         inputs: Gathered session inputs
@@ -351,7 +351,7 @@ async def run_insight_extraction(
         Extracted insights dict or None if failed
     """
     if not SDK_AVAILABLE:
-        logger.warning("Claude SDK not available, skipping insight extraction")
+        logger.warning("opencode SDK not available, skipping insight extraction")
         return None
 
     if not get_auth_token():
@@ -359,7 +359,7 @@ async def run_insight_extraction(
         return None
 
     # Ensure SDK can find the token
-    ensure_claude_code_oauth_token()
+    ensure_OPENCODE_AUTH_TOKEN()
 
     model = get_extraction_model()
     prompt = _build_extraction_prompt(inputs)

@@ -75,7 +75,7 @@ def get_safe_tool_input(block: Any, default: dict | None = None) -> dict:
     Safely extract tool_input from a ToolUseBlock, defaulting to empty dict.
 
     Args:
-        block: A ToolUseBlock from Claude SDK
+        block: A ToolUseBlock from opencode SDK
         default: Default value if extraction fails (defaults to empty dict)
 
     Returns:

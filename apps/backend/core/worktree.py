@@ -4,8 +4,8 @@ Git Worktree Manager - Per-Spec Architecture
 =============================================
 
 Each spec gets its own worktree:
-- Worktree path: .auto-claude/worktrees/tasks/{spec-name}/
-- Branch name: auto-claude/{spec-name}
+- Worktree path: .AutoOpenCode/worktrees/tasks/{spec-name}/
+- Branch name: AutoOpenCode/{spec-name}
 
 This allows:
 1. Multiple specs to be worked on simultaneously
@@ -169,8 +169,8 @@ class WorktreeManager:
     """
     Manages per-spec Git worktrees.
 
-    Each spec gets its own worktree in .auto-claude/worktrees/tasks/{spec-name}/ with
-    a corresponding branch auto-claude/{spec-name}.
+    Each spec gets its own worktree in .AutoOpenCode/worktrees/tasks/{spec-name}/ with
+    a corresponding branch AutoOpenCode/{spec-name}.
     """
 
     # Timeout constants for subprocess operations
@@ -181,7 +181,7 @@ class WorktreeManager:
     def __init__(self, project_dir: Path, base_branch: str | None = None):
         self.project_dir = project_dir
         self.base_branch = base_branch or self._detect_base_branch()
-        self.worktrees_dir = project_dir / ".auto-claude" / "worktrees" / "tasks"
+        self.worktrees_dir = project_dir / ".AutoOpenCode" / "worktrees" / "tasks"
         self._merge_lock = asyncio.Lock()
 
     def _detect_base_branch(self) -> str:
@@ -256,10 +256,10 @@ class WorktreeManager:
     def _unstage_gitignored_files(self) -> None:
         """
         Unstage any staged files that are gitignored in the current branch,
-        plus any files in the .auto-claude directory which should never be merged.
+        plus any files in the .AutoOpenCode directory which should never be merged.
 
         This is needed after a --no-commit merge because files that exist in the
-        source branch (like spec files in .auto-claude/specs/) get staged even if
+        source branch (like spec files in .AutoOpenCode/specs/) get staged even if
         they're gitignored in the target branch.
         """
         # Get list of staged files
@@ -269,7 +269,7 @@ class WorktreeManager:
 
         staged_files = result.stdout.strip().split("\n")
 
-        # Files to unstage: gitignored files + .auto-claude directory files
+        # Files to unstage: gitignored files + .AutoOpenCode directory files
         files_to_unstage = set()
 
         # 1. Check which staged files are gitignored
@@ -285,23 +285,23 @@ class WorktreeManager:
                 if file.strip():
                     files_to_unstage.add(file.strip())
 
-        # 2. Always unstage .auto-claude directory files - these are project-specific
+        # 2. Always unstage .AutoOpenCode directory files - these are project-specific
         # and should never be merged from the worktree branch
-        auto_claude_patterns = [".auto-claude/", "auto-claude/specs/"]
+        auto_opencode_patterns = [".AutoOpenCode/", "AutoOpenCode/specs/"]
         for file in staged_files:
             file = file.strip()
             if not file:
                 continue
             # Normalize path separators for cross-platform (Windows backslash support)
             normalized = file.replace("\\", "/")
-            for pattern in auto_claude_patterns:
+            for pattern in auto_opencode_patterns:
                 if normalized.startswith(pattern) or f"/{pattern}" in normalized:
                     files_to_unstage.add(file)
                     break
 
         if files_to_unstage:
             print(
-                f"Unstaging {len(files_to_unstage)} auto-claude/gitignored file(s)..."
+                f"Unstaging {len(files_to_unstage)} AutoOpenCode/gitignored file(s)..."
             )
             # Unstage each file
             for file in files_to_unstage:
@@ -315,12 +315,12 @@ class WorktreeManager:
 
     def get_worktree_path(self, spec_name: str) -> Path:
         """Get the worktree path for a spec (checks new and legacy locations)."""
-        # New path first (.auto-claude/worktrees/tasks/)
+        # New path first (.AutoOpenCode/worktrees/tasks/)
         new_path = self.worktrees_dir / spec_name
         if new_path.exists():
             return new_path
 
-        # Legacy fallback (.worktrees/ instead of .auto-claude/worktrees/tasks/)
+        # Legacy fallback (.worktrees/ instead of .AutoOpenCode/worktrees/tasks/)
         legacy_path = self.project_dir / ".worktrees" / spec_name
         if legacy_path.exists():
             return legacy_path
@@ -330,7 +330,7 @@ class WorktreeManager:
 
     def get_branch_name(self, spec_name: str) -> str:
         """Get the branch name for a spec."""
-        return f"auto-claude/{spec_name}"
+        return f"AutoOpenCode/{spec_name}"
 
     def worktree_exists(self, spec_name: str) -> bool:
         """Check if a worktree exists for a spec."""
@@ -363,19 +363,19 @@ class WorktreeManager:
 
     def _check_branch_namespace_conflict(self) -> str | None:
         """
-        Check if a branch named 'auto-claude' exists, which would block creating
-        branches in the 'auto-claude/*' namespace.
+        Check if a branch named 'AutoOpenCode' exists, which would block creating
+        branches in the 'AutoOpenCode/*' namespace.
 
         Git stores branch refs as files under .git/refs/heads/, so a branch named
-        'auto-claude' creates a file that prevents creating the 'auto-claude/'
-        directory needed for 'auto-claude/{spec-name}' branches.
+        'AutoOpenCode' creates a file that prevents creating the 'AutoOpenCode/'
+        directory needed for 'AutoOpenCode/{spec-name}' branches.
 
         Returns:
             The conflicting branch name if found, None otherwise.
         """
-        result = self._run_git(["rev-parse", "--verify", "auto-claude"])
+        result = self._run_git(["rev-parse", "--verify", "AutoOpenCode"])
         if result.returncode == 0:
-            return "auto-claude"
+            return "AutoOpenCode"
         return None
 
     def _get_worktree_stats(self, spec_name: str) -> dict:
@@ -481,14 +481,14 @@ class WorktreeManager:
         worktree_path = self.get_worktree_path(spec_name)
         branch_name = self.get_branch_name(spec_name)
 
-        # Check for branch namespace conflict (e.g., 'auto-claude' blocking 'auto-claude/*')
+        # Check for branch namespace conflict (e.g., 'AutoOpenCode' blocking 'AutoOpenCode/*')
         conflicting_branch = self._check_branch_namespace_conflict()
         if conflicting_branch:
             raise WorktreeError(
                 f"Branch '{conflicting_branch}' exists and blocks creating '{branch_name}'.\n"
                 f"\n"
-                f"Git branch names work like file paths - a branch named 'auto-claude' prevents\n"
-                f"creating branches under 'auto-claude/' (like 'auto-claude/{spec_name}').\n"
+                f"Git branch names work like file paths - a branch named 'AutoOpenCode' prevents\n"
+                f"creating branches under 'AutoOpenCode/' (like 'AutoOpenCode/{spec_name}').\n"
                 f"\n"
                 f"Fix: Rename the conflicting branch:\n"
                 f"  git branch -m {conflicting_branch} {conflicting_branch}-backup"
@@ -643,7 +643,7 @@ class WorktreeManager:
             # --no-commit stages the merge but doesn't create the commit
             merge_args.append("--no-commit")
         else:
-            merge_args.extend(["-m", f"auto-claude: Merge {info.branch}"])
+            merge_args.extend(["-m", f"AutoOpenCode: Merge {info.branch}"])
 
         result = self._run_git(merge_args)
 
@@ -736,8 +736,8 @@ class WorktreeManager:
         return worktrees
 
     def list_all_spec_branches(self) -> list[str]:
-        """List all auto-claude branches (even if worktree removed)."""
-        result = self._run_git(["branch", "--list", "auto-claude/*"])
+        """List all AutoOpenCode branches (even if worktree removed)."""
+        result = self._run_git(["branch", "--list", "AutoOpenCode/*"])
         if result.returncode != 0:
             return []
 
@@ -956,7 +956,7 @@ class WorktreeManager:
             )
 
         target = target_branch or self.base_branch
-        pr_title = title or f"auto-claude: {spec_name}"
+        pr_title = title or f"AutoOpenCode: {spec_name}"
 
         # Get PR body from spec.md if available
         pr_body = self._extract_spec_summary(spec_name)
@@ -1084,16 +1084,16 @@ class WorktreeManager:
     def _extract_spec_summary(self, spec_name: str) -> str:
         """Extract a summary from spec.md for PR body."""
         worktree_path = self.get_worktree_path(spec_name)
-        spec_path = worktree_path / ".auto-claude" / "specs" / spec_name / "spec.md"
+        spec_path = worktree_path / ".AutoOpenCode" / "specs" / spec_name / "spec.md"
 
         if not spec_path.exists():
             # Try project spec path
             spec_path = (
-                self.project_dir / ".auto-claude" / "specs" / spec_name / "spec.md"
+                self.project_dir / ".AutoOpenCode" / "specs" / spec_name / "spec.md"
             )
 
         if not spec_path.exists():
-            return "Auto-generated PR from Auto-Claude build."
+            return "Auto-generated PR from AutoOpenCode build."
 
         try:
             content = spec_path.read_text(encoding="utf-8")
@@ -1125,7 +1125,7 @@ class WorktreeManager:
                 "worktree", f"Could not extract spec summary for PR body: {e}"
             )
 
-        return "Auto-generated PR from Auto-Claude build."
+        return "Auto-generated PR from AutoOpenCode build."
 
     def _get_existing_pr_url(self, spec_name: str, target_branch: str) -> str | None:
         """Get the URL of an existing PR for this branch."""

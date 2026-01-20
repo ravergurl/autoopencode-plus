@@ -18,7 +18,7 @@ export interface PythonEnvStatus {
 }
 
 /**
- * Manages the Python environment for the auto-claude backend.
+ * Manages the Python environment for the AutoOpenCode backend.
  *
  * For packaged apps:
  *   - Uses bundled Python binary (resources/python/)
@@ -139,7 +139,7 @@ export class PythonEnvManager extends EventEmitter {
     };
 
     const criticalPackages = [
-      'claude_agent_sdk',
+      'opencode_agent_sdk',
       'dotenv',
       'pydantic_core',
       ...(isWindows() ? platformCriticalPackages.win32 : [])
@@ -199,16 +199,16 @@ export class PythonEnvManager extends EventEmitter {
     try {
       // Check all dependencies - if any fail, we need to reinstall
       // This prevents issues where partial installs leave some packages missing
-      // See: https://github.com/AndyMik90/Auto-Claude/issues/359
+      // See: https://github.com/AndyMik90/AutoOpenCode/issues/359
       //
       // Dependencies checked:
-      // - claude_agent_sdk: Core agent SDK (required)
+      // - opencode_agent_sdk: Core agent SDK (required)
       // - dotenv: Environment variable loading (required)
       // - google.generativeai: Google AI/Gemini support (required for full functionality)
       // - real_ladybug + graphiti_core: Graphiti memory system (Python 3.12+ only)
       const checkScript = `
 import sys
-import claude_agent_sdk
+import opencode_agent_sdk
 import dotenv
 import google.generativeai
 # Graphiti dependencies only available on Python 3.12+
@@ -678,8 +678,8 @@ if sys.version_info >= (3, 12):
    * actually makes pywin32 work - it copies DLLs to locations where Python's default
    * DLL search finds them. Adding pywin32_system32 to PATH is an additional fallback.
    *
-   * @see https://github.com/AndyMik90/Auto-Claude/issues/176
-   * @see https://github.com/AndyMik90/Auto-Claude/issues/810
+   * @see https://github.com/AndyMik90/AutoOpenCode/issues/176
+   * @see https://github.com/AndyMik90/AutoOpenCode/issues/810
    * @see https://github.com/mhammond/pywin32/blob/main/win32/Lib/pywin32_bootstrap.py
    */
   getPythonEnv(): Record<string, string> {
@@ -823,7 +823,7 @@ if (typeof app?.on === 'function') {
  * 1. If venv is ready -> return venv Python (has all dependencies installed)
  * 2. Fall back to findPythonCommand() -> bundled or system Python
  *
- * Note: For scripts that require dependencies (dotenv, claude-agent-sdk, etc.),
+ * Note: For scripts that require dependencies (dotenv, opencode-agent-sdk, etc.),
  * the venv Python MUST be used. Only use this fallback for scripts that
  * don't have external dependencies (like ollama_model_detector.py).
  */

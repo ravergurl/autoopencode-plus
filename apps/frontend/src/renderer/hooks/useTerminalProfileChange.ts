@@ -6,8 +6,8 @@ import { debugLog, debugError } from '../../shared/utils/debug-logger';
 
 /**
  * Hook to handle terminal profile change events.
- * When a Claude profile switches, all terminals need to be recreated with the new profile's
- * environment variables. Terminals with active Claude sessions will have their sessions
+ * When a OpenCode profile switches, all terminals need to be recreated with the new profile's
+ * environment variables. Terminals with active OpenCode sessions will have their sessions
  * migrated and can be resumed with --resume {sessionId}.
  */
 export function useTerminalProfileChange(): void {
@@ -101,18 +101,18 @@ export function useTerminalProfileChange(): void {
         newId: newTerminal.id
       });
 
-      // If there was an active Claude session that was migrated, show a message
+      // If there was an active OpenCode session that was migrated, show a message
       // and set up for potential resume
       if (sessionId && sessionMigrated) {
         debugLog('[useTerminalProfileChange] Session migrated, ready for resume:', sessionId);
         // Store the session ID so the user can resume if desired
-        store.setClaudeSessionId(newTerminal.id, sessionId);
+        store.setOpenCodeSessionId(newTerminal.id, sessionId);
         // Set pending resume flag - user can trigger resume from terminal tab
-        store.setPendingClaudeResume(newTerminal.id, true);
+        store.setPendingOpenCodeResume(newTerminal.id, true);
         // Send a message to the terminal about the session
         window.electronAPI.sendTerminalInput(
           newTerminal.id,
-          `# Profile switched. Previous Claude session available.\n# Run: claude --resume ${sessionId}\n`
+          `# Profile switched. Previous OpenCode session available.\n# Run: opencode --resume ${sessionId}\n`
         );
       }
 

@@ -86,7 +86,7 @@ from pathlib import Path
 from ai_analyzer.cache_manager import CacheManager
 
 # Create cache manager
-cache_dir = project_dir / ".auto-claude" / "ai_cache"
+cache_dir = project_dir / ".AutoOpenCode" / "ai_cache"
 cache = CacheManager(cache_dir)
 
 # Check for cached results
@@ -100,13 +100,13 @@ else:
     cache.save_result(insights)
 ```
 
-### Custom Analysis with Claude Client
+### Custom Analysis with opencode Client
 
 ```python
-from ai_analyzer.claude_client import ClaudeAnalysisClient
+from ai_analyzer.opencode_client import opencodeAnalysisClient
 
 # Create client for custom queries
-client = ClaudeAnalysisClient(project_dir)
+client = opencodeAnalysisClient(project_dir)
 
 # Run custom analysis
 custom_prompt = """
@@ -127,7 +127,7 @@ from ai_analyzer.analyzers import (
     SecurityAnalyzer,
     PerformanceAnalyzer
 )
-from ai_analyzer.claude_client import ClaudeAnalysisClient
+from ai_analyzer.opencode_client import opencodeAnalysisClient
 from ai_analyzer.result_parser import ResultParser
 
 # Create analyzer using factory
@@ -139,8 +139,8 @@ analyzer = SecurityAnalyzer(project_index)
 # Get the analysis prompt
 prompt = analyzer.get_prompt()
 
-# Run analysis with Claude
-client = ClaudeAnalysisClient(project_dir)
+# Run analysis with opencode
+client = opencodeAnalysisClient(project_dir)
 response = asyncio.run(client.run_analysis_query(prompt))
 
 # Parse result
@@ -365,18 +365,18 @@ if __name__ == "__main__":
 
 ```python
 from ai_analyzer import AIAnalyzerRunner
-from ai_analyzer.claude_client import CLAUDE_SDK_AVAILABLE
+from ai_analyzer.opencode_client import opencode_SDK_AVAILABLE
 
 # Check SDK availability
-if not CLAUDE_SDK_AVAILABLE:
-    print("Please install: pip install claude-agent-sdk")
+if not opencode_SDK_AVAILABLE:
+    print("Please install: pip install opencode-agent-sdk")
     exit(1)
 
 # Handle missing OAuth token
 import os
-if not os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"):
-    print("Please set CLAUDE_CODE_OAUTH_TOKEN")
-    print("Run: claude setup-token")
+if not os.environ.get("OPENCODE_AUTH_TOKEN"):
+    print("Please set OPENCODE_AUTH_TOKEN")
+    print("Run: opencode setup-token")
     exit(1)
 
 # Handle analysis errors gracefully

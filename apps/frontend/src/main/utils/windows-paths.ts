@@ -4,7 +4,7 @@
  * Provides reusable logic for finding Windows executables in common installation
  * locations. Handles environment variable expansion and security validation.
  *
- * Used by cli-tool-manager.ts for Git, GitHub CLI, Claude CLI, etc.
+ * Used by cli-tool-manager.ts for Git, GitHub CLI, OpenCode CLI, etc.
  * Follows the same pattern as homebrew-python.ts for platform-specific detection.
  */
 

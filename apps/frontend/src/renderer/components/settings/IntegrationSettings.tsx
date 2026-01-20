@@ -28,9 +28,9 @@ import { cn } from '../../lib/utils';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 import { SettingsSection } from './SettingsSection';
 import { AuthTerminal } from './AuthTerminal';
-import { loadClaudeProfiles as loadGlobalClaudeProfiles } from '../../stores/claude-profile-store';
+import { loadOpenCodeProfiles as loadGlobalOpenCodeProfiles } from '../../stores/opencode-profile-store';
 import { useToast } from '../../hooks/use-toast';
-import type { AppSettings, ClaudeProfile, ClaudeAutoSwitchSettings } from '../../../shared/types';
+import type { AppSettings, OpenCodeProfile, OpenCodeAutoSwitchSettings } from '../../../shared/types';
 
 interface IntegrationSettingsProps {
   settings: AppSettings;
@@ -39,7 +39,7 @@ interface IntegrationSettingsProps {
 }
 
 /**
- * Integration settings for Claude accounts and API keys
+ * Integration settings for OpenCode accounts and API keys
  */
 export function IntegrationSettings({ settings, onSettingsChange, isOpen }: IntegrationSettingsProps) {
   const { t } = useTranslation('settings');
@@ -48,8 +48,8 @@ export function IntegrationSettings({ settings, onSettingsChange, isOpen }: Inte
   // Password visibility toggle for global API keys
   const [showGlobalOpenAIKey, setShowGlobalOpenAIKey] = useState(false);
 
-  // Claude Accounts state
-  const [claudeProfiles, setClaudeProfiles] = useState<ClaudeProfile[]>([]);
+  // OpenCode Accounts state
+  const [opencodeProfiles, setOpenCodeProfiles] = useState<OpenCodeProfile[]>([]);
   const [activeProfileId, setActiveProfileId] = useState<string | null>(null);
   const [isLoadingProfiles, setIsLoadingProfiles] = useState(false);
   const [newProfileName, setNewProfileName] = useState('');
@@ -65,7 +65,7 @@ export function IntegrationSettings({ settings, onSettingsChange, isOpen }: Inte
   const [savingTokenProfileId, setSavingTokenProfileId] = useState<string | null>(null);
 
   // Auto-swap settings state
-  const [autoSwitchSettings, setAutoSwitchSettings] = useState<ClaudeAutoSwitchSettings | null>(null);
+  const [autoSwitchSettings, setAutoSwitchSettings] = useState<OpenCodeAutoSwitchSettings | null>(null);
   const [isLoadingAutoSwitch, setIsLoadingAutoSwitch] = useState(false);
 
   // Auth terminal state - for embedded authentication
@@ -76,23 +76,23 @@ export function IntegrationSettings({ settings, onSettingsChange, isOpen }: Inte
     profileName: string;
   } | null>(null);
 
-  // Load Claude profiles and auto-swap settings when section is shown
+  // Load OpenCode profiles and auto-swap settings when section is shown
   useEffect(() => {
     if (isOpen) {
-      loadClaudeProfiles();
+      loadOpenCodeProfiles();
       loadAutoSwitchSettings();
     }
   }, [isOpen]);
 
-  const loadClaudeProfiles = async () => {
+  const loadOpenCodeProfiles = async () => {
     setIsLoadingProfiles(true);
     try {
-      const result = await window.electronAPI.getClaudeProfiles();
+      const result = await window.electronAPI.getOpenCodeProfiles();
       if (result.success && result.data) {
-        setClaudeProfiles(result.data.profiles);
+        setOpenCodeProfiles(result.data.profiles);
         setActiveProfileId(result.data.activeProfileId);
         // Also update the global store
-        await loadGlobalClaudeProfiles();
+        await loadGlobalOpenCodeProfiles();
       } else if (!result.success) {
         toast({
           variant: 'destructive',
@@ -101,7 +101,7 @@ export function IntegrationSettings({ settings, onSettingsChange, isOpen }: Inte
         });
       }
     } catch (err) {
-      console.warn('[IntegrationSettings] Failed to load Claude profiles:', err);
+      console.warn('[IntegrationSettings] Failed to load OpenCode profiles:', err);
       toast({
         variant: 'destructive',
         title: t('integrations.toast.loadProfilesFailed'),
@@ -123,20 +123,20 @@ export function IntegrationSettings({ settings, onSettingsChange, isOpen }: Inte
       const profileSlug = profileName.toLowerCase().replace(/\s+/g, '-');
 
       // Create the profile first
-      const result = await window.electronAPI.saveClaudeProfile({
+      const result = await window.electronAPI.saveOpenCodeProfile({
         id: `profile-${Date.now()}`,
         name: profileName,
-        configDir: `~/.claude-profiles/${profileSlug}`,
+        configDir: `~/.opencode-profiles/${profileSlug}`,
         isDefault: false,
         createdAt: new Date()
       });
 
       if (result.success && result.data) {
-        await loadClaudeProfiles();
+        await loadOpenCodeProfiles();
         setNewProfileName('');
 
         // Get terminal config for authentication
-        const authResult = await window.electronAPI.authenticateClaudeProfile(result.data.id);
+        const authResult = await window.electronAPI.authenticateOpenCodeProfile(result.data.id);
 
         if (authResult.success && authResult.data) {
           setAuthenticatingProfileId(result.data.id);
@@ -168,9 +168,9 @@ export function IntegrationSettings({ settings, onSettingsChange, isOpen }: Inte
   const handleDeleteProfile = async (profileId: string) => {
     setDeletingProfileId(profileId);
     try {
-      const result = await window.electronAPI.deleteClaudeProfile(profileId);
+      const result = await window.electronAPI.deleteOpenCodeProfile(profileId);
       if (result.success) {
-        await loadClaudeProfiles();
+        await loadOpenCodeProfiles();
       } else {
         toast({
           variant: 'destructive',
@@ -190,7 +190,7 @@ export function IntegrationSettings({ settings, onSettingsChange, isOpen }: Inte
     }
   };
 
-  const startEditingProfile = (profile: ClaudeProfile) => {
+  const startEditingProfile = (profile: OpenCodeProfile) => {
     setEditingProfileId(profile.id);
     setEditingProfileName(profile.name);
   };
@@ -204,9 +204,9 @@ export function IntegrationSettings({ settings, onSettingsChange, isOpen }: Inte
     if (!editingProfileId || !editingProfileName.trim()) return;
 
     try {
-      const result = await window.electronAPI.renameClaudeProfile(editingProfileId, editingProfileName.trim());
+      const result = await window.electronAPI.renameOpenCodeProfile(editingProfileId, editingProfileName.trim());
       if (result.success) {
-        await loadClaudeProfiles();
+        await loadOpenCodeProfiles();
       } else {
         toast({
           variant: 'destructive',
@@ -229,10 +229,10 @@ export function IntegrationSettings({ settings, onSettingsChange, isOpen }: Inte
 
   const handleSetActiveProfile = async (profileId: string) => {
     try {
-      const result = await window.electronAPI.setActiveClaudeProfile(profileId);
+      const result = await window.electronAPI.setActiveOpenCodeProfile(profileId);
       if (result.success) {
         setActiveProfileId(profileId);
-        await loadGlobalClaudeProfiles();
+        await loadGlobalOpenCodeProfiles();
       } else {
         toast({
           variant: 'destructive',
@@ -252,13 +252,13 @@ export function IntegrationSettings({ settings, onSettingsChange, isOpen }: Inte
 
   const handleAuthenticateProfile = async (profileId: string) => {
     // Find the profile name for display
-    const profile = claudeProfiles.find(p => p.id === profileId);
+    const profile = opencodeProfiles.find(p => p.id === profileId);
     const profileName = profile?.name || 'Profile';
 
     setAuthenticatingProfileId(profileId);
     try {
       // Get terminal config from backend (terminalId and configDir)
-      const result = await window.electronAPI.authenticateClaudeProfile(profileId);
+      const result = await window.electronAPI.authenticateOpenCodeProfile(profileId);
 
       if (!result.success || !result.data) {
         alert(t('integrations.alerts.authPrepareFailed', { error: result.error || t('integrations.toast.tryAgain') }));
@@ -297,7 +297,7 @@ export function IntegrationSettings({ settings, onSettingsChange, isOpen }: Inte
     setAuthenticatingProfileId(null);
 
     // Reload profiles to get updated auth state
-    await loadClaudeProfiles();
+    await loadOpenCodeProfiles();
   }, []);
 
   // Handle auth terminal error
@@ -325,13 +325,13 @@ export function IntegrationSettings({ settings, onSettingsChange, isOpen }: Inte
 
     setSavingTokenProfileId(profileId);
     try {
-      const result = await window.electronAPI.setClaudeProfileToken(
+      const result = await window.electronAPI.setOpenCodeProfileToken(
         profileId,
         manualToken.trim(),
         manualTokenEmail.trim() || undefined
       );
       if (result.success) {
-        await loadClaudeProfiles();
+        await loadOpenCodeProfiles();
         setExpandedTokenProfileId(null);
         setManualToken('');
         setManualTokenEmail('');
@@ -374,7 +374,7 @@ export function IntegrationSettings({ settings, onSettingsChange, isOpen }: Inte
   };
 
   // Update auto-swap settings
-  const handleUpdateAutoSwitch = async (updates: Partial<ClaudeAutoSwitchSettings>) => {
+  const handleUpdateAutoSwitch = async (updates: Partial<OpenCodeAutoSwitchSettings>) => {
     setIsLoadingAutoSwitch(true);
     try {
       const result = await window.electronAPI.updateAutoSwitchSettings(updates);
@@ -404,16 +404,16 @@ export function IntegrationSettings({ settings, onSettingsChange, isOpen }: Inte
       description={t('integrations.description')}
     >
       <div className="space-y-6">
-        {/* Claude Accounts Section */}
+        {/* OpenCode Accounts Section */}
         <div className="space-y-4">
           <div className="flex items-center gap-2">
             <Users className="h-4 w-4 text-muted-foreground" />
-            <h4 className="text-sm font-semibold text-foreground">{t('integrations.claudeAccounts')}</h4>
+            <h4 className="text-sm font-semibold text-foreground">{t('integrations.opencodeAccounts')}</h4>
           </div>
 
           <div className="rounded-lg bg-muted/30 border border-border p-4">
             <p className="text-sm text-muted-foreground mb-4">
-              {t('integrations.claudeAccountsDescription')}
+              {t('integrations.opencodeAccountsDescription')}
             </p>
 
             {/* Accounts list */}
@@ -421,13 +421,13 @@ export function IntegrationSettings({ settings, onSettingsChange, isOpen }: Inte
               <div className="flex items-center justify-center py-4">
                 <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
               </div>
-            ) : claudeProfiles.length === 0 ? (
+            ) : opencodeProfiles.length === 0 ? (
               <div className="rounded-lg border border-dashed border-border p-4 text-center mb-4">
                 <p className="text-sm text-muted-foreground">{t('integrations.noAccountsYet')}</p>
               </div>
             ) : (
               <div className="space-y-2 mb-4">
-                {claudeProfiles.map((profile) => (
+                {opencodeProfiles.map((profile) => (
                   <div
                     key={profile.id}
                     className={cn(
@@ -748,7 +748,7 @@ export function IntegrationSettings({ settings, onSettingsChange, isOpen }: Inte
         </div>
 
         {/* Auto-Switch Settings Section */}
-        {claudeProfiles.length > 1 && (
+        {opencodeProfiles.length > 1 && (
           <div className="space-y-4 pt-6 border-t border-border">
             <div className="flex items-center gap-2">
               <RefreshCw className="h-4 w-4 text-muted-foreground" />

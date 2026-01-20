@@ -120,7 +120,7 @@ export const COMMON_BIN_PATHS: Record<string, string[]> = {
     '/usr/local/share/dotnet', // .NET SDK
     '/opt/homebrew/sbin',     // Apple Silicon Homebrew sbin
     '/usr/local/sbin',        // Intel Homebrew sbin
-    '~/.local/bin',           // User-local binaries (Claude CLI)
+    '~/.local/bin',           // User-local binaries (OpenCode CLI)
     '~/.dotnet/tools',        // .NET global tools
   ],
   linux: [
@@ -139,7 +139,7 @@ export const COMMON_BIN_PATHS: Record<string, string[]> = {
     'C:\\Program Files\\nodejs',                  // Standard Node.js installer (64-bit)
     'C:\\Program Files (x86)\\nodejs',            // 32-bit Node.js on 64-bit Windows
     '~\\AppData\\Local\\Programs\\nodejs',        // NVM for Windows / user install
-    '~\\AppData\\Roaming\\npm',                   // npm global scripts (claude.cmd lives here)
+    '~\\AppData\\Roaming\\npm',                   // npm global scripts (opencode.cmd lives here)
     '~\\scoop\\apps\\nodejs\\current',            // Scoop package manager
     'C:\\ProgramData\\chocolatey\\bin',           // Chocolatey package manager
   ],
@@ -235,7 +235,7 @@ export function getAugmentedEnv(additionalPaths?: string[]): Record<string, stri
 
   // Ensure PATH has essential system directories when launched from Finder/Dock.
   // When Electron launches from GUI (not terminal), PATH might be empty or minimal.
-  // The Claude Agent SDK needs /usr/bin/security to access macOS Keychain.
+  // The OpenCode Agent SDK needs /usr/bin/security to access macOS Keychain.
   let currentPath = env.PATH || '';
 
   // On macOS/Linux, ensure basic system paths are always present
@@ -503,10 +503,10 @@ export function clearNpmPrefixCache(): void {
  *
  * @example
  * ```typescript
- * shouldUseShell('D:\\nodejs\\claude.cmd')                // true
- * shouldUseShell('C:\\Program Files\\nodejs\\claude.cmd')  // true
+ * shouldUseShell('D:\\nodejs\\opencode.cmd')                // true
+ * shouldUseShell('C:\\Program Files\\nodejs\\opencode.cmd')  // true
  * shouldUseShell('C:\\Windows\\System32\\git.exe')         // false
- * shouldUseShell('/usr/local/bin/claude')                  // false (non-Windows)
+ * shouldUseShell('/usr/local/bin/opencode')                  // false (non-Windows)
  * ```
  */
 export function shouldUseShell(command: string): boolean {
@@ -538,8 +538,8 @@ export function shouldUseShell(command: string): boolean {
  *
  * @example
  * ```typescript
- * const opts = getSpawnOptions(claudeCmd, { cwd: '/project', env: {...} });
- * spawn(getSpawnCommand(claudeCmd), ['--version'], opts);
+ * const opts = getSpawnOptions(opencodeCmd, { cwd: '/project', env: {...} });
+ * spawn(getSpawnCommand(opencodeCmd), ['--version'], opts);
  * ```
  */
 export function getSpawnOptions(
@@ -576,8 +576,8 @@ export function getSpawnOptions(
  *
  * @example
  * ```typescript
- * const cmd = getSpawnCommand(claudeCmd); // "C:\Users\OXFAM MONS\...\claude.cmd"
- * const opts = getSpawnOptions(claudeCmd, { cwd: '/project', env: {...} });
+ * const cmd = getSpawnCommand(opencodeCmd); // "C:\Users\OXFAM MONS\...\opencode.cmd"
+ * const opts = getSpawnOptions(opencodeCmd, { cwd: '/project', env: {...} });
  * spawn(cmd, ['--version'], opts);
  * ```
  */

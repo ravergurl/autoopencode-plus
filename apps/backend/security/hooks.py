@@ -69,7 +69,7 @@ async def bash_security_hook(
     # Priority:
     # 1. Environment variable PROJECT_DIR_ENV_VAR (set by agent on startup)
     # 2. input_data cwd (passed by SDK in the tool call)
-    # 3. Context cwd (should be set by ClaudeSDKClient but sometimes isn't)
+    # 3. Context cwd (should be set by OpenCodeSDKClient but sometimes isn't)
     # 4. Current working directory (fallback, may be incorrect in worktree mode)
     from .constants import PROJECT_DIR_ENV_VAR
 

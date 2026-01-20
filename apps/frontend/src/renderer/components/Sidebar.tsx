@@ -48,7 +48,7 @@ import { useSettingsStore } from '../stores/settings-store';
 import { AddProjectModal } from './AddProjectModal';
 import { GitSetupModal } from './GitSetupModal';
 import { RateLimitIndicator } from './RateLimitIndicator';
-import { ClaudeCodeStatusBadge } from './ClaudeCodeStatusBadge';
+import { OpenCodeCodeStatusBadge } from './OpenCodeCodeStatusBadge';
 import { UpdateBanner } from './UpdateBanner';
 import type { Project, AutoBuildVersionInfo, GitStatus, ProjectEnvConfig } from '../../shared/types';
 
@@ -295,7 +295,7 @@ export function Sidebar({
       <div className="flex h-full w-64 flex-col bg-sidebar border-r border-border">
         {/* Header with drag area - extra top padding for macOS traffic lights */}
         <div className="electron-drag flex h-14 items-center px-4 pt-6">
-          <span className="electron-no-drag text-lg font-bold text-primary">Auto Claude</span>
+          <span className="electron-no-drag text-lg font-bold text-primary">AutoOpenCode</span>
         </div>
 
         <Separator className="mt-2" />
@@ -320,7 +320,7 @@ export function Sidebar({
 
         <Separator />
 
-        {/* Rate Limit Indicator - shows when Claude is rate limited */}
+        {/* Rate Limit Indicator - shows when OpenCode is rate limited */}
         <RateLimitIndicator />
 
         {/* Update Banner - shows when app update is available */}
@@ -328,8 +328,8 @@ export function Sidebar({
 
         {/* Bottom section with Settings, Help, and New Task */}
         <div className="p-4 space-y-3">
-          {/* Claude Code Status Badge */}
-          <ClaudeCodeStatusBadge />
+          {/* OpenCode CLI Status Badge */}
+          <OpenCodeCodeStatusBadge />
 
           {/* Settings and Help row */}
           <div className="flex items-center gap-2">
@@ -352,7 +352,7 @@ export function Sidebar({
                 <Button
                   variant="ghost"
                   size="icon"
-                  onClick={() => window.open('https://github.com/AndyMik90/Auto-Claude/issues', '_blank')}
+                  onClick={() => window.open('https://github.com/AndyMik90/AutoOpenCode/issues', '_blank')}
                   aria-label={t('tooltips.help')}
                 >
                   <HelpCircle className="h-4 w-4" />
@@ -379,7 +379,7 @@ export function Sidebar({
         </div>
       </div>
 
-      {/* Initialize Auto Claude Dialog */}
+      {/* Initialize AutoOpenCode Dialog */}
       <Dialog open={showInitDialog} onOpenChange={(open) => {
         // Only allow closing if user manually closes (not during initialization)
         if (!open && !isInitializing) {

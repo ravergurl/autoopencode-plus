@@ -63,7 +63,7 @@ export const IPC_CHANNELS = {
   TERMINAL_DESTROY: 'terminal:destroy',
   TERMINAL_INPUT: 'terminal:input',
   TERMINAL_RESIZE: 'terminal:resize',
-  TERMINAL_INVOKE_CLAUDE: 'terminal:invokeClaude',
+  TERMINAL_INVOKE_OPENCODE: 'terminal:invokeOpenCode',
   TERMINAL_GENERATE_NAME: 'terminal:generateName',
   TERMINAL_SET_TITLE: 'terminal:setTitle',  // Renderer -> Main: user renamed terminal
   TERMINAL_SET_WORKTREE_CONFIG: 'terminal:setWorktreeConfig',  // Renderer -> Main: worktree association changed
@@ -72,8 +72,8 @@ export const IPC_CHANNELS = {
   TERMINAL_GET_SESSIONS: 'terminal:getSessions',
   TERMINAL_RESTORE_SESSION: 'terminal:restoreSession',
   TERMINAL_CLEAR_SESSIONS: 'terminal:clearSessions',
-  TERMINAL_RESUME_CLAUDE: 'terminal:resumeClaude',
-  TERMINAL_ACTIVATE_DEFERRED_RESUME: 'terminal:activateDeferredResume',  // Trigger deferred Claude resume when terminal becomes active
+  TERMINAL_RESUME_OPENCODE: 'terminal:resumeOpenCode',
+  TERMINAL_ACTIVATE_DEFERRED_RESUME: 'terminal:activateDeferredResume',  // Trigger deferred OpenCode resume when terminal becomes active
   TERMINAL_GET_SESSION_DATES: 'terminal:getSessionDates',
   TERMINAL_GET_SESSIONS_FOR_DATE: 'terminal:getSessionsForDate',
   TERMINAL_RESTORE_FROM_DATE: 'terminal:restoreFromDate',
@@ -91,43 +91,43 @@ export const IPC_CHANNELS = {
   TERMINAL_EXIT: 'terminal:exit',
   TERMINAL_TITLE_CHANGE: 'terminal:titleChange',
   TERMINAL_WORKTREE_CONFIG_CHANGE: 'terminal:worktreeConfigChange',  // Worktree config restored/changed (for sync on recovery)
-  TERMINAL_CLAUDE_SESSION: 'terminal:claudeSession',  // Claude session ID captured
-  TERMINAL_PENDING_RESUME: 'terminal:pendingResume',  // Terminal has pending Claude resume (for deferred activation)
-  TERMINAL_RATE_LIMIT: 'terminal:rateLimit',  // Claude Code rate limit detected
+  TERMINAL_OPENCODE_SESSION: 'terminal:opencodeSession',  // OpenCode session ID captured
+  TERMINAL_PENDING_RESUME: 'terminal:pendingResume',  // Terminal has pending OpenCode resume (for deferred activation)
+  TERMINAL_RATE_LIMIT: 'terminal:rateLimit',  // OpenCode CLI rate limit detected
   TERMINAL_OAUTH_TOKEN: 'terminal:oauthToken',  // OAuth token captured from setup-token output
   TERMINAL_AUTH_CREATED: 'terminal:authCreated',  // Auth terminal created for OAuth flow
   TERMINAL_OAUTH_CODE_NEEDED: 'terminal:oauthCodeNeeded',  // Request user to paste OAuth code from browser
   TERMINAL_OAUTH_CODE_SUBMIT: 'terminal:oauthCodeSubmit',  // User submitted OAuth code to send to terminal
-  TERMINAL_CLAUDE_BUSY: 'terminal:claudeBusy',  // Claude Code busy state (for visual indicator)
-  TERMINAL_CLAUDE_EXIT: 'terminal:claudeExit',  // Claude Code exited (returned to shell)
-  TERMINAL_ONBOARDING_COMPLETE: 'terminal:onboardingComplete',  // Claude onboarding complete (ready for input after login)
+  TERMINAL_OPENCODE_BUSY: 'terminal:opencodeBusy',  // OpenCode CLI busy state (for visual indicator)
+  TERMINAL_OPENCODE_EXIT: 'terminal:opencodeExit',  // OpenCode CLI exited (returned to shell)
+  TERMINAL_ONBOARDING_COMPLETE: 'terminal:onboardingComplete',  // OpenCode onboarding complete (ready for input after login)
   TERMINAL_PROFILE_CHANGED: 'terminal:profileChanged',  // Profile changed, terminals need refresh (main -> renderer)
 
-  // Claude profile management (multi-account support)
-  CLAUDE_PROFILES_GET: 'claude:profilesGet',
-  CLAUDE_PROFILE_SAVE: 'claude:profileSave',
-  CLAUDE_PROFILE_DELETE: 'claude:profileDelete',
-  CLAUDE_PROFILE_RENAME: 'claude:profileRename',
-  CLAUDE_PROFILE_SET_ACTIVE: 'claude:profileSetActive',
-  CLAUDE_PROFILE_SWITCH: 'claude:profileSwitch',
-  CLAUDE_PROFILE_INITIALIZE: 'claude:profileInitialize',
-  CLAUDE_PROFILE_SET_TOKEN: 'claude:profileSetToken',  // Set OAuth token for a profile
-  CLAUDE_PROFILE_AUTHENTICATE: 'claude:profileAuthenticate',  // Open visible terminal for OAuth login
-  CLAUDE_PROFILE_VERIFY_AUTH: 'claude:profileVerifyAuth',  // Check if profile has been authenticated
-  CLAUDE_PROFILE_AUTO_SWITCH_SETTINGS: 'claude:autoSwitchSettings',
-  CLAUDE_PROFILE_UPDATE_AUTO_SWITCH: 'claude:updateAutoSwitch',
-  CLAUDE_PROFILE_FETCH_USAGE: 'claude:fetchUsage',
-  CLAUDE_PROFILE_GET_BEST_PROFILE: 'claude:getBestProfile',
+  // OpenCode profile management (multi-account support)
+  OPENCODE_PROFILES_GET: 'opencode:profilesGet',
+  OPENCODE_PROFILE_SAVE: 'opencode:profileSave',
+  OPENCODE_PROFILE_DELETE: 'opencode:profileDelete',
+  OPENCODE_PROFILE_RENAME: 'opencode:profileRename',
+  OPENCODE_PROFILE_SET_ACTIVE: 'opencode:profileSetActive',
+  OPENCODE_PROFILE_SWITCH: 'opencode:profileSwitch',
+  OPENCODE_PROFILE_INITIALIZE: 'opencode:profileInitialize',
+  OPENCODE_PROFILE_SET_TOKEN: 'opencode:profileSetToken',  // Set OAuth token for a profile
+  OPENCODE_PROFILE_AUTHENTICATE: 'opencode:profileAuthenticate',  // Open visible terminal for OAuth login
+  OPENCODE_PROFILE_VERIFY_AUTH: 'opencode:profileVerifyAuth',  // Check if profile has been authenticated
+  OPENCODE_PROFILE_AUTO_SWITCH_SETTINGS: 'opencode:autoSwitchSettings',
+  OPENCODE_PROFILE_UPDATE_AUTO_SWITCH: 'opencode:updateAutoSwitch',
+  OPENCODE_PROFILE_FETCH_USAGE: 'opencode:fetchUsage',
+  OPENCODE_PROFILE_GET_BEST_PROFILE: 'opencode:getBestProfile',
 
-  // SDK/CLI rate limit event (for non-terminal Claude invocations)
-  CLAUDE_SDK_RATE_LIMIT: 'claude:sdkRateLimit',
+  // SDK/CLI rate limit event (for non-terminal OpenCode invocations)
+  OPENCODE_SDK_RATE_LIMIT: 'opencode:sdkRateLimit',
   // Retry a rate-limited operation with a different profile
-  CLAUDE_RETRY_WITH_PROFILE: 'claude:retryWithProfile',
+  OPENCODE_RETRY_WITH_PROFILE: 'opencode:retryWithProfile',
 
   // Usage monitoring (proactive account switching)
-  USAGE_UPDATED: 'claude:usageUpdated',  // Event: usage data updated (main -> renderer)
-  USAGE_REQUEST: 'claude:usageRequest',  // Request current usage snapshot
-  PROACTIVE_SWAP_NOTIFICATION: 'claude:proactiveSwapNotification',  // Event: proactive swap occurred
+  USAGE_UPDATED: 'opencode:usageUpdated',  // Event: usage data updated (main -> renderer)
+  USAGE_REQUEST: 'opencode:usageRequest',  // Request current usage snapshot
+  PROACTIVE_SWAP_NOTIFICATION: 'opencode:proactiveSwapNotification',  // Event: proactive swap occurred
 
   // Settings
   SETTINGS_GET: 'settings:get',
@@ -184,8 +184,8 @@ export const IPC_CHANNELS = {
   // Environment configuration
   ENV_GET: 'env:get',
   ENV_UPDATE: 'env:update',
-  ENV_CHECK_CLAUDE_AUTH: 'env:checkClaudeAuth',
-  ENV_INVOKE_CLAUDE_SETUP: 'env:invokeClaudeSetup',
+  ENV_CHECK_OPENCODE_AUTH: 'env:checkOpenCodeAuth',
+  ENV_INVOKE_OPENCODE_SETUP: 'env:invokeOpenCodeSetup',
 
   // Ideation operations
   IDEATION_GET: 'ideation:get',
@@ -430,7 +430,7 @@ export const IPC_CHANNELS = {
   OLLAMA_PULL_MODEL: 'ollama:pullModel',
   OLLAMA_PULL_PROGRESS: 'ollama:pullProgress',
 
-  // Auto Claude source environment configuration
+  // AutoOpenCode source environment configuration
   AUTOBUILD_SOURCE_ENV_GET: 'autobuild:source:env:get',
   AUTOBUILD_SOURCE_ENV_UPDATE: 'autobuild:source:env:update',
   AUTOBUILD_SOURCE_ENV_CHECK_TOKEN: 'autobuild:source:env:checkToken',
@@ -515,13 +515,13 @@ export const IPC_CHANNELS = {
   DEBUG_GET_RECENT_ERRORS: 'debug:getRecentErrors',
   DEBUG_LIST_LOG_FILES: 'debug:listLogFiles',
 
-  // Claude Code CLI operations
-  CLAUDE_CODE_CHECK_VERSION: 'claudeCode:checkVersion',
-  CLAUDE_CODE_INSTALL: 'claudeCode:install',
-  CLAUDE_CODE_GET_VERSIONS: 'claudeCode:getVersions',
-  CLAUDE_CODE_INSTALL_VERSION: 'claudeCode:installVersion',
-  CLAUDE_CODE_GET_INSTALLATIONS: 'claudeCode:getInstallations',
-  CLAUDE_CODE_SET_ACTIVE_PATH: 'claudeCode:setActivePath',
+  // OpenCode CLI CLI operations
+  OPENCODE_CODE_CHECK_VERSION: 'opencodeCode:checkVersion',
+  OPENCODE_CODE_INSTALL: 'opencodeCode:install',
+  OPENCODE_CODE_GET_VERSIONS: 'opencodeCode:getVersions',
+  OPENCODE_CODE_INSTALL_VERSION: 'opencodeCode:installVersion',
+  OPENCODE_CODE_GET_INSTALLATIONS: 'opencodeCode:getInstallations',
+  OPENCODE_CODE_SET_ACTIVE_PATH: 'opencodeCode:setActivePath',
 
   // MCP Server health checks
   MCP_CHECK_HEALTH: 'mcp:checkHealth',           // Quick connectivity check

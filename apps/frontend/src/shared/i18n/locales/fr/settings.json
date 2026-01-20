@@ -7,7 +7,7 @@
   "sections": {
     "appearance": {
       "title": "Apparence",
-      "description": "Personnalisez l'apparence de Auto Claude"
+      "description": "Personnalisez l'apparence de autoopencode"
     },
     "display": {
       "title": "Affichage",
@@ -31,7 +31,7 @@
     },
     "integrations": {
       "title": "Intégrations",
-      "description": "Clés API & comptes Claude"
+      "description": "Clés API & comptes OpenCode"
     },
     "api-profiles": {
       "title": "Profils API",
@@ -39,7 +39,7 @@
     },
     "updates": {
       "title": "Mises à jour",
-      "description": "Mises à jour Auto Claude"
+      "description": "Mises à jour autoopencode"
     },
     "notifications": {
       "title": "Notifications",
@@ -104,10 +104,10 @@
       "haikuLabel": "Modèle Haiku (optionnel)",
       "sonnetLabel": "Modèle Sonnet (optionnel)",
       "opusLabel": "Modèle Opus (optionnel)",
-      "defaultPlaceholder": "ex. : claude-sonnet-4-5-20250929",
-      "haikuPlaceholder": "ex. : claude-haiku-4-5-20251001",
-      "sonnetPlaceholder": "ex. : claude-sonnet-4-5-20250929",
-      "opusPlaceholder": "ex. : claude-opus-4-5-20251101"
+      "defaultPlaceholder": "ex. : opencode-sonnet-4-5-20250929",
+      "haikuPlaceholder": "ex. : opencode-haiku-4-5-20251001",
+      "sonnetPlaceholder": "ex. : opencode-sonnet-4-5-20250929",
+      "opusPlaceholder": "ex. : opencode-opus-4-5-20251101"
     },
     "empty": {
       "title": "Aucun profil API configuré",
@@ -167,7 +167,7 @@
   },
   "modelSelect": {
     "placeholder": "Sélectionner un modèle ou saisir manuellement",
-    "placeholderManual": "Saisir le nom du modèle (ex. : claude-sonnet-4-5-20250929)",
+    "placeholderManual": "Saisir le nom du modèle (ex. : opencode-sonnet-4-5-20250929)",
     "searchPlaceholder": "Rechercher des modèles...",
     "noResults": "Aucun modèle ne correspond à votre recherche",
     "discoveryNotAvailable": "Découverte de modèles indisponible. Saisissez le nom du modèle manuellement."
@@ -190,7 +190,7 @@
     "otherAgentSettingsDescription": "Options de configuration supplémentaires de l'agent",
     "agentFramework": "Framework de l'agent",
     "agentFrameworkDescription": "Le framework de codage utilisé pour les tâches autonomes",
-    "agentFrameworkAutoClaude": "Auto Claude",
+    "agentFrameworkautoopencode": "autoopencode",
     "aiTerminalNaming": "Nommage IA des terminaux",
     "aiTerminalNamingDescription": "Nommer automatiquement les terminaux en fonction des commandes (utilise Haiku)",
     "featureModelSettings": "Paramètres du modèle de fonctionnalité",
@@ -208,9 +208,9 @@
     "githubCLIPath": "Chemin GitHub CLI",
     "githubCLIPathDescription": "Chemin vers l'exécutable GitHub CLI (gh) (laisser vide pour détection automatique)",
     "githubCLIPathPlaceholder": "gh (par défaut)",
-    "claudePath": "Chemin Claude CLI",
-    "claudePathDescription": "Chemin vers l'exécutable Claude CLI (laisser vide pour détection automatique)",
-    "claudePathPlaceholder": "claude (par défaut)",
+    "opencodePath": "Chemin OpenCode CLI",
+    "opencodePathDescription": "Chemin vers l'exécutable OpenCode CLI (laisser vide pour détection automatique)",
+    "opencodePathPlaceholder": "opencode (par défaut)",
     "detectedPath": "Détecté automatiquement",
     "detectedVersion": "Version",
     "detectedSource": "Source",
@@ -222,15 +222,15 @@
     "sourceBundled": "Intégré",
     "sourceFallback": "Valeur par défaut",
     "notDetected": "Non détecté",
-    "autoClaudePath": "Chemin Auto Claude",
-    "autoClaudePathDescription": "Chemin relatif vers le répertoire auto-claude dans les projets",
-    "autoClaudePathPlaceholder": "auto-claude (par défaut)",
+    "autoopencodePath": "Chemin autoopencode",
+    "autoopencodePathDescription": "Chemin relatif vers le répertoire autoopencode dans les projets",
+    "autoopencodePathPlaceholder": "autoopencode (par défaut)",
     "autoNameTerminals": "Nommer automatiquement les terminaux",
     "autoNameTerminalsDescription": "Utiliser l'IA pour générer des noms descriptifs pour les onglets de terminal en fonction de leur activité"
   },
   "theme": {
     "title": "Apparence",
-    "description": "Personnalisez l'apparence de Auto Claude",
+    "description": "Personnalisez l'apparence de autoopencode",
     "mode": "Mode",
     "modeDescription": "Choisir entre les thèmes clair et sombre",
     "light": "Clair",
@@ -246,14 +246,14 @@
     "detectAgain": "Détecter à nouveau",
     "ide": {
       "label": "IDE préféré",
-      "description": "Auto Claude ouvrira les worktrees dans cet éditeur",
+      "description": "autoopencode ouvrira les worktrees dans cet éditeur",
       "placeholder": "Sélectionner un IDE...",
       "customPath": "Chemin IDE personnalisé",
       "customPathPlaceholder": "/chemin/vers/votre/ide"
     },
     "terminal": {
       "label": "Terminal préféré",
-      "description": "Auto Claude ouvrira les sessions terminal ici",
+      "description": "autoopencode ouvrira les sessions terminal ici",
       "placeholder": "Sélectionner un terminal...",
       "customPath": "Chemin terminal personnalisé",
       "customPathPlaceholder": "/chemin/vers/votre/terminal"
@@ -264,13 +264,13 @@
     "noToolsDetected": "Aucun outil supplémentaire détecté (VS Code et le terminal système seront utilisés)",
     "yoloMode": {
       "label": "Mode YOLO",
-      "description": "Démarrer Claude avec le flag --dangerously-skip-permissions, contournant toutes les invites de sécurité. À utiliser avec une extrême prudence.",
-      "warning": "Ce mode contourne le système de permissions de Claude. N'activez que si vous faites entièrement confiance au code exécuté."
+      "description": "Démarrer OpenCode avec le flag --dangerously-skip-permissions, contournant toutes les invites de sécurité. À utiliser avec une extrême prudence.",
+      "warning": "Ce mode contourne le système de permissions de OpenCode. N'activez que si vous faites entièrement confiance au code exécuté."
     }
   },
   "updates": {
     "title": "Mises à jour",
-    "description": "Gérer les mises à jour de Auto Claude",
+    "description": "Gérer les mises à jour de autoopencode",
     "appUpdateReady": "Mise à jour de l'app prête",
     "newVersion": "Nouvelle version",
     "released": "Publiée le",
@@ -287,7 +287,7 @@
     "unableToCheck": "Impossible de vérifier les mises à jour",
     "checkForUpdates": "Vérifier les mises à jour",
     "autoUpdateProjects": "Mise à jour automatique des projets",
-    "autoUpdateProjectsDescription": "Mettre à jour automatiquement Auto Claude dans les projets quand une nouvelle version est disponible",
+    "autoUpdateProjectsDescription": "Mettre à jour automatiquement autoopencode dans les projets quand une nouvelle version est disponible",
     "betaUpdates": "Mises à jour bêta",
     "betaUpdatesDescription": "Recevoir les versions bêta pré-release avec de nouvelles fonctionnalités (peut être moins stable)",
     "stableDowngradeAvailable": "Version stable disponible",
@@ -316,12 +316,12 @@
     "general": {
       "title": "Général",
       "description": "Auto-Build et configuration de l'agent",
-      "useClaudeMd": "Utiliser CLAUDE.md",
-      "useClaudeMdDescription": "Inclure les instructions CLAUDE.md dans le contexte de l'agent"
+      "useOpenCodeMd": "Utiliser OPENCODE.md",
+      "useOpenCodeMdDescription": "Inclure les instructions OPENCODE.md dans le contexte de l'agent"
     },
-    "claude": {
-      "title": "Auth Claude",
-      "description": "Authentification Claude"
+    "opencode": {
+      "title": "Auth OpenCode",
+      "description": "Authentification OpenCode"
     },
     "linear": {
       "title": "Linear",
@@ -356,7 +356,7 @@
     "label": "Profil d'agent",
     "title": "Profil d'agent par défaut",
     "sectionDescription": "Sélectionnez une configuration prédéfinie pour le modèle et le niveau de réflexion",
-    "profilesInfo": "Les profils d'agent fournissent des configurations prédéfinies pour le modèle Claude et le niveau de réflexion. Quand vous créez une nouvelle tâche, ces paramètres seront utilisés par défaut. Vous pouvez toujours les modifier dans l'assistant de création de tâche.",
+    "profilesInfo": "Les profils d'agent fournissent des configurations prédéfinies pour le modèle OpenCode et le niveau de réflexion. Quand vous créez une nouvelle tâche, ces paramètres seront utilisés par défaut. Vous pouvez toujours les modifier dans l'assistant de création de tâche.",
     "custom": "Personnalisé",
     "customConfiguration": "Configuration personnalisée",
     "customDescription": "Choisir le modèle et le niveau de réflexion",
@@ -405,9 +405,9 @@
   },
   "integrations": {
     "title": "Intégrations",
-    "description": "Gérer les comptes Claude et les clés API",
-    "claudeAccounts": "Comptes Claude",
-    "claudeAccountsDescription": "Ajoutez plusieurs abonnements Claude pour basculer automatiquement entre eux quand vous atteignez les limites.",
+    "description": "Gérer les comptes OpenCode et les clés API",
+    "opencodeAccounts": "Comptes OpenCode",
+    "opencodeAccountsDescription": "Ajoutez plusieurs abonnements OpenCode pour basculer automatiquement entre eux quand vous atteignez les limites.",
     "noAccountsYet": "Aucun compte configuré",
     "default": "Par défaut",
     "active": "Actif",
@@ -417,13 +417,13 @@
     "authenticating": "Authentification...",
     "setActive": "Définir actif",
     "manualTokenEntry": "Saisie manuelle du token",
-    "runSetupToken": "Exécutez claude et tapez /login pour vous authentifier",
+    "runSetupToken": "Exécutez opencode et tapez /login pour vous authentifier",
     "tokenPlaceholder": "sk-ant-oat01-...",
     "emailPlaceholder": "Email (optionnel, pour l'affichage)",
     "saveToken": "Enregistrer le token",
     "accountNamePlaceholder": "Nom du compte (ex: Travail, Personnel)",
     "autoSwitching": "Basculement automatique de compte",
-    "autoSwitchingDescription": "Basculer automatiquement entre les comptes Claude pour éviter les interruptions. Configurez la surveillance proactive pour changer avant d'atteindre les limites.",
+    "autoSwitchingDescription": "Basculer automatiquement entre les comptes OpenCode pour éviter les interruptions. Configurez la surveillance proactive pour changer avant d'atteindre les limites.",
     "enableAutoSwitching": "Activer le basculement automatique",
     "masterSwitch": "Interrupteur principal pour toutes les fonctionnalités auto-swap",
     "proactiveMonitoring": "Surveillance proactive",
@@ -480,7 +480,7 @@
     "description": "Accédez aux logs et informations de débogage pour le dépannage",
     "errorReporting": {
       "label": "Rapports d'erreurs anonymes",
-      "description": "Envoyer des rapports de crash pour améliorer Auto Claude. Aucune donnée personnelle ni code n'est collecté."
+      "description": "Envoyer des rapports de crash pour améliorer autoopencode. Aucune donnée personnelle ni code n'est collecté."
     },
     "openLogsFolder": "Ouvrir le dossier des logs",
     "copyDebugInfo": "Copier les infos de débogage",
@@ -510,7 +510,7 @@
     "noProjectSelected": "Aucun projet sélectionné",
     "noProjectSelectedDescription": "Sélectionnez un projet dans le menu déroulant pour voir et configurer les serveurs MCP.",
     "projectNotInitialized": "Projet non initialisé",
-    "projectNotInitializedDescription": "Initialisez Auto Claude pour ce projet pour configurer les serveurs MCP.",
+    "projectNotInitializedDescription": "Initialisez autoopencode pour ce projet pour configurer les serveurs MCP.",
     "browserAutomation": "Automatisation du navigateur (agents QA uniquement)",
     "alwaysEnabled": "toujours activé",
     "addServer": "Ajouter un serveur",
@@ -546,8 +546,8 @@
         "name": "Puppeteer",
         "description": "Automatisation du navigateur web pour les tests"
       },
-      "autoClaude": {
-        "name": "Outils Auto-Claude",
+      "autoopencode": {
+        "name": "Outils autoopencode",
         "description": "Suivi de la progression du build"
       }
     },

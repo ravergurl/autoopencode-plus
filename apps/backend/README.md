@@ -1,6 +1,6 @@
-# Auto Claude Backend
+# AutoOpenCode Backend
 
-Autonomous coding framework powered by Claude AI. Builds software features through coordinated multi-agent sessions.
+Autonomous coding framework powered by opencode AI. Builds software features through coordinated multi-agent sessions.
 
 ## Getting Started
 
@@ -17,9 +17,9 @@ python -m pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Authenticate with Claude Code (token auto-saved to Keychain):
+Authenticate with OpenCode CLI (token auto-saved to Keychain):
 ```bash
-claude
+opencode
 # Type: /login
 # Press Enter to open browser
 ```
@@ -39,7 +39,7 @@ python run.py --spec 001
 ## Requirements
 
 - Python 3.10+
-- Claude API token
+- opencode API token
 
 ## Commands
 
@@ -62,7 +62,7 @@ Optional `.env` settings:
 
 | Variable | Description |
 |----------|-------------|
-| `AUTO_BUILD_MODEL` | Override Claude model |
+| `AUTO_BUILD_MODEL` | Override opencode model |
 | `DEBUG=true` | Enable debug logging |
 | `LINEAR_API_KEY` | Enable Linear integration |
 | `GRAPHITI_ENABLED=true` | Enable memory system |

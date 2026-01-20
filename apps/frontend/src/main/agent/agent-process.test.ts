@@ -67,9 +67,9 @@ vi.mock('../project-store', () => ({
   }
 }));
 
-// Mock claude-profile-manager
-vi.mock('../claude-profile-manager', () => ({
-  getClaudeProfileManager: vi.fn(() => ({
+// Mock opencode-profile-manager
+vi.mock('../opencode-profile-manager', () => ({
+  getOpenCodeProfileManager: vi.fn(() => ({
     getProfilePath: vi.fn(() => '/fake/profile/path'),
     ensureProfileDir: vi.fn(),
     readProfile: vi.fn(),
@@ -118,8 +118,8 @@ vi.mock('../cli-tool-manager', () => ({
       // Default: gh CLI not found
       return { found: false, path: undefined, source: 'user-config', message: 'gh CLI not found' };
     }
-    if (tool === 'claude') {
-      return { found: false, path: undefined, source: 'user-config', message: 'Claude CLI not found' };
+    if (tool === 'opencode') {
+      return { found: false, path: undefined, source: 'user-config', message: 'OpenCode CLI not found' };
     }
     return { found: false, path: undefined, source: 'user-config', message: `${tool} not found` };
   }),
@@ -175,7 +175,7 @@ describe('AgentProcessManager - API Profile Env Injection (Story 2.3)', () => {
     // Clear environment variables that could interfere with tests
     delete process.env.ANTHROPIC_AUTH_TOKEN;
     delete process.env.ANTHROPIC_BASE_URL;
-    delete process.env.CLAUDE_CODE_OAUTH_TOKEN;
+    delete process.env.OPENCODE_AUTH_TOKEN;
 
     // Initialize components
     state = new AgentState();
@@ -223,10 +223,10 @@ describe('AgentProcessManager - API Profile Env Injection (Story 2.3)', () => {
 
     it('should inject model env vars when active profile has models configured', async () => {
       const mockApiProfileEnv = {
-        ANTHROPIC_MODEL: 'claude-sonnet-4-5-20250929',
-        ANTHROPIC_DEFAULT_HAIKU_MODEL: 'claude-haiku-4-5-20251001',
-        ANTHROPIC_DEFAULT_SONNET_MODEL: 'claude-sonnet-4-5-20250929',
-        ANTHROPIC_DEFAULT_OPUS_MODEL: 'claude-opus-4-5-20251101'
+        ANTHROPIC_MODEL: 'opencode-sonnet-4-5-20250929',
+        ANTHROPIC_DEFAULT_HAIKU_MODEL: 'opencode-haiku-4-5-20251001',
+        ANTHROPIC_DEFAULT_SONNET_MODEL: 'opencode-sonnet-4-5-20250929',
+        ANTHROPIC_DEFAULT_OPUS_MODEL: 'opencode-opus-4-5-20251101'
       };
 
       vi.mocked(profileService.getAPIProfileEnv).mockResolvedValue(mockApiProfileEnv);
@@ -235,10 +235,10 @@ describe('AgentProcessManager - API Profile Env Injection (Story 2.3)', () => {
 
       expect(spawnCalls).toHaveLength(1);
       expect(spawnCalls[0].options.env).toMatchObject({
-        ANTHROPIC_MODEL: 'claude-sonnet-4-5-20250929',
-        ANTHROPIC_DEFAULT_HAIKU_MODEL: 'claude-haiku-4-5-20251001',
-        ANTHROPIC_DEFAULT_SONNET_MODEL: 'claude-sonnet-4-5-20250929',
-        ANTHROPIC_DEFAULT_OPUS_MODEL: 'claude-opus-4-5-20251101'
+        ANTHROPIC_MODEL: 'opencode-sonnet-4-5-20250929',
+        ANTHROPIC_DEFAULT_HAIKU_MODEL: 'opencode-haiku-4-5-20251001',
+        ANTHROPIC_DEFAULT_SONNET_MODEL: 'opencode-sonnet-4-5-20250929',
+        ANTHROPIC_DEFAULT_OPUS_MODEL: 'opencode-opus-4-5-20251101'
       });
     });
 
@@ -283,14 +283,14 @@ describe('AgentProcessManager - API Profile Env Injection (Story 2.3)', () => {
 
       // Set OAuth token via getProfileEnv (existing flow)
       vi.mocked(rateLimitDetector.getProfileEnv).mockReturnValue({
-        CLAUDE_CODE_OAUTH_TOKEN: 'oauth-token-123'
+        OPENCODE_AUTH_TOKEN: 'oauth-token-123'
       });
 
       await processManager.spawnProcess('task-1', '/fake/cwd', ['run.py'], {}, 'task-execution');
 
       expect(spawnCalls).toHaveLength(1);
       const envArg = spawnCalls[0].options.env as Record<string, unknown>;
-      expect(envArg.CLAUDE_CODE_OAUTH_TOKEN).toBe('oauth-token-123');
+      expect(envArg.OPENCODE_AUTH_TOKEN).toBe('oauth-token-123');
       // OAuth mode clears ANTHROPIC_AUTH_TOKEN with empty string (not undefined)
       expect(envArg.ANTHROPIC_AUTH_TOKEN).toBe('');
     });
@@ -315,7 +315,7 @@ describe('AgentProcessManager - API Profile Env Injection (Story 2.3)', () => {
 
       // Set OAuth token
       vi.mocked(rateLimitDetector.getProfileEnv).mockReturnValue({
-        CLAUDE_CODE_OAUTH_TOKEN: 'oauth-token-456'
+        OPENCODE_AUTH_TOKEN: 'oauth-token-456'
       });
 
       await processManager.spawnProcess('task-1', '/fake/cwd', ['run.py'], {}, 'task-execution');
@@ -323,7 +323,7 @@ describe('AgentProcessManager - API Profile Env Injection (Story 2.3)', () => {
       const envArg = spawnCalls[0].options.env as Record<string, unknown>;
 
       // OAuth token should be present
-      expect(envArg.CLAUDE_CODE_OAUTH_TOKEN).toBe('oauth-token-456');
+      expect(envArg.OPENCODE_AUTH_TOKEN).toBe('oauth-token-456');
 
       // Stale ANTHROPIC_* vars should be cleared (empty string overrides process.env)
       expect(envArg.ANTHROPIC_AUTH_TOKEN).toBe('');
@@ -339,7 +339,7 @@ describe('AgentProcessManager - API Profile Env Injection (Story 2.3)', () => {
       // OAuth mode
       vi.mocked(profileService.getAPIProfileEnv).mockResolvedValue({});
       vi.mocked(rateLimitDetector.getProfileEnv).mockReturnValue({
-        CLAUDE_CODE_OAUTH_TOKEN: 'oauth-token-789'
+        OPENCODE_AUTH_TOKEN: 'oauth-token-789'
       });
 
       await processManager.spawnProcess('task-1', '/fake/cwd', ['run.py'], {}, 'task-execution');
@@ -348,7 +348,7 @@ describe('AgentProcessManager - API Profile Env Injection (Story 2.3)', () => {
 
       // Should clear the base URL (so Python uses default api.anthropic.com)
       expect(envArg.ANTHROPIC_BASE_URL).toBe('');
-      expect(envArg.CLAUDE_CODE_OAUTH_TOKEN).toBe('oauth-token-789');
+      expect(envArg.OPENCODE_AUTH_TOKEN).toBe('oauth-token-789');
     });
 
     it('should NOT clear ANTHROPIC_* vars when API Profile is active', async () => {
@@ -485,7 +485,7 @@ describe('AgentProcessManager - API Profile Env Injection (Story 2.3)', () => {
       };
 
       const profileEnv = {
-        CLAUDE_CONFIG_DIR: '/custom/config'
+        OPENCODE_CONFIG_DIR: '/custom/config'
       };
 
       const apiProfileEnv = {
@@ -502,7 +502,7 @@ describe('AgentProcessManager - API Profile Env Injection (Story 2.3)', () => {
 
       // Verify all sources are included
       expect(envArg.CUSTOM_VAR).toBe('from-extra'); // From extraEnv
-      expect(envArg.CLAUDE_CONFIG_DIR).toBe('/custom/config'); // From profileEnv
+      expect(envArg.OPENCODE_CONFIG_DIR).toBe('/custom/config'); // From profileEnv
       expect(envArg.ANTHROPIC_AUTH_TOKEN).toBe('sk-api-profile'); // From apiProfileEnv (highest for ANTHROPIC_*)
 
       // Verify standard Python env vars
@@ -753,11 +753,11 @@ describe('AgentProcessManager - API Profile Env Injection (Story 2.3)', () => {
       expect(envArg.GITHUB_CLI_PATH).toBeUndefined();
     });
 
-    it('should set GITHUB_CLI_PATH with same precedence as CLAUDE_CLI_PATH', async () => {
-      // Mock both Claude CLI and gh CLI as found
+    it('should set GITHUB_CLI_PATH with same precedence as OPENCODE_CLI_PATH', async () => {
+      // Mock both OpenCode CLI and gh CLI as found
       vi.mocked(getToolInfo).mockImplementation((tool: string) => {
-        if (tool === 'claude') {
-          return { found: true, path: '/opt/homebrew/bin/claude', source: 'homebrew', message: 'Claude CLI found via Homebrew' };
+        if (tool === 'opencode') {
+          return { found: true, path: '/opt/homebrew/bin/opencode', source: 'homebrew', message: 'OpenCode CLI found via Homebrew' };
         }
         if (tool === 'gh') {
           return { found: true, path: '/opt/homebrew/bin/gh', source: 'homebrew', message: 'gh CLI found via Homebrew' };
@@ -771,7 +771,7 @@ describe('AgentProcessManager - API Profile Env Injection (Story 2.3)', () => {
       const envArg = spawnCalls[0].options.env as Record<string, unknown>;
 
       // Both should be set
-      expect(envArg.CLAUDE_CLI_PATH).toBe('/opt/homebrew/bin/claude');
+      expect(envArg.OPENCODE_CLI_PATH).toBe('/opt/homebrew/bin/opencode');
       expect(envArg.GITHUB_CLI_PATH).toBe('/opt/homebrew/bin/gh');
     });
   });

@@ -64,10 +64,10 @@ Output a brief JSON summary:
 **Example with Red Flags**:
 ```json
 {
-    "purpose": "Fix FileNotFoundError for claude command",
+    "purpose": "Fix FileNotFoundError for opencode command",
     "actual_changes": "Adds new file path to search array",
     "purpose_match": false,
-    "purpose_match_note": "PR adds path '~/.claude/local/claude' but doesn't provide evidence this path exists or is documented. Existing correct path already present at line 75.",
+    "purpose_match_note": "PR adds path '~/.opencode/local/opencode' but doesn't provide evidence this path exists or is documented. Existing correct path already present at line 75.",
     "risk_areas": ["File path validation", "CLI detection"],
     "red_flags": [
         "Undocumented file path added without verification",
@@ -162,7 +162,7 @@ Output JSON array of findings:
   "severity": "high",
   "category": "redundancy",
   "title": "Duplicate path already exists in codebase",
-  "description": "Adding path '~/.claude/local/claude' but similar path '~/.local/bin/claude' already exists at line 75 of the same file",
+  "description": "Adding path '~/.opencode/local/opencode' but similar path '~/.local/bin/opencode' already exists at line 75 of the same file",
   "file": "changelog-service.ts",
   "line": 76,
   "suggested_fix": "Remove duplicate path. Use existing path at line 75 instead.",
@@ -234,7 +234,7 @@ Output JSON array of findings:
   "category": "verification_failed",
   "confidence": 0.95,
   "title": "Cannot verify file path exists",
-  "description": "PR adds path '~/.claude/local/claude' but this path is not documented in official Claude installation and may not exist on user systems",
+  "description": "PR adds path '~/.opencode/local/opencode' but this path is not documented in official opencode installation and may not exist on user systems",
   "file": "path/to/file.ts",
   "line": 75,
   "suggested_fix": "Verify path exists on target systems before adding. Check official documentation.",

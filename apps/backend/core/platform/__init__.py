@@ -247,12 +247,12 @@ def find_executable(name: str, additional_paths: list[str] | None = None) -> str
     return None
 
 
-def get_claude_detection_paths() -> list[str]:
+def get_opencode_detection_paths() -> list[str]:
     """
-    Get platform-specific paths for Claude CLI detection.
+    Get platform-specific paths for opencode CLI detection.
 
     Returns:
-        List of possible Claude CLI executable paths.
+        List of possible opencode CLI executable paths.
     """
     home_dir = Path.home()
     paths = []
@@ -265,20 +265,20 @@ def get_claude_detection_paths() -> list[str]:
                     / "AppData"
                     / "Local"
                     / "Programs"
-                    / "claude"
-                    / "claude.exe"
+                    / "opencode"
+                    / "opencode.exe"
                 ),
-                str(home_dir / "AppData" / "Roaming" / "npm" / "claude.cmd"),
-                str(home_dir / ".local" / "bin" / "claude.exe"),
-                r"C:\Program Files\Claude\claude.exe",
-                r"C:\Program Files (x86)\Claude\claude.exe",
+                str(home_dir / "AppData" / "Roaming" / "npm" / "opencode.cmd"),
+                str(home_dir / ".local" / "bin" / "opencode.exe"),
+                r"C:\Program Files\opencode\opencode.exe",
+                r"C:\Program Files (x86)\opencode\opencode.exe",
             ]
         )
     else:
         paths.extend(
             [
-                str(home_dir / ".local" / "bin" / "claude"),
-                str(home_dir / "bin" / "claude"),
+                str(home_dir / ".local" / "bin" / "opencode"),
+                str(home_dir / "bin" / "opencode"),
             ]
         )
 
@@ -286,14 +286,14 @@ def get_claude_detection_paths() -> list[str]:
     if is_macos():
         brew_path = get_homebrew_path()
         if brew_path:
-            paths.append(os.path.join(brew_path, "claude"))
+            paths.append(os.path.join(brew_path, "opencode"))
 
     return paths
 
 
-def get_claude_detection_paths_structured() -> dict[str, list[str] | str]:
+def get_opencode_detection_paths_structured() -> dict[str, list[str] | str]:
     """
-    Get platform-specific paths for Claude CLI detection in structured format.
+    Get platform-specific paths for opencode CLI detection in structured format.
 
     Returns a dict with categorized paths for different detection strategies:
     - 'homebrew': Homebrew installation paths (macOS)
@@ -309,22 +309,22 @@ def get_claude_detection_paths_structured() -> dict[str, list[str] | str]:
     home_dir = Path.home()
 
     homebrew_paths = [
-        "/opt/homebrew/bin/claude",  # Apple Silicon
-        "/usr/local/bin/claude",  # Intel Mac
+        "/opt/homebrew/bin/opencode",  # Apple Silicon
+        "/usr/local/bin/opencode",  # Intel Mac
     ]
 
     if is_windows():
         platform_paths = [
-            str(home_dir / "AppData/Local/Programs/claude/claude.exe"),
-            str(home_dir / "AppData/Roaming/npm/claude.cmd"),
-            str(home_dir / ".local/bin/claude.exe"),
-            r"C:\Program Files\Claude\claude.exe",
-            r"C:\Program Files (x86)\Claude\claude.exe",
+            str(home_dir / "AppData/Local/Programs/opencode/opencode.exe"),
+            str(home_dir / "AppData/Roaming/npm/opencode.cmd"),
+            str(home_dir / ".local/bin/opencode.exe"),
+            r"C:\Program Files\opencode\opencode.exe",
+            r"C:\Program Files (x86)\opencode\opencode.exe",
         ]
     else:
         platform_paths = [
-            str(home_dir / ".local" / "bin" / "claude"),
-            str(home_dir / "bin" / "claude"),
+            str(home_dir / ".local" / "bin" / "opencode"),
+            str(home_dir / "bin" / "opencode"),
         ]
 
     nvm_versions_dir = str(home_dir / ".nvm" / "versions" / "node")

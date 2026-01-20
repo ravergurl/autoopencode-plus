@@ -23,8 +23,8 @@ describe('shouldUseShell', () => {
     });
 
     it('should return true for .cmd files', () => {
-      expect(shouldUseShell('D:\\Program Files\\nodejs\\claude.cmd')).toBe(true);
-      expect(shouldUseShell('C:\\Users\\admin\\AppData\\Roaming\\npm\\claude.cmd')).toBe(true);
+      expect(shouldUseShell('D:\\Program Files\\nodejs\\opencode.cmd')).toBe(true);
+      expect(shouldUseShell('C:\\Users\\admin\\AppData\\Roaming\\npm\\opencode.cmd')).toBe(true);
     });
 
     it('should return true for .bat files', () => {
@@ -32,7 +32,7 @@ describe('shouldUseShell', () => {
     });
 
     it('should return true for .CMD (uppercase)', () => {
-      expect(shouldUseShell('D:\\Tools\\CLAUDE.CMD')).toBe(true);
+      expect(shouldUseShell('D:\\Tools\\OPENCODE.CMD')).toBe(true);
     });
 
     it('should return true for .BAT (uppercase)', () => {
@@ -61,8 +61,8 @@ describe('shouldUseShell', () => {
         writable: true,
         configurable: true,
       });
-      expect(shouldUseShell('/usr/local/bin/claude')).toBe(false);
-      expect(shouldUseShell('/opt/homebrew/bin/claude.cmd')).toBe(false);
+      expect(shouldUseShell('/usr/local/bin/opencode')).toBe(false);
+      expect(shouldUseShell('/opt/homebrew/bin/opencode.cmd')).toBe(false);
     });
 
     it('should return false on Linux', () => {
@@ -71,8 +71,8 @@ describe('shouldUseShell', () => {
         writable: true,
         configurable: true,
       });
-      expect(shouldUseShell('/usr/bin/claude')).toBe(false);
-      expect(shouldUseShell('/home/user/.local/bin/claude.bat')).toBe(false);
+      expect(shouldUseShell('/usr/bin/opencode')).toBe(false);
+      expect(shouldUseShell('/home/user/.local/bin/opencode.bat')).toBe(false);
     });
   });
 });
@@ -96,7 +96,7 @@ describe('getSpawnOptions', () => {
       configurable: true,
     });
 
-    const opts = getSpawnOptions('D:\\nodejs\\claude.cmd', {
+    const opts = getSpawnOptions('D:\\nodejs\\opencode.cmd', {
       cwd: 'D:\\project',
       env: { PATH: 'C:\\Windows' },
     });
@@ -171,7 +171,7 @@ describe('getSpawnOptions', () => {
       configurable: true,
     });
 
-    const opts = getSpawnOptions('/usr/local/bin/claude', {
+    const opts = getSpawnOptions('/usr/local/bin/opencode', {
       cwd: '/project',
     });
 
@@ -221,13 +221,13 @@ describe('getSpawnCommand', () => {
     });
 
     it('should quote .cmd files with spaces', () => {
-      const cmd = getSpawnCommand('C:\\Users\\First Last\\AppData\\Roaming\\npm\\claude.cmd');
-      expect(cmd).toBe('"C:\\Users\\First Last\\AppData\\Roaming\\npm\\claude.cmd"');
+      const cmd = getSpawnCommand('C:\\Users\\First Last\\AppData\\Roaming\\npm\\opencode.cmd');
+      expect(cmd).toBe('"C:\\Users\\First Last\\AppData\\Roaming\\npm\\opencode.cmd"');
     });
 
     it('should quote .cmd files without spaces too (idempotent)', () => {
-      const cmd = getSpawnCommand('C:\\Users\\admin\\AppData\\Roaming\\npm\\claude.cmd');
-      expect(cmd).toBe('"C:\\Users\\admin\\AppData\\Roaming\\npm\\claude.cmd"');
+      const cmd = getSpawnCommand('C:\\Users\\admin\\AppData\\Roaming\\npm\\opencode.cmd');
+      expect(cmd).toBe('"C:\\Users\\admin\\AppData\\Roaming\\npm\\opencode.cmd"');
     });
 
     it('should quote .bat files with spaces', () => {
@@ -246,13 +246,13 @@ describe('getSpawnCommand', () => {
     });
 
     it('should handle uppercase .CMD and .BAT extensions', () => {
-      expect(getSpawnCommand('D:\\Tools\\CLAUDE.CMD')).toBe('"D:\\Tools\\CLAUDE.CMD"');
+      expect(getSpawnCommand('D:\\Tools\\OPENCODE.CMD')).toBe('"D:\\Tools\\OPENCODE.CMD"');
       expect(getSpawnCommand('C:\\Scripts\\SETUP.BAT')).toBe('"C:\\Scripts\\SETUP.BAT"');
     });
 
     it('should be idempotent - already quoted .cmd files stay quoted', () => {
-      const cmd = getSpawnCommand('"C:\\Users\\admin\\AppData\\Roaming\\npm\\claude.cmd"');
-      expect(cmd).toBe('"C:\\Users\\admin\\AppData\\Roaming\\npm\\claude.cmd"');
+      const cmd = getSpawnCommand('"C:\\Users\\admin\\AppData\\Roaming\\npm\\opencode.cmd"');
+      expect(cmd).toBe('"C:\\Users\\admin\\AppData\\Roaming\\npm\\opencode.cmd"');
     });
 
     it('should be idempotent - already quoted .bat files stay quoted', () => {
@@ -261,20 +261,20 @@ describe('getSpawnCommand', () => {
     });
 
     it('should be idempotent - double-quoting does not occur', () => {
-      const once = getSpawnCommand('C:\\Users\\admin\\npm\\claude.cmd');
+      const once = getSpawnCommand('C:\\Users\\admin\\npm\\opencode.cmd');
       const twice = getSpawnCommand(once);
       expect(once).toBe(twice);
-      expect(once).toBe('"C:\\Users\\admin\\npm\\claude.cmd"');
+      expect(once).toBe('"C:\\Users\\admin\\npm\\opencode.cmd"');
     });
 
     it('should trim whitespace before processing', () => {
-      const cmd = getSpawnCommand('  C:\\Users\\admin\\npm\\claude.cmd  ');
-      expect(cmd).toBe('"C:\\Users\\admin\\npm\\claude.cmd"');
+      const cmd = getSpawnCommand('  C:\\Users\\admin\\npm\\opencode.cmd  ');
+      expect(cmd).toBe('"C:\\Users\\admin\\npm\\opencode.cmd"');
     });
 
     it('should handle already-quoted .cmd with spaces', () => {
-      const cmd = getSpawnCommand('"C:\\Users\\First Last\\npm\\claude.cmd"');
-      expect(cmd).toBe('"C:\\Users\\First Last\\npm\\claude.cmd"');
+      const cmd = getSpawnCommand('"C:\\Users\\First Last\\npm\\opencode.cmd"');
+      expect(cmd).toBe('"C:\\Users\\First Last\\npm\\opencode.cmd"');
     });
 
     it('should strip quotes from .exe files (defensive: no quotes with shell:false)', () => {
@@ -300,8 +300,8 @@ describe('getSpawnCommand', () => {
         writable: true,
         configurable: true,
       });
-      expect(getSpawnCommand('/usr/local/bin/claude')).toBe('/usr/local/bin/claude');
-      expect(getSpawnCommand('/opt/homebrew/bin/claude.cmd')).toBe('/opt/homebrew/bin/claude.cmd');
+      expect(getSpawnCommand('/usr/local/bin/opencode')).toBe('/usr/local/bin/opencode');
+      expect(getSpawnCommand('/opt/homebrew/bin/opencode.cmd')).toBe('/opt/homebrew/bin/opencode.cmd');
     });
 
     it('should NOT quote commands on Linux', () => {
@@ -310,8 +310,8 @@ describe('getSpawnCommand', () => {
         writable: true,
         configurable: true,
       });
-      expect(getSpawnCommand('/usr/bin/claude')).toBe('/usr/bin/claude');
-      expect(getSpawnCommand('/home/user/.local/bin/claude.bat')).toBe('/home/user/.local/bin/claude.bat');
+      expect(getSpawnCommand('/usr/bin/opencode')).toBe('/usr/bin/opencode');
+      expect(getSpawnCommand('/home/user/.local/bin/opencode.bat')).toBe('/home/user/.local/bin/opencode.bat');
     });
 
     it('should trim whitespace on macOS', () => {
@@ -320,8 +320,8 @@ describe('getSpawnCommand', () => {
         writable: true,
         configurable: true,
       });
-      expect(getSpawnCommand('  /usr/local/bin/claude  ')).toBe('/usr/local/bin/claude');
-      expect(getSpawnCommand('\t/opt/homebrew/bin/claude\t')).toBe('/opt/homebrew/bin/claude');
+      expect(getSpawnCommand('  /usr/local/bin/opencode  ')).toBe('/usr/local/bin/opencode');
+      expect(getSpawnCommand('\t/opt/homebrew/bin/opencode\t')).toBe('/opt/homebrew/bin/opencode');
     });
 
     it('should trim whitespace on Linux', () => {
@@ -330,8 +330,8 @@ describe('getSpawnCommand', () => {
         writable: true,
         configurable: true,
       });
-      expect(getSpawnCommand('  /usr/bin/claude  ')).toBe('/usr/bin/claude');
-      expect(getSpawnCommand('\t/home/user/.local/bin/claude\t')).toBe('/home/user/.local/bin/claude');
+      expect(getSpawnCommand('  /usr/bin/opencode  ')).toBe('/usr/bin/opencode');
+      expect(getSpawnCommand('\t/home/user/.local/bin/opencode\t')).toBe('/home/user/.local/bin/opencode');
     });
   });
 });
@@ -358,8 +358,8 @@ describe('shouldUseShell with quoted paths', () => {
     });
 
     it('should detect .cmd files in quoted paths', () => {
-      expect(shouldUseShell('"C:\\Users\\admin\\npm\\claude.cmd"')).toBe(true);
-      expect(shouldUseShell('"D:\\Tools\\CLAUDE.CMD"')).toBe(true);
+      expect(shouldUseShell('"C:\\Users\\admin\\npm\\opencode.cmd"')).toBe(true);
+      expect(shouldUseShell('"D:\\Tools\\OPENCODE.CMD"')).toBe(true);
     });
 
     it('should detect .bat files in quoted paths', () => {
@@ -372,7 +372,7 @@ describe('shouldUseShell with quoted paths', () => {
     });
 
     it('should handle whitespace around quoted paths', () => {
-      expect(shouldUseShell('  "C:\\Users\\admin\\npm\\claude.cmd"  ')).toBe(true);
+      expect(shouldUseShell('  "C:\\Users\\admin\\npm\\opencode.cmd"  ')).toBe(true);
     });
   });
 });

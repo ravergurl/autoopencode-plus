@@ -14,11 +14,11 @@ interface TerminalHeaderProps {
   terminalId: string;
   title: string;
   status: TerminalStatus;
-  isClaudeMode: boolean;
+  isOpenCodeMode: boolean;
   tasks: Task[];
   associatedTask?: Task;
   onClose: () => void;
-  onInvokeClaude: () => void;
+  onInvokeOpenCode: () => void;
   onTitleChange: (newTitle: string) => void;
   onTaskSelect: (taskId: string) => void;
   onClearTask: () => void;
@@ -46,11 +46,11 @@ export function TerminalHeader({
   terminalId,
   title,
   status,
-  isClaudeMode,
+  isOpenCodeMode,
   tasks,
   associatedTask,
   onClose,
-  onInvokeClaude,
+  onInvokeOpenCode,
   onTitleChange,
   onTaskSelect,
   onClearTask,
@@ -97,16 +97,16 @@ export function TerminalHeader({
             terminalCount={terminalCount}
           />
         </div>
-        {isClaudeMode && (
+        {isOpenCodeMode && (
           <span
             className="flex items-center gap-1 text-[10px] font-medium text-primary bg-primary/10 px-1.5 py-0.5 rounded"
-            title="Claude"
+            title="OpenCode"
           >
             <Sparkles className="h-2.5 w-2.5" />
-            {terminalCount < 4 && <span>Claude</span>}
+            {terminalCount < 4 && <span>OpenCode</span>}
           </span>
         )}
-        {isClaudeMode && (
+        {isOpenCodeMode && (
           <TaskSelector
             terminalId={terminalId}
             backlogTasks={backlogTasks}
@@ -160,7 +160,7 @@ export function TerminalHeader({
             {terminalCount < 4 && t('terminal:worktree.openInIDE')}
           </Button>
         )}
-        {!isClaudeMode && status !== 'exited' && (
+        {!isOpenCodeMode && status !== 'exited' && (
           <Button
             variant="ghost"
             size={terminalCount >= 4 ? 'icon' : 'sm'}
@@ -170,12 +170,12 @@ export function TerminalHeader({
             )}
             onClick={(e) => {
               e.stopPropagation();
-              onInvokeClaude();
+              onInvokeOpenCode();
             }}
-            title="Claude"
+            title="OpenCode"
           >
             <Sparkles className="h-3 w-3" />
-            {terminalCount < 4 && <span>Claude</span>}
+            {terminalCount < 4 && <span>OpenCode</span>}
           </Button>
         )}
         {/* Expand/collapse button */}

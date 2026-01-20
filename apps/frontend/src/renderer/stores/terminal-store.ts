@@ -76,7 +76,7 @@ export function writeToTerminal(terminalId: string, data: string): void {
   }
 }
 
-export type TerminalStatus = 'idle' | 'running' | 'claude-active' | 'exited';
+export type TerminalStatus = 'idle' | 'running' | 'opencode-active' | 'exited';
 
 export interface Terminal {
   id: string;
@@ -84,15 +84,15 @@ export interface Terminal {
   status: TerminalStatus;
   cwd: string;
   createdAt: Date;
-  isClaudeMode: boolean;
-  claudeSessionId?: string;  // Claude Code session ID for resume
+  isOpenCodeMode: boolean;
+  opencodeSessionId?: string;  // OpenCode CLI session ID for resume
   // outputBuffer removed - now managed by terminalBufferManager singleton
   isRestored?: boolean;  // Whether this terminal was restored from a saved session
   associatedTaskId?: string;  // ID of task associated with this terminal (for context loading)
   projectPath?: string;  // Project this terminal belongs to (for multi-project support)
   worktreeConfig?: TerminalWorktreeConfig;  // Associated worktree for isolated development
-  isClaudeBusy?: boolean;  // Whether Claude Code is actively processing (for visual indicator)
-  pendingClaudeResume?: boolean;  // Whether this terminal has a pending Claude resume (deferred until tab activated)
+  isOpenCodeBusy?: boolean;  // Whether OpenCode CLI is actively processing (for visual indicator)
+  pendingOpenCodeResume?: boolean;  // Whether this terminal has a pending OpenCode resume (deferred until tab activated)
   displayOrder?: number;  // Display order for tab persistence (lower = further left)
 }
 
@@ -120,12 +120,12 @@ interface TerminalState {
   updateTerminal: (id: string, updates: Partial<Terminal>) => void;
   setActiveTerminal: (id: string | null) => void;
   setTerminalStatus: (id: string, status: TerminalStatus) => void;
-  setClaudeMode: (id: string, isClaudeMode: boolean) => void;
-  setClaudeSessionId: (id: string, sessionId: string) => void;
+  setOpenCodeMode: (id: string, isOpenCodeMode: boolean) => void;
+  setOpenCodeSessionId: (id: string, sessionId: string) => void;
   setAssociatedTask: (id: string, taskId: string | undefined) => void;
   setWorktreeConfig: (id: string, config: TerminalWorktreeConfig | undefined) => void;
-  setClaudeBusy: (id: string, isBusy: boolean) => void;
-  setPendingClaudeResume: (id: string, pending: boolean) => void;
+  setOpenCodeBusy: (id: string, isBusy: boolean) => void;
+  setPendingOpenCodeResume: (id: string, pending: boolean) => void;
   clearAllTerminals: () => void;
   setHasRestoredSessions: (value: boolean) => void;
   reorderTerminals: (activeId: string, overId: string) => void;
@@ -174,7 +174,7 @@ export const useTerminalStore = create<TerminalState>((set, get) => ({
       status: 'idle',
       cwd: cwd || process.env.HOME || '~',
       createdAt: new Date(),
-      isClaudeMode: false,
+      isOpenCodeMode: false,
       // outputBuffer removed - managed by terminalBufferManager
       projectPath,
       displayOrder: state.terminals.length,  // New terminals appear at the end
@@ -208,10 +208,10 @@ export const useTerminalStore = create<TerminalState>((set, get) => ({
       status: 'idle',  // Will be updated to 'running' when PTY is created
       cwd: session.cwd,
       createdAt: new Date(session.createdAt),
-      // Reset Claude mode to false - Claude Code is killed on app restart
-      // Keep claudeSessionId so users can resume by clicking the invoke button
-      isClaudeMode: false,
-      claudeSessionId: session.claudeSessionId,
+      // Reset OpenCode mode to false - OpenCode CLI is killed on app restart
+      // Keep opencodeSessionId so users can resume by clicking the invoke button
+      isOpenCodeMode: false,
+      opencodeSessionId: session.opencodeSessionId,
       // outputBuffer now stored in terminalBufferManager
       isRestored: true,
       projectPath: session.projectPath,
@@ -257,7 +257,7 @@ export const useTerminalStore = create<TerminalState>((set, get) => ({
       status: 'running',  // External terminals are already running
       cwd: cwd || process.env.HOME || '~',
       createdAt: new Date(),
-      isClaudeMode: false,
+      isOpenCodeMode: false,
       projectPath,
       displayOrder: state.terminals.length,  // New terminals appear at the end
     };
@@ -308,26 +308,26 @@ export const useTerminalStore = create<TerminalState>((set, get) => ({
     }));
   },
 
-  setClaudeMode: (id: string, isClaudeMode: boolean) => {
+  setOpenCodeMode: (id: string, isOpenCodeMode: boolean) => {
     set((state) => ({
       terminals: state.terminals.map((t) =>
         t.id === id
           ? {
               ...t,
-              isClaudeMode,
-              status: isClaudeMode ? 'claude-active' : 'running',
-              // Reset busy state when leaving Claude mode
-              isClaudeBusy: isClaudeMode ? t.isClaudeBusy : undefined
+              isOpenCodeMode,
+              status: isOpenCodeMode ? 'opencode-active' : 'running',
+              // Reset busy state when leaving OpenCode mode
+              isOpenCodeBusy: isOpenCodeMode ? t.isOpenCodeBusy : undefined
             }
           : t
       ),
     }));
   },
 
-  setClaudeSessionId: (id: string, sessionId: string) => {
+  setOpenCodeSessionId: (id: string, sessionId: string) => {
     set((state) => ({
       terminals: state.terminals.map((t) =>
-        t.id === id ? { ...t, claudeSessionId: sessionId } : t
+        t.id === id ? { ...t, opencodeSessionId: sessionId } : t
       ),
     }));
   },
@@ -348,18 +348,18 @@ export const useTerminalStore = create<TerminalState>((set, get) => ({
     }));
   },
 
-  setClaudeBusy: (id: string, isBusy: boolean) => {
+  setOpenCodeBusy: (id: string, isBusy: boolean) => {
     set((state) => ({
       terminals: state.terminals.map((t) =>
-        t.id === id ? { ...t, isClaudeBusy: isBusy } : t
+        t.id === id ? { ...t, isOpenCodeBusy: isBusy } : t
       ),
     }));
   },
 
-  setPendingClaudeResume: (id: string, pending: boolean) => {
+  setPendingOpenCodeResume: (id: string, pending: boolean) => {
     set((state) => ({
       terminals: state.terminals.map((t) =>
-        t.id === id ? { ...t, pendingClaudeResume: pending } : t
+        t.id === id ? { ...t, pendingOpenCodeResume: pending } : t
       ),
     }));
   },

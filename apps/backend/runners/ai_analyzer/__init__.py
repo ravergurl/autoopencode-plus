@@ -1,7 +1,7 @@
 """
 AI-Enhanced Project Analyzer Package
 
-A modular system for running AI-powered analysis on codebases using Claude Agent SDK.
+A modular system for running AI-powered analysis on codebases using opencode Agent SDK.
 """
 
 from .models import AnalysisResult, AnalyzerType

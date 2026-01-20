@@ -133,16 +133,16 @@ export function GeneralSettings({
             <div className="flex items-center justify-between pt-2">
               <div className="space-y-0.5">
                 <Label className="font-normal text-foreground">
-                  {t('projectSections.general.useClaudeMd')}
+                  {t('projectSections.general.useOpenCodeMd')}
                 </Label>
                 <p className="text-xs text-muted-foreground">
-                  {t('projectSections.general.useClaudeMdDescription')}
+                  {t('projectSections.general.useOpenCodeMdDescription')}
                 </p>
               </div>
               <Switch
-                checked={settings.useClaudeMd ?? true}
+                checked={settings.useOpenCodeMd ?? true}
                 onCheckedChange={(checked) =>
-                  setSettings({ ...settings, useClaudeMd: checked })
+                  setSettings({ ...settings, useOpenCodeMd: checked })
                 }
               />
             </div>

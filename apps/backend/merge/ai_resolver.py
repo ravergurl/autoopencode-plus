@@ -25,7 +25,7 @@ from __future__ import annotations
 from .ai_resolver import (
     AIResolver,
     ConflictContext,
-    create_claude_resolver,
+    create_opencode_resolver,
 )
 
 # For backwards compatibility, also expose the AICallFunction type
@@ -34,6 +34,6 @@ from .ai_resolver.resolver import AICallFunction
 __all__ = [
     "AIResolver",
     "ConflictContext",
-    "create_claude_resolver",
+    "create_opencode_resolver",
     "AICallFunction",
 ]

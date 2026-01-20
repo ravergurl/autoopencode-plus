@@ -5,7 +5,7 @@ import { AgentState } from './agent-state';
 import { AgentEvents } from './agent-events';
 import { AgentProcessManager } from './agent-process';
 import { AgentQueueManager } from './agent-queue';
-import { getClaudeProfileManager, initializeClaudeProfileManager } from '../claude-profile-manager';
+import { getOpenCodeProfileManager, initializeOpenCodeProfileManager } from '../opencode-profile-manager';
 import {
   SpecCreationMetadata,
   TaskExecutionOptions,
@@ -78,7 +78,7 @@ export class AgentManager extends EventEmitter {
   }
 
   /**
-   * Configure paths for Python and auto-claude source
+   * Configure paths for Python and AutoOpenCode source
    */
   configure(pythonPath?: string, autoBuildSourcePath?: string): void {
     this.processManager.configure(pythonPath, autoBuildSourcePath);
@@ -99,14 +99,14 @@ export class AgentManager extends EventEmitter {
     // Ensure profile manager is initialized to prevent race condition
     let profileManager;
     try {
-      profileManager = await initializeClaudeProfileManager();
+      profileManager = await initializeOpenCodeProfileManager();
     } catch (error) {
       console.error('[AgentManager] Failed to initialize profile manager:', error);
       this.emit('error', taskId, 'Failed to initialize profile manager. Please check file permissions and disk space.');
       return;
     }
     if (!profileManager.hasValidAuth()) {
-      this.emit('error', taskId, 'Claude authentication required. Please authenticate in Settings > Claude Profiles before starting tasks.');
+      this.emit('error', taskId, 'OpenCode authentication required. Please authenticate in Settings > OpenCode Profiles before starting tasks.');
       return;
     }
 
@@ -192,14 +192,14 @@ export class AgentManager extends EventEmitter {
     // Ensure profile manager is initialized to prevent race condition
     let profileManager;
     try {
-      profileManager = await initializeClaudeProfileManager();
+      profileManager = await initializeOpenCodeProfileManager();
     } catch (error) {
       console.error('[AgentManager] Failed to initialize profile manager:', error);
       this.emit('error', taskId, 'Failed to initialize profile manager. Please check file permissions and disk space.');
       return;
     }
     if (!profileManager.hasValidAuth()) {
-      this.emit('error', taskId, 'Claude authentication required. Please authenticate in Settings > Claude Profiles before starting tasks.');
+      this.emit('error', taskId, 'OpenCode authentication required. Please authenticate in Settings > OpenCode Profiles before starting tasks.');
       return;
     }
 
@@ -440,7 +440,7 @@ export class AgentManager extends EventEmitter {
 
     // If a new profile was specified, ensure it's set as active before restart
     if (newProfileId) {
-      const profileManager = getClaudeProfileManager();
+      const profileManager = getOpenCodeProfileManager();
       const currentActiveId = profileManager.getActiveProfile()?.id;
       if (currentActiveId !== newProfileId) {
         console.log('[AgentManager] Setting active profile to:', newProfileId);

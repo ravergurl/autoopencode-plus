@@ -2,7 +2,7 @@
 Tests for Pydantic Structured Output Models
 ============================================
 
-Tests the Pydantic models used for Claude Agent SDK structured outputs
+Tests the Pydantic models used for OpenCode Agent SDK structured outputs
 in GitHub PR reviews.
 """
 

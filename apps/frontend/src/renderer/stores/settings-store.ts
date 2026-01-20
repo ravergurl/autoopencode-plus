@@ -307,9 +307,9 @@ function migrateOnboardingCompleted(settings: AppSettings): AppSettings {
   }
 
   // Check for signs of an existing user:
-  // - Has a Claude OAuth token configured
+  // - Has a OpenCode OAuth token configured
   // - Has the auto-build source path configured
-  const hasOAuthToken = Boolean(settings.globalClaudeOAuthToken);
+  const hasOAuthToken = Boolean(settings.globalOpenCodeOAuthToken);
   const hasAutoBuildPath = Boolean(settings.autoBuildPath);
 
   const isExistingUser = hasOAuthToken || hasAutoBuildPath;

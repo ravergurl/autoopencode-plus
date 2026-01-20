@@ -182,7 +182,7 @@ class TestGitHubRunnerConfigModelDefaults:
         # Verify the default is "sonnet" (shorthand), not a hardcoded full model ID
         assert 'model: str = "sonnet"' in content
         # Verify the old hardcoded fallback is NOT present
-        assert 'model: str = "claude-sonnet-4-5-20250929"' not in content
+        assert 'model: str = "opencode-sonnet-4-5-20250929"' not in content
 
     def test_load_settings_default_model_is_shorthand(self, models_file: Path):
         """GitHubRunnerConfig.load_settings() uses shorthand 'sonnet' as default."""
@@ -252,27 +252,27 @@ class TestBatchIssuesModelResolution:
         assert 'validation_model: str = "sonnet"' in content
 
 
-class TestClaudeBatchAnalyzerModelResolution:
-    """Tests for ClaudeBatchAnalyzer model resolution in batch_issues.py.
+class TestOpenCodeBatchAnalyzerModelResolution:
+    """Tests for OpenCodeBatchAnalyzer model resolution in batch_issues.py.
 
     Verifies that the hardcoded model ID in analyze_and_batch_issues()
     has been replaced with resolve_model_id() pattern.
     """
 
     def test_batch_analyzer_resolves_model(self, batch_issues_file: Path):
-        """ClaudeBatchAnalyzer uses resolve_model_id() instead of hardcoded model ID."""
+        """OpenCodeBatchAnalyzer uses resolve_model_id() instead of hardcoded model ID."""
         content = batch_issues_file.read_text(encoding="utf-8")
 
         # Verify the old hardcoded model is NOT present
-        assert 'model="claude-sonnet-4-5-20250929"' not in content
-        assert 'model = "claude-sonnet-4-5-20250929"' not in content
+        assert 'model="opencode-sonnet-4-5-20250929"' not in content
+        assert 'model = "opencode-sonnet-4-5-20250929"' not in content
 
         # Verify resolve_model_id is imported and used
         assert "from phase_config import resolve_model_id" in content
         assert "model = resolve_model_id" in content
 
     def test_batch_analyzer_uses_sonnet_shorthand(self, batch_issues_file: Path):
-        """ClaudeBatchAnalyzer uses 'sonnet' shorthand, not full model ID."""
+        """OpenCodeBatchAnalyzer uses 'sonnet' shorthand, not full model ID."""
         content = batch_issues_file.read_text(encoding="utf-8")
 
         # Verify the pattern: model = resolve_model_id("sonnet")
@@ -312,8 +312,8 @@ class TestParallelReviewerImportResolution:
         followup_content = followup_file.read_text(encoding="utf-8")
 
         # Verify the old hardcoded fallback is NOT present (negative assertion)
-        assert 'or "claude-sonnet-4-5-20250929"' not in orchestrator_content
-        assert 'or "claude-sonnet-4-5-20250929"' not in followup_content
+        assert 'or "opencode-sonnet-4-5-20250929"' not in orchestrator_content
+        assert 'or "opencode-sonnet-4-5-20250929"' not in followup_content
 
         # Verify the new pattern IS present (shorthand fallback)
         assert 'model_shorthand = self.config.model or "sonnet"' in orchestrator_content

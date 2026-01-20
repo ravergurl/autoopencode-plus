@@ -3,7 +3,7 @@
 Tests for Complexity Assessment Module
 ======================================
 
-Tests the auto-claude/spec/complexity.py module functionality including:
+Tests the AutoOpenCode/spec/complexity.py module functionality including:
 - Complexity enum values
 - ComplexityAssessment dataclass
 - ComplexityAnalyzer class methods
@@ -20,36 +20,36 @@ from unittest.mock import MagicMock, patch, AsyncMock
 # Store original modules for cleanup
 _original_modules = {}
 _mocked_module_names = [
-    'claude_code_sdk',
-    'claude_code_sdk.types',
-    'claude_agent_sdk',
-    'claude_agent_sdk.types',
+    'opencode_code_sdk',
+    'opencode_code_sdk.types',
+    'opencode_agent_sdk',
+    'opencode_agent_sdk.types',
 ]
 
 for name in _mocked_module_names:
     if name in sys.modules:
         _original_modules[name] = sys.modules[name]
 
-# Mock claude_agent_sdk and related modules before importing spec modules
+# Mock opencode_agent_sdk and related modules before importing spec modules
 # The SDK isn't available in the test environment
 mock_code_sdk = MagicMock()
-mock_code_sdk.ClaudeSDKClient = MagicMock()
-mock_code_sdk.ClaudeCodeOptions = MagicMock()
+mock_code_sdk.OpenCodeSDKClient = MagicMock()
+mock_code_sdk.OpenCodeCodeOptions = MagicMock()
 mock_code_types = MagicMock()
 mock_code_types.HookMatcher = MagicMock()
 
 mock_agent_sdk = MagicMock()
-mock_agent_sdk.ClaudeAgentOptions = MagicMock()
-mock_agent_sdk.ClaudeSDKClient = MagicMock()
+mock_agent_sdk.OpenCodeAgentOptions = MagicMock()
+mock_agent_sdk.OpenCodeSDKClient = MagicMock()
 mock_agent_types = MagicMock()
 mock_agent_types.HookMatcher = MagicMock()
 
-sys.modules['claude_code_sdk'] = mock_code_sdk
-sys.modules['claude_code_sdk.types'] = mock_code_types
-sys.modules['claude_agent_sdk'] = mock_agent_sdk
-sys.modules['claude_agent_sdk.types'] = mock_agent_types
+sys.modules['opencode_code_sdk'] = mock_code_sdk
+sys.modules['opencode_code_sdk.types'] = mock_code_types
+sys.modules['opencode_agent_sdk'] = mock_agent_sdk
+sys.modules['opencode_agent_sdk.types'] = mock_agent_types
 
-# Add auto-claude directory to path for imports
+# Add AutoOpenCode directory to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent / "Apps" / "backend"))
 
 from spec.complexity import (

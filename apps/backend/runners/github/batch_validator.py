@@ -2,7 +2,7 @@
 Batch Validation Agent
 ======================
 
-AI layer that validates issue batching using Claude SDK with extended thinking.
+AI layer that validates issue batching using opencode SDK with extended thinking.
 Reviews whether semantically grouped issues actually belong together.
 """
 
@@ -17,8 +17,8 @@ from typing import Any
 
 logger = logging.getLogger(__name__)
 
-# Check for Claude SDK availability without importing (avoids unused import warning)
-CLAUDE_SDK_AVAILABLE = importlib.util.find_spec("claude_agent_sdk") is not None
+# Check for opencode SDK availability without importing (avoids unused import warning)
+opencode_SDK_AVAILABLE = importlib.util.find_spec("opencode_agent_sdk") is not None
 
 # Default model and thinking configuration
 # Note: Default uses shorthand "sonnet" which gets resolved via resolve_model_id()
@@ -97,7 +97,7 @@ Only output the JSON, no other text."""
 
 class BatchValidator:
     """
-    Validates issue batches using Claude SDK with extended thinking.
+    Validates issue batches using opencode SDK with extended thinking.
 
     Usage:
         validator = BatchValidator(project_dir=Path("."))
@@ -119,9 +119,9 @@ class BatchValidator:
         self.thinking_budget = thinking_budget
         self.project_dir = project_dir or Path.cwd()
 
-        if not CLAUDE_SDK_AVAILABLE:
+        if not opencode_SDK_AVAILABLE:
             logger.warning(
-                "claude-agent-sdk not available. Batch validation will be skipped."
+                "opencode-agent-sdk not available. Batch validation will be skipped."
             )
 
     def _resolve_model(self, model: str) -> str:
@@ -201,13 +201,13 @@ class BatchValidator:
             )
 
         # Check if SDK is available
-        if not CLAUDE_SDK_AVAILABLE:
-            logger.warning("Claude SDK not available, assuming batch is valid")
+        if not opencode_SDK_AVAILABLE:
+            logger.warning("opencode SDK not available, assuming batch is valid")
             return BatchValidationResult(
                 batch_id=batch_id,
                 is_valid=True,
                 confidence=0.5,
-                reasoning="Validation skipped - Claude SDK not available",
+                reasoning="Validation skipped - opencode SDK not available",
                 suggested_splits=None,
                 common_theme=themes[0] if themes else "",
             )
@@ -234,7 +234,7 @@ class BatchValidator:
                 json.dump(settings, f)
 
             try:
-                # Create Claude SDK client with extended thinking
+                # Create opencode SDK client with extended thinking
                 from core.simple_client import create_simple_client
 
                 client = create_simple_client(
@@ -279,7 +279,7 @@ class BatchValidator:
             )
 
     async def _collect_response(self, client: Any) -> str:
-        """Collect text response from Claude client."""
+        """Collect text response from opencode client."""
         response_text = ""
 
         async for msg in client.receive_response():
@@ -328,7 +328,7 @@ async def validate_batches(
 
     Args:
         batches: List of batch dicts with batch_id, primary_issue, issues, common_themes
-        project_dir: Project directory for Claude SDK
+        project_dir: Project directory for opencode SDK
         model: Model to use for validation
         thinking_budget: Token budget for extended thinking
 

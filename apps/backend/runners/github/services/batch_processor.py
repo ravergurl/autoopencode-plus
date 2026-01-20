@@ -269,13 +269,13 @@ class BatchProcessor:
                     issue = cluster_issues[0]
                     issue_num = issue["number"]
 
-                    # Get Claude's actual reasoning from comparisons
-                    claude_reasoning = "No similar issues found."
+                    # Get opencode's actual reasoning from comparisons
+                    opencode_reasoning = "No similar issues found."
                     if issue_num in reasoning_dict and reasoning_dict[issue_num]:
                         # Get reasoning from any comparison
                         other_issues = list(reasoning_dict[issue_num].keys())
                         if other_issues:
-                            claude_reasoning = reasoning_dict[issue_num][
+                            opencode_reasoning = reasoning_dict[issue_num][
                                 other_issues[0]
                             ]
 
@@ -287,7 +287,7 @@ class BatchProcessor:
                                 label.get("name", "")
                                 for label in issue.get("labels", [])
                             ],
-                            "reasoning": claude_reasoning,
+                            "reasoning": opencode_reasoning,
                         }
                     )
                     continue

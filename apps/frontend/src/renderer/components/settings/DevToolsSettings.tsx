@@ -268,7 +268,7 @@ export function DevToolsSettings({ settings, onSettingsChange }: DevToolsSetting
             </SelectContent>
           </Select>
           <p className="text-xs text-muted-foreground">
-            {t('devtools.ide.description', 'Auto Claude will open worktrees in this editor')}
+            {t('devtools.ide.description', 'AutoOpenCode will open worktrees in this editor')}
           </p>
 
           {/* Custom IDE Path */}
@@ -330,7 +330,7 @@ export function DevToolsSettings({ settings, onSettingsChange }: DevToolsSetting
             </SelectContent>
           </Select>
           <p className="text-xs text-muted-foreground">
-            {t('devtools.terminal.description', 'Auto Claude will open terminal sessions here')}
+            {t('devtools.terminal.description', 'AutoOpenCode will open terminal sessions here')}
           </p>
 
           {/* Custom Terminal Path */}
@@ -386,12 +386,12 @@ export function DevToolsSettings({ settings, onSettingsChange }: DevToolsSetting
             />
           </div>
           <p className="text-xs text-amber-400/80">
-            {t('devtools.yoloMode.description', 'Start Claude with --dangerously-skip-permissions flag, bypassing all safety prompts. Use with extreme caution.')}
+            {t('devtools.yoloMode.description', 'Start OpenCode with --dangerously-skip-permissions flag, bypassing all safety prompts. Use with extreme caution.')}
           </p>
           {settings.dangerouslySkipPermissions && (
             <p className="text-xs text-amber-500 font-medium flex items-center gap-1">
               <AlertTriangle className="h-3 w-3" />
-              {t('devtools.yoloMode.warning', 'This mode bypasses Claude\'s permission system. Only enable if you fully trust the code being executed.')}
+              {t('devtools.yoloMode.warning', 'This mode bypasses OpenCode\'s permission system. Only enable if you fully trust the code being executed.')}
             </p>
           )}
         </div>

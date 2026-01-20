@@ -23,7 +23,7 @@ const os = require('os');
 const nodeCrypto = require('crypto');
 const { toNodePlatform } = require('../src/shared/platform.cjs');
 
-// Python version to bundle (must be 3.10+ for claude-agent-sdk, 3.12+ for full Graphiti support)
+// Python version to bundle (must be 3.10+ for opencode-agent-sdk, 3.12+ for full Graphiti support)
 const PYTHON_VERSION = '3.12.8';
 
 // Patterns for files/directories to strip from site-packages to reduce size
@@ -105,7 +105,7 @@ const STRIP_PATTERNS = {
   // Format: 'package_name/subpath' - removes the entire subpath
   packagePaths: [
     'googleapiclient/discovery_cache/documents',  // Cached Google API discovery docs (92MB!)
-    'claude_agent_sdk/_bundled',                  // Bundled Claude CLI (224MB!) - users have it installed separately
+    'opencode_agent_sdk/_bundled',                  // Bundled OpenCode CLI (224MB!) - users have it installed separately
   ],
   // Packages that should NEVER be bundled (too large, specialized)
   // If these appear in dependencies, warn and skip
@@ -753,7 +753,7 @@ __path__ = [os.path.dirname(__file__)]
   // location) caused intermittent failures depending on Python version and how
   // the process was spawned. Bundle size trade-off is acceptable for reliability.
   //
-  // See: https://github.com/AndyMik90/Auto-Claude/issues/810
+  // See: https://github.com/AndyMik90/AutoOpenCode/issues/810
   const dllFiles = fs.readdirSync(pywin32System32).filter(f => f.endsWith('.dll'));
   for (const dll of dllFiles) {
     const srcPath = path.join(pywin32System32, dll);
@@ -952,7 +952,7 @@ async function downloadPython(targetPlatform, targetArch, options = {}) {
       // This validation assumes traditional Python packages with __init__.py (not PEP 420 namespace packages)
       // NOTE: python-env-manager.ts treats secretstorage as optional (falls back to .env)
       // while this script validates it during build to ensure it's bundled
-      const criticalPackages = ['claude_agent_sdk', 'dotenv', 'pydantic_core']
+      const criticalPackages = ['opencode_agent_sdk', 'dotenv', 'pydantic_core']
         .concat(PLATFORM_CRITICAL_PACKAGES[info.nodePlatform] || []);
       const missingPackages = criticalPackages.filter(pkg => isCriticalPackageMissing(sitePackagesDir, pkg));
 
@@ -1052,7 +1052,7 @@ async function downloadPython(targetPlatform, targetArch, options = {}) {
       // This validation assumes traditional Python packages with __init__.py (not PEP 420 namespace packages)
       // NOTE: python-env-manager.ts treats secretstorage as optional (falls back to .env)
       // while this script validates it during build to ensure it's bundled
-      const criticalPackages = ['claude_agent_sdk', 'dotenv', 'pydantic_core']
+      const criticalPackages = ['opencode_agent_sdk', 'dotenv', 'pydantic_core']
         .concat(PLATFORM_CRITICAL_PACKAGES[info.nodePlatform] || []);
       const postInstallMissing = criticalPackages.filter(pkg => isCriticalPackageMissing(sitePackagesDir, pkg));
 

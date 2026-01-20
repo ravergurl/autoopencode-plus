@@ -42,7 +42,7 @@ import { getConfiguredPythonPath } from '../python-env-manager';
 export class ChangelogService extends EventEmitter {
   // Python path will be configured by pythonEnvManager after venv is ready
   private _pythonPath: string | null = null;
-  private claudePath: string;
+  private opencodePath: string;
   private autoBuildSourcePath: string = '';
   private cachedEnv: Record<string, string> | null = null;
   private debugEnabled: boolean | null = null;
@@ -51,14 +51,14 @@ export class ChangelogService extends EventEmitter {
 
   constructor() {
     super();
-    // Use centralized CLI tool manager for Claude detection
-    this.claudePath = getToolPath('claude');
-    this.debug('ChangelogService initialized with Claude CLI:', this.claudePath);
+    // Use centralized CLI tool manager for OpenCode detection
+    this.opencodePath = getToolPath('opencode');
+    this.debug('ChangelogService initialized with OpenCode CLI:', this.opencodePath);
   }
 
   /**
    * Check if debug mode is enabled
-   * Checks DEBUG from auto-claude/.env and DEBUG from process.env
+   * Checks DEBUG from AutoOpenCode/.env and DEBUG from process.env
    */
   private isDebugEnabled(): boolean {
     // Cache the result after first check
@@ -77,14 +77,14 @@ export class ChangelogService extends EventEmitter {
       return true;
     }
 
-    // Check auto-claude .env file
+    // Check AutoOpenCode .env file
     const env = this.loadAutoBuildEnv();
     this.debugEnabled = env.DEBUG === 'true' || env.DEBUG === '1';
     return this.debugEnabled;
   }
 
   /**
-   * Debug logging - only logs when DEBUG=true in auto-claude/.env or DEBUG is set
+   * Debug logging - only logs when DEBUG=true in AutoOpenCode/.env or DEBUG is set
    */
   private debug(...args: unknown[]): void {
     if (this.isDebugEnabled()) {
@@ -114,7 +114,7 @@ export class ChangelogService extends EventEmitter {
   }
 
   /**
-   * Get the auto-claude source path (detects automatically if not configured)
+   * Get the AutoOpenCode source path (detects automatically if not configured)
    */
   private getAutoBuildSourcePath(): string | null {
     if (this.autoBuildSourcePath && existsSync(this.autoBuildSourcePath)) {
@@ -137,7 +137,7 @@ export class ChangelogService extends EventEmitter {
   }
 
   /**
-   * Load environment variables from auto-claude .env file
+   * Load environment variables from AutoOpenCode .env file
    */
   private loadAutoBuildEnv(): Record<string, string> {
     const autoBuildSource = this.getAutoBuildSourcePath();
@@ -185,16 +185,16 @@ export class ChangelogService extends EventEmitter {
         throw new Error('Auto-build source path not found');
       }
 
-      // Verify claude CLI is available
-      if (this.claudePath !== 'claude' && !existsSync(this.claudePath)) {
-        throw new Error(`Claude CLI not found. Please ensure Claude Code is installed. Looked for: ${this.claudePath}`);
+      // Verify opencode CLI is available
+      if (this.opencodePath !== 'opencode' && !existsSync(this.opencodePath)) {
+        throw new Error(`OpenCode CLI not found. Please ensure OpenCode CLI is installed. Looked for: ${this.opencodePath}`);
       }
 
       const autoBuildEnv = this.loadAutoBuildEnv();
 
       this.generator = new ChangelogGenerator(
         this.pythonPath,
-        this.claudePath,
+        this.opencodePath,
         autoBuildSource,
         autoBuildEnv,
         this.isDebugEnabled()
@@ -231,14 +231,14 @@ export class ChangelogService extends EventEmitter {
         throw new Error('Auto-build source path not found');
       }
 
-      // Verify claude CLI is available
-      if (this.claudePath !== 'claude' && !existsSync(this.claudePath)) {
-        throw new Error(`Claude CLI not found. Please ensure Claude Code is installed. Looked for: ${this.claudePath}`);
+      // Verify opencode CLI is available
+      if (this.opencodePath !== 'opencode' && !existsSync(this.opencodePath)) {
+        throw new Error(`OpenCode CLI not found. Please ensure OpenCode CLI is installed. Looked for: ${this.opencodePath}`);
       }
 
       this.versionSuggester = new VersionSuggester(
         this.pythonPath,
-        this.claudePath,
+        this.opencodePath,
         autoBuildSource,
         this.isDebugEnabled()
       );

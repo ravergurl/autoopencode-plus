@@ -19,7 +19,7 @@ from unittest.mock import MagicMock
 import pytest
 
 # =============================================================================
-# PRE-MOCK EXTERNAL SDK MODULES - Must happen BEFORE adding auto-claude to path
+# PRE-MOCK EXTERNAL SDK MODULES - Must happen BEFORE adding AutoOpenCode to path
 # =============================================================================
 # These SDK modules may not be installed, so we mock them before any imports
 # that might trigger loading code that depends on them.
@@ -27,20 +27,20 @@ import pytest
 def _create_sdk_mock():
     """Create a comprehensive mock for SDK modules."""
     mock = MagicMock()
-    mock.ClaudeAgentOptions = MagicMock
-    mock.ClaudeSDKClient = MagicMock
+    mock.OpenCodeAgentOptions = MagicMock
+    mock.OpenCodeSDKClient = MagicMock
     mock.HookMatcher = MagicMock
     return mock
 
-# Pre-mock claude_agent_sdk if not installed
-if 'claude_agent_sdk' not in sys.modules:
-    sys.modules['claude_agent_sdk'] = _create_sdk_mock()
-    sys.modules['claude_agent_sdk.types'] = MagicMock()
+# Pre-mock opencode_agent_sdk if not installed
+if 'opencode_agent_sdk' not in sys.modules:
+    sys.modules['opencode_agent_sdk'] = _create_sdk_mock()
+    sys.modules['opencode_agent_sdk.types'] = MagicMock()
 
-# Pre-mock claude_code_sdk if not installed
-if 'claude_code_sdk' not in sys.modules:
-    sys.modules['claude_code_sdk'] = _create_sdk_mock()
-    sys.modules['claude_code_sdk.types'] = MagicMock()
+# Pre-mock opencode_code_sdk if not installed
+if 'opencode_code_sdk' not in sys.modules:
+    sys.modules['opencode_code_sdk'] = _create_sdk_mock()
+    sys.modules['opencode_code_sdk.types'] = MagicMock()
 
 # Add apps/backend directory to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent / "apps" / "backend"))
@@ -53,10 +53,10 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "apps" / "backend"))
 # List of modules that might be mocked by test files
 # These need to be cleaned up between test modules to prevent leakage
 _POTENTIALLY_MOCKED_MODULES = [
-    'claude_code_sdk',
-    'claude_code_sdk.types',
-    'claude_agent_sdk',
-    'claude_agent_sdk.types',
+    'opencode_code_sdk',
+    'opencode_code_sdk.types',
+    'opencode_agent_sdk',
+    'opencode_agent_sdk.types',
     'ui',
     'progress',
     'task_logger',
@@ -102,17 +102,17 @@ def pytest_runtest_setup(item):
     # Map of which test modules mock which specific modules
     # Each test module should only preserve the mocks it installed
     module_mocks = {
-        'test_qa_criteria': {'claude_agent_sdk', 'ui', 'progress', 'task_logger', 'linear_updater', 'client'},
-        'test_qa_report': {'claude_agent_sdk', 'ui', 'progress', 'task_logger', 'linear_updater', 'client'},
-        'test_qa_report_iteration': {'claude_agent_sdk', 'ui', 'progress', 'task_logger', 'linear_updater', 'client'},
-        'test_qa_report_recurring': {'claude_agent_sdk', 'ui', 'progress', 'task_logger', 'linear_updater', 'client'},
-        'test_qa_report_project_detection': {'claude_agent_sdk', 'ui', 'progress', 'task_logger', 'linear_updater', 'client'},
-        'test_qa_report_manual_plan': {'claude_agent_sdk', 'ui', 'progress', 'task_logger', 'linear_updater', 'client'},
-        'test_qa_report_config': {'claude_agent_sdk', 'ui', 'progress', 'task_logger', 'linear_updater', 'client'},
-        'test_qa_loop': {'claude_code_sdk', 'claude_code_sdk.types', 'claude_agent_sdk', 'claude_agent_sdk.types'},
-        'test_spec_pipeline': {'claude_code_sdk', 'claude_code_sdk.types', 'init', 'client', 'review', 'task_logger', 'ui', 'validate_spec'},
-        'test_spec_complexity': {'claude_code_sdk', 'claude_code_sdk.types', 'claude_agent_sdk', 'claude_agent_sdk.types'},
-        'test_spec_phases': {'claude_code_sdk', 'claude_code_sdk.types', 'claude_agent_sdk', 'graphiti_providers', 'validate_spec', 'client'},
+        'test_qa_criteria': {'opencode_agent_sdk', 'ui', 'progress', 'task_logger', 'linear_updater', 'client'},
+        'test_qa_report': {'opencode_agent_sdk', 'ui', 'progress', 'task_logger', 'linear_updater', 'client'},
+        'test_qa_report_iteration': {'opencode_agent_sdk', 'ui', 'progress', 'task_logger', 'linear_updater', 'client'},
+        'test_qa_report_recurring': {'opencode_agent_sdk', 'ui', 'progress', 'task_logger', 'linear_updater', 'client'},
+        'test_qa_report_project_detection': {'opencode_agent_sdk', 'ui', 'progress', 'task_logger', 'linear_updater', 'client'},
+        'test_qa_report_manual_plan': {'opencode_agent_sdk', 'ui', 'progress', 'task_logger', 'linear_updater', 'client'},
+        'test_qa_report_config': {'opencode_agent_sdk', 'ui', 'progress', 'task_logger', 'linear_updater', 'client'},
+        'test_qa_loop': {'opencode_code_sdk', 'opencode_code_sdk.types', 'opencode_agent_sdk', 'opencode_agent_sdk.types'},
+        'test_spec_pipeline': {'opencode_code_sdk', 'opencode_code_sdk.types', 'init', 'client', 'review', 'task_logger', 'ui', 'validate_spec'},
+        'test_spec_complexity': {'opencode_code_sdk', 'opencode_code_sdk.types', 'opencode_agent_sdk', 'opencode_agent_sdk.types'},
+        'test_spec_phases': {'opencode_code_sdk', 'opencode_code_sdk.types', 'opencode_agent_sdk', 'graphiti_providers', 'validate_spec', 'client'},
     }
 
     # Get the mocks that the current test module needs to preserve

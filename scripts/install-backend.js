@@ -13,7 +13,7 @@ const isWindows = os.platform() === 'win32';
 const backendDir = path.join(__dirname, '..', 'apps', 'backend');
 const venvDir = path.join(backendDir, '.venv');
 
-console.log('Installing Auto Claude backend dependencies...\n');
+console.log('Installing AutoOpenCode backend dependencies...\n');
 
 // Helper to run commands
 function run(cmd, options = {}) {
@@ -122,7 +122,7 @@ async function main() {
       fs.copyFileSync(envExamplePath, envPath);
       console.log('✓ Created .env file');
       console.log('  Please configure it with your credentials:');
-      console.log(`  - Run: claude setup-token`);
+      console.log(`  - Run: opencode auth login`);
       console.log(`  - Or edit: ${envPath}`);
     } catch (error) {
       console.warn('Warning: Could not create .env file:', error.message);

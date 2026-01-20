@@ -15,7 +15,7 @@ export function useAutoNaming({ terminalId, cwd }: UseAutoNamingOptions) {
   const updateTerminal = useTerminalStore((state) => state.updateTerminal);
 
   const triggerAutoNaming = useCallback(async () => {
-    if (!autoNameTerminals || terminal?.isClaudeMode || !lastCommandRef.current.trim()) {
+    if (!autoNameTerminals || terminal?.isOpenCodeMode || !lastCommandRef.current.trim()) {
       return;
     }
 
@@ -38,8 +38,8 @@ export function useAutoNaming({ terminalId, cwd }: UseAutoNamingOptions) {
       'ls', 'cd', 'll', 'la', 'pwd', 'dir', 'tree',
       // Shell control
       'exit', 'clear', 'cls', 'reset', 'history',
-      // Claude CLI - naming should come from the task description inside Claude, not the launch command
-      'claude',
+      // OpenCode CLI - naming should come from the task description inside OpenCode, not the launch command
+      'opencode',
       // Common dev tools that are too generic
       'git', 'npm', 'yarn', 'pnpm', 'node', 'python', 'pip', 'cargo', 'go',
       'docker', 'kubectl', 'make', 'cmake',
@@ -68,7 +68,7 @@ export function useAutoNaming({ terminalId, cwd }: UseAutoNamingOptions) {
     } catch (error) {
       console.warn('[Terminal] Auto-naming failed:', error);
     }
-  }, [autoNameTerminals, terminal?.isClaudeMode, terminal?.cwd, cwd, terminalId, updateTerminal]);
+  }, [autoNameTerminals, terminal?.isOpenCodeMode, terminal?.cwd, cwd, terminalId, updateTerminal]);
 
   const handleCommandEnter = useCallback((command: string) => {
     lastCommandRef.current = command;

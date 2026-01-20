@@ -17,7 +17,7 @@ const debugLog = (...args: unknown[]) => {
 interface AuthTerminalProps {
   /** Terminal ID for this auth session */
   terminalId: string;
-  /** Claude config directory for this profile (CLAUDE_CONFIG_DIR) */
+  /** OpenCode config directory for this profile (OPENCODE_CONFIG_DIR) */
   configDir: string;
   /** Profile name being authenticated */
   profileName: string;
@@ -30,7 +30,7 @@ interface AuthTerminalProps {
 }
 
 /**
- * Embedded terminal component for Claude profile authentication.
+ * Embedded terminal component for OpenCode profile authentication.
  * Shows a minimal terminal where users can run /login to authenticate.
  * Automatically detects OAuth token capture via TERMINAL_OAUTH_TOKEN event.
  */
@@ -125,8 +125,8 @@ export function AuthTerminal({
 
         console.warn('[AuthTerminal] Creating terminal:', terminalId, { cols, rows, configDir });
 
-        // Create terminal with CLAUDE_CONFIG_DIR set for this profile
-        // The terminal ID pattern (claude-login-{profileId}-*) tells the
+        // Create terminal with OPENCODE_CONFIG_DIR set for this profile
+        // The terminal ID pattern (opencode-login-{profileId}-*) tells the
         // integration handler which profile to save captured tokens to
         const result = await window.electronAPI.createTerminal({
           id: terminalId,
@@ -134,7 +134,7 @@ export function AuthTerminal({
           rows,
           skipOAuthToken: true, // Don't inject existing token for auth terminals
           env: {
-            CLAUDE_CONFIG_DIR: configDir,
+            OPENCODE_CONFIG_DIR: configDir,
           },
         });
 
@@ -167,7 +167,7 @@ export function AuthTerminal({
         xterm.writeln('\x1b[1;36m╚════════════════════════════════════════════════════════════╝\x1b[0m');
         xterm.writeln('');
 
-        // Pre-fill the terminal with 'claude /login' command
+        // Pre-fill the terminal with 'opencode /login' command
         // Wait a moment for the shell prompt to be ready, then send the command
         // (without carriage return so user must press Enter)
         // Guard: only send once per component lifecycle
@@ -178,7 +178,7 @@ export function AuthTerminal({
             if (!loginSentRef.current) {
               loginSentRef.current = true;
               debugLog('Sending /login pre-fill NOW', { terminalId });
-              window.electronAPI.sendTerminalInput(terminalId, 'claude /login');
+              window.electronAPI.sendTerminalInput(terminalId, 'opencode /login');
             } else {
               debugLog('SKIPPED /login pre-fill (already sent)', { terminalId });
             }
@@ -293,7 +293,7 @@ export function AuthTerminal({
     });
     cleanupFnsRef.current.push(unsubExit);
 
-    // Handle onboarding complete (Claude shows ready state after login)
+    // Handle onboarding complete (OpenCode shows ready state after login)
     const unsubOnboardingComplete = window.electronAPI.onTerminalOnboardingComplete((info) => {
       if (info.terminalId === terminalId) {
         console.warn('[AuthTerminal] Onboarding complete:', info);

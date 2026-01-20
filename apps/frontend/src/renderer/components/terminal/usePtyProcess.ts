@@ -129,7 +129,7 @@ export function usePtyProcess({
 
     const store = getStore();
     const terminalState = store.terminals.find((t) => t.id === terminalId);
-    const alreadyRunning = terminalState?.status === 'running' || terminalState?.status === 'claude-active';
+    const alreadyRunning = terminalState?.status === 'running' || terminalState?.status === 'opencode-active';
     const isRestored = terminalState?.isRestored;
 
     // When recreating (e.g., worktree switching), reset status from 'exited' to 'idle'
@@ -166,8 +166,8 @@ export function usePtyProcess({
           title: terminalState.title,
           cwd: terminalState.cwd,
           projectPath: projectPath || '',
-          isClaudeMode: terminalState.isClaudeMode,
-          claudeSessionId: terminalState.claudeSessionId,
+          isOpenCodeMode: terminalState.isOpenCodeMode,
+          opencodeSessionId: terminalState.opencodeSessionId,
           outputBuffer: '',
           createdAt: terminalState.createdAt.toISOString(),
           lastActiveAt: new Date().toISOString(),
@@ -180,7 +180,7 @@ export function usePtyProcess({
         if (result.success && result.data?.success) {
           handleSuccess();
           const store = getStore();
-          store.setTerminalStatus(terminalId, terminalState.isClaudeMode ? 'claude-active' : 'running');
+          store.setTerminalStatus(terminalId, terminalState.isOpenCodeMode ? 'opencode-active' : 'running');
           store.updateTerminal(terminalId, { isRestored: false });
           onCreated?.();
         } else {

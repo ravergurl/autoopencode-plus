@@ -9,7 +9,7 @@
  * The validator allows ANY path within the user's home directory, including:
  * - Direct home directory paths (~/ or $HOME)
  * - Any subdirectory within home (~/Documents, ~/.local, etc.)
- * - The .claude and .claude-profiles directories
+ * - The .opencode and .opencode-profiles directories
  *
  * The validator rejects:
  * - Paths outside home directory (/etc, /var, C:\Windows, etc.)
@@ -95,44 +95,44 @@ describe('isValidConfigDir - Security Validation', () => {
       expect(isValidConfigDir('~/any/nested/path')).toBe(true);
     });
 
-    test('accepts ~/.claude directory', () => {
+    test('accepts ~/.opencode directory', () => {
       const homeDir = os.homedir();
 
-      expect(isValidConfigDir(path.join(homeDir, '.claude'))).toBe(true);
-      expect(isValidConfigDir('~/.claude')).toBe(true);
+      expect(isValidConfigDir(path.join(homeDir, '.opencode'))).toBe(true);
+      expect(isValidConfigDir('~/.opencode')).toBe(true);
     });
 
-    test('accepts paths within ~/.claude', () => {
+    test('accepts paths within ~/.opencode', () => {
       const homeDir = os.homedir();
 
-      expect(isValidConfigDir(path.join(homeDir, '.claude', 'config'))).toBe(true);
-      expect(isValidConfigDir(path.join(homeDir, '.claude', 'deep', 'nested', 'path'))).toBe(true);
-      expect(isValidConfigDir('~/.claude/config')).toBe(true);
-      expect(isValidConfigDir('~/.claude/deep/nested/path')).toBe(true);
+      expect(isValidConfigDir(path.join(homeDir, '.opencode', 'config'))).toBe(true);
+      expect(isValidConfigDir(path.join(homeDir, '.opencode', 'deep', 'nested', 'path'))).toBe(true);
+      expect(isValidConfigDir('~/.opencode/config')).toBe(true);
+      expect(isValidConfigDir('~/.opencode/deep/nested/path')).toBe(true);
     });
 
-    test('accepts ~/.claude-profiles directory', () => {
+    test('accepts ~/.opencode-profiles directory', () => {
       const homeDir = os.homedir();
 
-      expect(isValidConfigDir(path.join(homeDir, '.claude-profiles'))).toBe(true);
-      expect(isValidConfigDir('~/.claude-profiles')).toBe(true);
+      expect(isValidConfigDir(path.join(homeDir, '.opencode-profiles'))).toBe(true);
+      expect(isValidConfigDir('~/.opencode-profiles')).toBe(true);
     });
 
-    test('accepts paths within ~/.claude-profiles', () => {
+    test('accepts paths within ~/.opencode-profiles', () => {
       const homeDir = os.homedir();
 
-      expect(isValidConfigDir(path.join(homeDir, '.claude-profiles', 'profile1'))).toBe(true);
-      expect(isValidConfigDir(path.join(homeDir, '.claude-profiles', 'profile2', 'config'))).toBe(true);
-      expect(isValidConfigDir('~/.claude-profiles/profile1')).toBe(true);
-      expect(isValidConfigDir('~/.claude-profiles/profile2/config')).toBe(true);
+      expect(isValidConfigDir(path.join(homeDir, '.opencode-profiles', 'profile1'))).toBe(true);
+      expect(isValidConfigDir(path.join(homeDir, '.opencode-profiles', 'profile2', 'config'))).toBe(true);
+      expect(isValidConfigDir('~/.opencode-profiles/profile1')).toBe(true);
+      expect(isValidConfigDir('~/.opencode-profiles/profile2/config')).toBe(true);
     });
 
     test('accepts paths with . and .. that resolve within boundaries', () => {
       const homeDir = os.homedir();
 
       // These paths use .. but still resolve within home directory
-      expect(isValidConfigDir(path.join(homeDir, '.claude', 'foo', '..', 'bar'))).toBe(true);
-      expect(isValidConfigDir('~/.claude/foo/../bar')).toBe(true);
+      expect(isValidConfigDir(path.join(homeDir, '.opencode', 'foo', '..', 'bar'))).toBe(true);
+      expect(isValidConfigDir('~/.opencode/foo/../bar')).toBe(true);
 
       // Path that navigates but stays within bounds
       expect(isValidConfigDir(path.join(homeDir, 'Documents', '..', 'Downloads'))).toBe(true);
@@ -152,8 +152,8 @@ describe('isValidConfigDir - Security Validation', () => {
     test('rejects multiple parent directory traversal attempts', () => {
       expect(isValidConfigDir('~/../..')).toBe(false);
       expect(isValidConfigDir('~/../../..')).toBe(false);
-      expect(isValidConfigDir('~/.claude/../..')).toBe(false);
-      expect(isValidConfigDir('~/.claude-profiles/../..')).toBe(false);
+      expect(isValidConfigDir('~/.opencode/../..')).toBe(false);
+      expect(isValidConfigDir('~/.opencode-profiles/../..')).toBe(false);
     });
 
     test('rejects classic path traversal attack patterns', () => {
@@ -162,8 +162,8 @@ describe('isValidConfigDir - Security Validation', () => {
 
       // These definitely escape home directory
       expect(isValidConfigDir('~/../../etc/passwd')).toBe(false);
-      expect(isValidConfigDir('~/.claude/../../etc/passwd')).toBe(false);
-      expect(isValidConfigDir('~/.claude/../../../etc/passwd')).toBe(false);
+      expect(isValidConfigDir('~/.opencode/../../etc/passwd')).toBe(false);
+      expect(isValidConfigDir('~/.opencode/../../../etc/passwd')).toBe(false);
     });
 
     test('rejects paths that traverse beyond home directory boundaries', () => {
@@ -172,7 +172,7 @@ describe('isValidConfigDir - Security Validation', () => {
 
       // Try to escape using nested paths
       expect(isValidConfigDir(path.join(homeDir, 'Documents', '..', '..', 'etc'))).toBe(false);
-      expect(isValidConfigDir(path.join(homeDir, '.claude', '..', '..', 'usr'))).toBe(false);
+      expect(isValidConfigDir(path.join(homeDir, '.opencode', '..', '..', 'usr'))).toBe(false);
 
       // Direct parent paths
       expect(isValidConfigDir(path.join(parentOfHome, 'etc'))).toBe(false);
@@ -214,15 +214,15 @@ describe('isValidConfigDir - Security Validation', () => {
     test('rejects paths in other users home directories on Unix', () => {
       // These absolute Unix paths work correctly on all platforms
       expect(isValidConfigDir('/home/otheruser')).toBe(false);
-      expect(isValidConfigDir('/home/otheruser/.claude')).toBe(false);
-      expect(isValidConfigDir('/root/.claude')).toBe(false);
+      expect(isValidConfigDir('/home/otheruser/.opencode')).toBe(false);
+      expect(isValidConfigDir('/root/.opencode')).toBe(false);
     });
 
     test('rejects paths in other users home directories on Windows', () => {
       // NOTE: Windows-style paths only work correctly when running on Windows
       if (process.platform === 'win32') {
         expect(isValidConfigDir('C:\\Users\\OtherUser')).toBe(false);
-        expect(isValidConfigDir('C:\\Users\\OtherUser\\.claude')).toBe(false);
+        expect(isValidConfigDir('C:\\Users\\OtherUser\\.opencode')).toBe(false);
       }
     });
   });
@@ -239,14 +239,14 @@ describe('isValidConfigDir - Security Validation', () => {
       expect(isValidConfigDir(path.join(similarPath, 'configs'))).toBe(false);
     });
 
-    test('accepts directories with .claude prefix but validates boundaries', () => {
+    test('accepts directories with .opencode prefix but validates boundaries', () => {
       const homeDir = os.homedir();
 
-      // Note: .claude-malicious is still within home directory, so it's accepted.
-      // The validator allows ANY path within home, not just .claude and .claude-profiles.
+      // Note: .opencode-malicious is still within home directory, so it's accepted.
+      // The validator allows ANY path within home, not just .opencode and .opencode-profiles.
       // The important check is that paths like /home/alice-malicious are rejected.
-      const claudeLikePath = path.join(homeDir, '.claude-malicious');
-      expect(isValidConfigDir(claudeLikePath)).toBe(true);
+      const opencodeLikePath = path.join(homeDir, '.opencode-malicious');
+      expect(isValidConfigDir(opencodeLikePath)).toBe(true);
 
       // But paths that try to escape home boundaries are rejected
       const homeDirMaliciousSuffix = homeDir + '-malicious';
@@ -293,7 +293,7 @@ describe('isValidConfigDir - Security Validation', () => {
       // Node.js path module handles null bytes - test actual behavior
       // These typically get stripped or cause the path to resolve to cwd
 
-      const result1 = isValidConfigDir('~/.claude\0/../../etc/passwd');
+      const result1 = isValidConfigDir('~/.opencode\0/../../etc/passwd');
       const result2 = isValidConfigDir('\0/etc/passwd');
 
       // Just verify function doesn't crash - acceptance depends on path.resolve behavior
@@ -364,7 +364,7 @@ describe('isValidConfigDir - Security Validation', () => {
     test('does not log warning for accepted paths', () => {
       consoleWarnSpy.mockClear();
 
-      isValidConfigDir('~/.claude');
+      isValidConfigDir('~/.opencode');
 
       expect(consoleWarnSpy).not.toHaveBeenCalled();
     });
@@ -375,19 +375,19 @@ describe('isValidConfigDir - Security Validation', () => {
       const homeDir = os.homedir();
 
       // Use platform-appropriate path construction
-      const validPath = path.join(homeDir, '.claude', 'config');
+      const validPath = path.join(homeDir, '.opencode', 'config');
       expect(isValidConfigDir(validPath)).toBe(true);
 
       // Tilde expansion should work on all platforms
-      expect(isValidConfigDir('~/.claude/config')).toBe(true);
+      expect(isValidConfigDir('~/.opencode/config')).toBe(true);
     });
 
     test('normalizes paths consistently across platforms', () => {
       const homeDir = os.homedir();
 
       // Test that normalization works correctly
-      const pathWithDots = path.join(homeDir, '.claude', 'foo', '.', 'bar');
-      const normalizedPath = path.join(homeDir, '.claude', 'foo', 'bar');
+      const pathWithDots = path.join(homeDir, '.opencode', 'foo', '.', 'bar');
+      const normalizedPath = path.join(homeDir, '.opencode', 'foo', 'bar');
 
       // Both should be valid if they resolve within boundaries
       expect(isValidConfigDir(pathWithDots)).toBe(true);
@@ -398,7 +398,7 @@ describe('isValidConfigDir - Security Validation', () => {
   describe('Real-world attack scenarios', () => {
     test('prevents symbolic link style attacks via path traversal', () => {
       // Attacker tries to use .. to reach /etc after appearing to be in home
-      expect(isValidConfigDir('~/.claude/../../../../../etc/passwd')).toBe(false);
+      expect(isValidConfigDir('~/.opencode/../../../../../etc/passwd')).toBe(false);
     });
 
     test('prevents encoded path traversal attempts', () => {
@@ -433,7 +433,7 @@ describe('isValidConfigDir - Security Validation', () => {
       const homeDir = os.homedir();
 
       // These should be equivalent
-      expect(isValidConfigDir('~/.claude')).toBe(isValidConfigDir(path.join(homeDir, '.claude')));
+      expect(isValidConfigDir('~/.opencode')).toBe(isValidConfigDir(path.join(homeDir, '.opencode')));
       expect(isValidConfigDir('~/Documents')).toBe(isValidConfigDir(path.join(homeDir, 'Documents')));
     });
 
@@ -446,7 +446,7 @@ describe('isValidConfigDir - Security Validation', () => {
     test('handles tilde with following slash correctly', () => {
       expect(isValidConfigDir('~/')).toBe(true);
       expect(isValidConfigDir('~/.')).toBe(true);
-      expect(isValidConfigDir('~/.claude')).toBe(true);
+      expect(isValidConfigDir('~/.opencode')).toBe(true);
     });
   });
 });

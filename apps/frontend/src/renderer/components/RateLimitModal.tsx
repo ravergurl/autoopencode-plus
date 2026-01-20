@@ -21,16 +21,16 @@ import { Switch } from './ui/switch';
 import { Label } from './ui/label';
 import { Input } from './ui/input';
 import { useRateLimitStore } from '../stores/rate-limit-store';
-import { useClaudeProfileStore, loadClaudeProfiles, switchTerminalToProfile } from '../stores/claude-profile-store';
+import { useOpenCodeProfileStore, loadOpenCodeProfiles, switchTerminalToProfile } from '../stores/opencode-profile-store';
 import { useToast } from '../hooks/use-toast';
 import { debugError } from '../../shared/utils/debug-logger';
 
-const CLAUDE_UPGRADE_URL = 'https://claude.ai/upgrade';
+const OPENCODE_UPGRADE_URL = 'https://opencode.ai/upgrade';
 
 export function RateLimitModal() {
   const { t } = useTranslation('common');
   const { isModalOpen, rateLimitInfo, hideRateLimitModal, clearPendingRateLimit } = useRateLimitStore();
-  const { profiles, activeProfileId, isSwitching } = useClaudeProfileStore();
+  const { profiles, activeProfileId, isSwitching } = useOpenCodeProfileStore();
   const { toast } = useToast();
   const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null);
   const [autoSwitchEnabled, setAutoSwitchEnabled] = useState(false);
@@ -41,7 +41,7 @@ export function RateLimitModal() {
   // Load profiles and auto-switch settings when modal opens
   useEffect(() => {
     if (isModalOpen) {
-      loadClaudeProfiles();
+      loadOpenCodeProfiles();
       loadAutoSwitchSettings();
 
       // Pre-select the suggested profile if available
@@ -87,7 +87,7 @@ export function RateLimitModal() {
   };
 
   const handleUpgrade = () => {
-    window.open(CLAUDE_UPGRADE_URL, '_blank');
+    window.open(OPENCODE_UPGRADE_URL, '_blank');
   };
 
   const handleAddProfile = async () => {
@@ -99,18 +99,18 @@ export function RateLimitModal() {
       const profileName = newProfileName.trim();
       const profileSlug = profileName.toLowerCase().replace(/\s+/g, '-');
 
-      const result = await window.electronAPI.saveClaudeProfile({
+      const result = await window.electronAPI.saveOpenCodeProfile({
         id: `profile-${Date.now()}`,
         name: profileName,
         // Use a placeholder - the backend will resolve the actual path
-        configDir: `~/.claude-profiles/${profileSlug}`,
+        configDir: `~/.opencode-profiles/${profileSlug}`,
         isDefault: false,
         createdAt: new Date()
       });
 
       if (result.success && result.data) {
         // Reload profiles
-        loadClaudeProfiles();
+        loadOpenCodeProfiles();
         setNewProfileName('');
         // Close the modal
         hideRateLimitModal();

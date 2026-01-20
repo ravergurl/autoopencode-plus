@@ -10,7 +10,7 @@ import { AppUpdateAPI, createAppUpdateAPI } from './app-update-api';
 import { GitHubAPI, createGitHubAPI } from './modules/github-api';
 import type { GitLabAPI } from './modules/gitlab-api';
 import { DebugAPI, createDebugAPI } from './modules/debug-api';
-import { ClaudeCodeAPI, createClaudeCodeAPI } from './modules/claude-code-api';
+import { OpenCodeCodeAPI, createOpenCodeCodeAPI } from './modules/opencode-api';
 import { McpAPI, createMcpAPI } from './modules/mcp-api';
 import { ProfileAPI, createProfileAPI } from './profile-api';
 
@@ -26,7 +26,7 @@ export interface ElectronAPI extends
   AppUpdateAPI,
   GitLabAPI,
   DebugAPI,
-  ClaudeCodeAPI,
+  OpenCodeCodeAPI,
   McpAPI,
   ProfileAPI {
   github: GitHubAPI;
@@ -41,7 +41,7 @@ export const createElectronAPI = (): ElectronAPI => ({
   ...createAgentAPI(),  // Includes: Roadmap, Ideation, Insights, Changelog, Linear, GitHub, GitLab, Shell
   ...createAppUpdateAPI(),
   ...createDebugAPI(),
-  ...createClaudeCodeAPI(),
+  ...createOpenCodeCodeAPI(),
   ...createMcpAPI(),
   ...createProfileAPI(),
   github: createGitHubAPI()
@@ -60,7 +60,7 @@ export {
   createProfileAPI,
   createGitHubAPI,
   createDebugAPI,
-  createClaudeCodeAPI,
+  createOpenCodeCodeAPI,
   createMcpAPI
 };
 
@@ -78,6 +78,6 @@ export type {
   GitHubAPI,
   GitLabAPI,
   DebugAPI,
-  ClaudeCodeAPI,
+  OpenCodeCodeAPI,
   McpAPI
 };

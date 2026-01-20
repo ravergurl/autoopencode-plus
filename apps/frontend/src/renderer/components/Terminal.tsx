@@ -61,7 +61,7 @@ export const Terminal = forwardRef<TerminalHandle, TerminalProps>(function Termi
 
   // Terminal store
   const terminal = useTerminalStore((state) => state.terminals.find((t) => t.id === id));
-  const setClaudeMode = useTerminalStore((state) => state.setClaudeMode);
+  const setOpenCodeMode = useTerminalStore((state) => state.setOpenCodeMode);
   const updateTerminal = useTerminalStore((state) => state.updateTerminal);
   const setAssociatedTask = useTerminalStore((state) => state.setAssociatedTask);
   const setWorktreeConfig = useTerminalStore((state) => state.setWorktreeConfig);
@@ -217,16 +217,16 @@ export const Terminal = forwardRef<TerminalHandle, TerminalProps>(function Termi
     return () => clearTimeout(timeoutId);
   }, [isExpanded, fit]);
 
-  // Trigger deferred Claude resume when terminal becomes active
-  // This ensures Claude sessions are only resumed when the user actually views the terminal,
+  // Trigger deferred OpenCode resume when terminal becomes active
+  // This ensures OpenCode sessions are only resumed when the user actually views the terminal,
   // preventing all terminals from resuming simultaneously on app startup (which can crash the app)
   useEffect(() => {
-    if (isActive && terminal?.pendingClaudeResume) {
+    if (isActive && terminal?.pendingOpenCodeResume) {
       // Clear the pending flag and trigger the actual resume
-      useTerminalStore.getState().setPendingClaudeResume(id, false);
-      window.electronAPI.activateDeferredClaudeResume(id);
+      useTerminalStore.getState().setPendingOpenCodeResume(id, false);
+      window.electronAPI.activateDeferredOpenCodeResume(id);
     }
-  }, [isActive, id, terminal?.pendingClaudeResume]);
+  }, [isActive, id, terminal?.pendingOpenCodeResume]);
 
   // Handle keyboard shortcuts for this terminal
   useEffect(() => {
@@ -271,10 +271,10 @@ export const Terminal = forwardRef<TerminalHandle, TerminalProps>(function Termi
     };
   }, [id, dispose, cleanupAutoNaming]);
 
-  const handleInvokeClaude = useCallback(() => {
-    setClaudeMode(id, true);
-    window.electronAPI.invokeClaudeInTerminal(id, effectiveCwd);
-  }, [id, effectiveCwd, setClaudeMode]);
+  const handleInvokeOpenCode = useCallback(() => {
+    setOpenCodeMode(id, true);
+    window.electronAPI.invokeOpenCodeInTerminal(id, effectiveCwd);
+  }, [id, effectiveCwd, setOpenCodeMode]);
 
   const handleClick = useCallback(() => {
     onActivate();
@@ -308,9 +308,9 @@ Please confirm you're ready by saying: I'm ready to work on ${selectedTask.title
 
   const handleClearTask = useCallback(() => {
     setAssociatedTask(id, undefined);
-    updateTerminal(id, { title: 'Claude' });
+    updateTerminal(id, { title: 'OpenCode' });
     // Sync to main process so title persists across hot reloads
-    window.electronAPI.setTerminalTitle(id, 'Claude');
+    window.electronAPI.setTerminalTitle(id, 'OpenCode');
   }, [id, setAssociatedTask, updateTerminal]);
 
   // Worktree handlers
@@ -384,11 +384,11 @@ Please confirm you're ready by saying: I'm ready to work on ${selectedTask.title
   // Get backlog tasks for worktree dialog
   const backlogTasks = tasks.filter((t) => t.status === 'backlog');
 
-  // Determine border color based on Claude busy state
-  // Red (busy) = Claude is actively processing
-  // Green (idle) = Claude is ready for input
-  const isClaudeBusy = terminal?.isClaudeBusy;
-  const showClaudeBusyIndicator = terminal?.isClaudeMode && isClaudeBusy !== undefined;
+  // Determine border color based on OpenCode busy state
+  // Red (busy) = OpenCode is actively processing
+  // Green (idle) = OpenCode is ready for input
+  const isOpenCodeBusy = terminal?.isOpenCodeBusy;
+  const showOpenCodeBusyIndicator = terminal?.isOpenCodeMode && isOpenCodeBusy !== undefined;
 
   return (
     <div
@@ -399,9 +399,9 @@ Please confirm you're ready by saying: I'm ready to work on ${selectedTask.title
         isActive ? 'border-primary ring-1 ring-primary/20' : 'border-border',
         // File drop overlay
         showFileDropOverlay && 'ring-2 ring-info border-info',
-        // Claude busy state indicator (subtle colored border when in Claude mode)
-        showClaudeBusyIndicator && isClaudeBusy && 'border-red-500/60 ring-1 ring-red-500/20',
-        showClaudeBusyIndicator && !isClaudeBusy && 'border-green-500/60 ring-1 ring-green-500/20'
+        // OpenCode busy state indicator (subtle colored border when in OpenCode mode)
+        showOpenCodeBusyIndicator && isOpenCodeBusy && 'border-red-500/60 ring-1 ring-red-500/20',
+        showOpenCodeBusyIndicator && !isOpenCodeBusy && 'border-green-500/60 ring-1 ring-green-500/20'
       )}
       onClick={handleClick}
       onDragOver={handleNativeDragOver}
@@ -421,11 +421,11 @@ Please confirm you're ready by saying: I'm ready to work on ${selectedTask.title
         terminalId={id}
         title={terminal?.title || 'Terminal'}
         status={terminal?.status || 'idle'}
-        isClaudeMode={terminal?.isClaudeMode || false}
+        isOpenCodeMode={terminal?.isOpenCodeMode || false}
         tasks={tasks}
         associatedTask={associatedTask}
         onClose={onClose}
-        onInvokeClaude={handleInvokeClaude}
+        onInvokeOpenCode={handleInvokeOpenCode}
         onTitleChange={handleTitleChange}
         onTaskSelect={handleTaskSelect}
         onClearTask={handleClearTask}

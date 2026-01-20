@@ -157,7 +157,7 @@ export function registerInsightsHandlers(getMainWindow: () => BrowserWindow | nu
       }
 
       if (!project.autoBuildPath) {
-        return { success: false, error: "Auto Claude not initialized for this project" };
+        return { success: false, error: "AutoOpenCode not initialized for this project" };
       }
 
       try {
@@ -369,6 +369,6 @@ export function registerInsightsHandlers(getMainWindow: () => BrowserWindow | nu
 
   // Forward SDK rate limit events to renderer
   insightsService.on("sdk-rate-limit", (rateLimitInfo: unknown) => {
-    safeSendToRenderer(getMainWindow, IPC_CHANNELS.CLAUDE_SDK_RATE_LIMIT, rateLimitInfo);
+    safeSendToRenderer(getMainWindow, IPC_CHANNELS.OPENCODE_SDK_RATE_LIMIT, rateLimitInfo);
   });
 }

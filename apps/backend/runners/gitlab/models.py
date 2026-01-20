@@ -3,7 +3,7 @@ GitLab Automation Data Models
 =============================
 
 Data structures for GitLab automation features.
-Stored in .auto-claude/gitlab/mr/
+Stored in .AutoOpenCode/gitlab/mr/
 """
 
 from __future__ import annotations
@@ -179,7 +179,7 @@ class MRReviewResult:
         )
 
     def save(self, gitlab_dir: Path) -> None:
-        """Save review result to .auto-claude/gitlab/mr/"""
+        """Save review result to .AutoOpenCode/gitlab/mr/"""
         mr_dir = gitlab_dir / "mr"
         mr_dir.mkdir(parents=True, exist_ok=True)
 
@@ -208,7 +208,7 @@ class GitLabRunnerConfig:
     instance_url: str = "https://gitlab.com"
 
     # Model settings
-    model: str = "claude-sonnet-4-5-20250929"
+    model: str = "opencode-sonnet-4-5-20250929"
     thinking_level: str = "medium"
 
     def to_dict(self) -> dict:

@@ -157,7 +157,7 @@ export interface ColorThemeDefinition {
   previewColors: ThemePreviewColors;
 }
 
-// Thinking level for Claude model (budget token allocation)
+// Thinking level for OpenCode model (budget token allocation)
 export type ThinkingLevel = 'none' | 'low' | 'medium' | 'high' | 'ultrathink';
 
 // Model type shorthand
@@ -224,13 +224,13 @@ export interface AppSettings {
   pythonPath?: string;
   gitPath?: string;
   githubCLIPath?: string;
-  claudePath?: string;
+  opencodePath?: string;
   autoBuildPath?: string;
   autoUpdateAutoBuild: boolean;
   autoNameTerminals: boolean;
   notifications: NotificationSettings;
   // Global API keys (used as defaults for all projects)
-  globalClaudeOAuthToken?: string;
+  globalOpenCodeOAuthToken?: string;
   globalOpenAIApiKey?: string;
   globalAnthropicApiKey?: string;
   globalGoogleApiKey?: string;
@@ -279,17 +279,17 @@ export interface AppSettings {
   customIDEPath?: string;      // For 'custom' IDE
   preferredTerminal?: SupportedTerminal;
   customTerminalPath?: string; // For 'custom' terminal
-  // YOLO mode: invoke Claude with --dangerously-skip-permissions flag
+  // YOLO mode: invoke OpenCode with --dangerously-skip-permissions flag
   dangerouslySkipPermissions?: boolean;
   // Anonymous error reporting (Sentry) - enabled by default to help improve the app
   sentryEnabled?: boolean;
 }
 
-// Auto-Claude Source Environment Configuration (for auto-claude repo .env)
+// AutoOpenCode Source Environment Configuration (for AutoOpenCode repo .env)
 export interface SourceEnvConfig {
-  // Claude Authentication (required for ideation, roadmap generation, etc.)
-  hasClaudeToken: boolean;
-  claudeOAuthToken?: string;
+  // OpenCode Authentication (required for ideation, roadmap generation, etc.)
+  hasOpenCodeToken: boolean;
+  opencodeOAuthToken?: string;
 
   // Source path info
   sourcePath?: string;

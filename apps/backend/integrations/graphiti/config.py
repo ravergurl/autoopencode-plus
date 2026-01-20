@@ -18,8 +18,8 @@ Environment Variables:
     GRAPHITI_EMBEDDER_PROVIDER: openai|voyage|azure_openai|ollama|google (default: openai)
 
     # Database
-    GRAPHITI_DATABASE: Graph database name (default: auto_claude_memory)
-    GRAPHITI_DB_PATH: Database storage path (default: ~/.auto-claude/memories)
+    GRAPHITI_DATABASE: Graph database name (default: auto_opencode_memory)
+    GRAPHITI_DB_PATH: Database storage path (default: ~/.AutoOpenCode/memories)
 
     # OpenAI
     OPENAI_API_KEY: Required for OpenAI provider
@@ -28,7 +28,7 @@ Environment Variables:
 
     # Anthropic (LLM only - needs separate embedder)
     ANTHROPIC_API_KEY: Required for Anthropic provider
-    GRAPHITI_ANTHROPIC_MODEL: Model for LLM (default: claude-sonnet-4-5)
+    GRAPHITI_ANTHROPIC_MODEL: Model for LLM (default: opencode-sonnet-4-5)
 
     # Azure OpenAI
     AZURE_OPENAI_API_KEY: Required for Azure provider
@@ -64,8 +64,8 @@ from pathlib import Path
 from typing import Optional
 
 # Default configuration values
-DEFAULT_DATABASE = "auto_claude_memory"
-DEFAULT_DB_PATH = "~/.auto-claude/memories"
+DEFAULT_DATABASE = "auto_opencode_memory"
+DEFAULT_DB_PATH = "~/.AutoOpenCode/memories"
 DEFAULT_OLLAMA_BASE_URL = "http://localhost:11434"
 
 # Graphiti state marker file (stores connection info and status)
@@ -126,7 +126,7 @@ class GraphitiConfig:
 
     # Anthropic settings (LLM only)
     anthropic_api_key: str = ""
-    anthropic_model: str = "claude-sonnet-4-5"
+    anthropic_model: str = "opencode-sonnet-4-5"
 
     # Azure OpenAI settings
     azure_openai_api_key: str = ""
@@ -146,7 +146,7 @@ class GraphitiConfig:
     # OpenRouter settings (multi-provider aggregator)
     openrouter_api_key: str = ""
     openrouter_base_url: str = "https://openrouter.ai/api/v1"
-    openrouter_llm_model: str = "anthropic/claude-sonnet-4"
+    openrouter_llm_model: str = "anthropic/opencode-sonnet-4"
     openrouter_embedding_model: str = "openai/text-embedding-3-small"
 
     # Ollama settings (local)
@@ -182,7 +182,7 @@ class GraphitiConfig:
         # Anthropic settings
         anthropic_api_key = os.environ.get("ANTHROPIC_API_KEY", "")
         anthropic_model = os.environ.get(
-            "GRAPHITI_ANTHROPIC_MODEL", "claude-sonnet-4-5"
+            "GRAPHITI_ANTHROPIC_MODEL", "opencode-sonnet-4-5"
         )
 
         # Azure OpenAI settings
@@ -210,7 +210,7 @@ class GraphitiConfig:
             "OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1"
         )
         openrouter_llm_model = os.environ.get(
-            "OPENROUTER_LLM_MODEL", "anthropic/claude-sonnet-4"
+            "OPENROUTER_LLM_MODEL", "anthropic/opencode-sonnet-4"
         )
         openrouter_embedding_model = os.environ.get(
             "OPENROUTER_EMBEDDING_MODEL", "openai/text-embedding-3-small"
@@ -265,7 +265,7 @@ class GraphitiConfig:
         - GRAPHITI_ENABLED is true
         - Embedder provider is configured (optional - keyword search works without)
 
-        Note: LLM provider is no longer required - Claude Agent SDK handles RAG queries.
+        Note: LLM provider is no longer required - opencode Agent SDK handles RAG queries.
         """
         if not self.enabled:
             return False
@@ -303,7 +303,7 @@ class GraphitiConfig:
             errors.append("GRAPHITI_ENABLED must be set to true")
             return errors
 
-        # Note: LLM provider validation removed - Claude Agent SDK handles RAG queries
+        # Note: LLM provider validation removed - opencode Agent SDK handles RAG queries
         # Memory works with keyword search even without embedder, so embedder errors are warnings
 
         # Embedder provider validation (optional - keyword search works without)
@@ -440,7 +440,7 @@ class GraphitiConfig:
             base_name: Base database name (default: from config)
 
         Returns:
-            Database name with provider signature (e.g., "auto_claude_memory_ollama_768")
+            Database name with provider signature (e.g., "auto_opencode_memory_ollama_768")
         """
         if base_name is None:
             base_name = self.database
@@ -464,7 +464,7 @@ class GraphitiConfig:
 
 @dataclass
 class GraphitiState:
-    """State of Graphiti integration for an auto-claude spec."""
+    """State of Graphiti integration for an AutoOpenCode spec."""
 
     initialized: bool = False
     database: str | None = None

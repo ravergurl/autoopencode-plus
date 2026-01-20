@@ -6,7 +6,7 @@ Mock clients and fixtures for testing GitHub automation without live credentials
 
 Provides:
 - MockGitHubClient: Simulates gh CLI responses
-- MockClaudeClient: Simulates AI agent responses
+- MockopencodeClient: Simulates AI agent responses
 - Fixtures for common test scenarios
 - CI-compatible test utilities
 """
@@ -78,14 +78,14 @@ class GitHubClientProtocol(Protocol):
 
 
 @runtime_checkable
-class ClaudeClientProtocol(Protocol):
-    """Protocol for Claude AI clients."""
+class opencodeClientProtocol(Protocol):
+    """Protocol for opencode AI clients."""
 
     async def query(self, prompt: str) -> None: ...
 
     async def receive_response(self): ...
 
-    async def __aenter__(self) -> ClaudeClientProtocol: ...
+    async def __aenter__(self) -> opencodeClientProtocol: ...
 
     async def __aexit__(self, *args) -> None: ...
 
@@ -306,7 +306,7 @@ class MockGitHubClient:
 
 @dataclass
 class MockMessage:
-    """Mock message from Claude."""
+    """Mock message from opencode."""
 
     content: list[Any]
 
@@ -319,12 +319,12 @@ class MockTextBlock:
 
 
 @dataclass
-class MockClaudeClient:
+class MockopencodeClient:
     """
-    Mock Claude client for testing.
+    Mock opencode client for testing.
 
     Usage:
-        client = MockClaudeClient()
+        client = MockopencodeClient()
         client.set_response('''
         ```json
         [{"severity": "high", "title": "Bug found"}]
@@ -546,9 +546,9 @@ def create_test_github_client() -> MockGitHubClient:
     return client
 
 
-def create_test_claude_client() -> MockClaudeClient:
-    """Create a pre-configured mock Claude client."""
-    client = MockClaudeClient()
+def create_test_opencode_client() -> MockopencodeClient:
+    """Create a pre-configured mock opencode client."""
+    client = MockopencodeClient()
     fixtures = TestFixtures()
 
     client.set_response(fixtures.ai_review_response())

@@ -21,8 +21,8 @@ export const terminalMock = {
     console.warn('[Browser Mock] resizeTerminal called');
   },
 
-  invokeClaudeInTerminal: () => {
-    console.warn('[Browser Mock] invokeClaudeInTerminal called');
+  invokeOpenCodeInTerminal: () => {
+    console.warn('[Browser Mock] invokeOpenCodeInTerminal called');
   },
 
   generateTerminalName: async () => ({
@@ -54,12 +54,12 @@ export const terminalMock = {
 
   clearTerminalSessions: async () => ({ success: true }),
 
-  resumeClaudeInTerminal: () => {
-    console.warn('[Browser Mock] resumeClaudeInTerminal called');
+  resumeOpenCodeInTerminal: () => {
+    console.warn('[Browser Mock] resumeOpenCodeInTerminal called');
   },
 
-  activateDeferredClaudeResume: () => {
-    console.warn('[Browser Mock] activateDeferredClaudeResume called');
+  activateDeferredOpenCodeResume: () => {
+    console.warn('[Browser Mock] activateDeferredOpenCodeResume called');
   },
 
   getTerminalSessionDates: async () => ({
@@ -97,12 +97,12 @@ export const terminalMock = {
   onTerminalExit: () => () => {},
   onTerminalTitleChange: () => () => {},
   onTerminalWorktreeConfigChange: () => () => {},
-  onTerminalClaudeSession: () => () => {},
+  onTerminalOpenCodeSession: () => () => {},
   onTerminalRateLimit: () => () => {},
   onTerminalOAuthToken: () => () => {},
   onTerminalAuthCreated: () => () => {},
-  onTerminalClaudeBusy: () => () => {},
-  onTerminalClaudeExit: () => () => {},
+  onTerminalOpenCodeBusy: () => () => {},
+  onTerminalOpenCodeExit: () => () => {},
   onTerminalOnboardingComplete: () => () => {},
   onTerminalPendingResume: () => () => {},
   onTerminalProfileChanged: () => () => {},

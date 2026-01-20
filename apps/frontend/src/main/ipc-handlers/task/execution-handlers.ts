@@ -9,7 +9,7 @@ import { AgentManager } from '../../agent';
 import { fileWatcher } from '../../file-watcher';
 import { findTaskAndProject } from './shared';
 import { checkGitStatus } from '../../project-initializer';
-import { initializeClaudeProfileManager, type ClaudeProfileManager } from '../../claude-profile-manager';
+import { initializeOpenCodeProfileManager, type OpenCodeProfileManager } from '../../opencode-profile-manager';
 import {
   getPlanPath,
   persistPlanStatus,
@@ -82,11 +82,11 @@ function checkSubtasksCompletion(plan: Record<string, unknown> | null): {
  * @returns Success with profile manager, or failure with error message
  */
 async function ensureProfileManagerInitialized(): Promise<
-  | { success: true; profileManager: ClaudeProfileManager }
+  | { success: true; profileManager: OpenCodeProfileManager }
   | { success: false; error: string }
 > {
   try {
-    const profileManager = await initializeClaudeProfileManager();
+    const profileManager = await initializeOpenCodeProfileManager();
     return { success: true, profileManager };
   } catch (error) {
     console.error('[ensureProfileManagerInitialized] Failed to initialize:', error);
@@ -145,14 +145,14 @@ export function registerTaskExecutionHandlers(
         return;
       }
 
-      // Check git status - Auto Claude requires git for worktree-based builds
+      // Check git status - AutoOpenCode requires git for worktree-based builds
       const gitStatus = checkGitStatus(project.path);
       if (!gitStatus.isGitRepo) {
         console.warn('[TASK_START] Project is not a git repository:', project.path);
         mainWindow.webContents.send(
           IPC_CHANNELS.TASK_ERROR,
           taskId,
-          'Git repository required. Please run "git init" in your project directory. Auto Claude uses git worktrees for isolated builds.'
+          'Git repository required. Please run "git init" in your project directory. AutoOpenCode uses git worktrees for isolated builds.'
         );
         return;
       }
@@ -166,13 +166,13 @@ export function registerTaskExecutionHandlers(
         return;
       }
 
-      // Check authentication - Claude requires valid auth to run tasks
+      // Check authentication - OpenCode requires valid auth to run tasks
       if (!profileManager.hasValidAuth()) {
         console.warn('[TASK_START] No valid authentication for active profile');
         mainWindow.webContents.send(
           IPC_CHANNELS.TASK_ERROR,
           taskId,
-          'Claude authentication required. Please go to Settings > Claude Profiles and authenticate your account, or set an OAuth token.'
+          'OpenCode authentication required. Please go to Settings > OpenCode Profiles and authenticate your account, or set an OAuth token.'
         );
         return;
       }
@@ -426,15 +426,15 @@ export function registerTaskExecutionHandlers(
           }
 
           // Step 3: Clean untracked files that came from the merge
-          // IMPORTANT: Exclude .auto-claude directory to preserve specs and worktree data
-          const cleanResult = spawnSync(getToolPath('git'), ['clean', '-fd', '-e', '.auto-claude'], {
+          // IMPORTANT: Exclude .AutoOpenCode directory to preserve specs and worktree data
+          const cleanResult = spawnSync(getToolPath('git'), ['clean', '-fd', '-e', '.AutoOpenCode'], {
             cwd: project.path,
             encoding: 'utf-8',
             stdio: 'pipe',
             env: getIsolatedGitEnv()
           });
           if (cleanResult.status === 0) {
-            console.log('[TASK_REVIEW] Cleaned untracked files in main (excluding .auto-claude)');
+            console.log('[TASK_REVIEW] Cleaned untracked files in main (excluding .AutoOpenCode)');
           }
 
           console.log('[TASK_REVIEW] Main branch restored to pre-merge state');
@@ -578,7 +578,7 @@ export function registerTaskExecutionHandlers(
                 }).trim();
               } catch (branchError) {
                 // If we can't get branch name, use the default pattern
-                branch = `auto-claude/${task.specId}`;
+                branch = `AutoOpenCode/${task.specId}`;
                 usingFallbackBranch = true;
                 console.warn(`[TASK_UPDATE_STATUS] Could not get branch name, using fallback pattern: ${branch}`, branchError);
               }
@@ -727,10 +727,10 @@ export function registerTaskExecutionHandlers(
               mainWindow.webContents.send(
                 IPC_CHANNELS.TASK_ERROR,
                 taskId,
-                'Claude authentication required. Please go to Settings > Claude Profiles and authenticate your account, or set an OAuth token.'
+                'OpenCode authentication required. Please go to Settings > OpenCode Profiles and authenticate your account, or set an OAuth token.'
               );
             }
-            return { success: false, error: 'Claude authentication required' };
+            return { success: false, error: 'OpenCode authentication required' };
           }
 
           console.warn('[TASK_UPDATE_STATUS] Auto-starting task:', taskId);
@@ -1076,7 +1076,7 @@ export function registerTaskExecutionHandlers(
                 taskId,
                 recovered: true,
                 newStatus,
-                message: 'Task recovered but cannot restart: Claude authentication required. Please go to Settings > Claude Profiles and authenticate your account.',
+                message: 'Task recovered but cannot restart: OpenCode authentication required. Please go to Settings > OpenCode Profiles and authenticate your account.',
                 autoRestarted: false
               }
             };

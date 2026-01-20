@@ -26,7 +26,7 @@ const execAsync = promisify(exec);
  *
  * Includes:
  * - Platform-specific vars needed for shell commands and CLI tools
- * - CLAUDE_ and ANTHROPIC_ prefixed vars for authentication
+ * - OPENCODE_ and ANTHROPIC_ prefixed vars for authentication
  */
 function createFallbackRunnerEnv(): Record<string, string> {
   // Include platform-specific vars needed for shell commands and CLI tools
@@ -40,9 +40,9 @@ function createFallbackRunnerEnv(): Record<string, string> {
     }
   }
 
-  // Also include any CLAUDE_ or ANTHROPIC_ prefixed vars needed for auth
+  // Also include any OPENCODE_ or ANTHROPIC_ prefixed vars needed for auth
   for (const [key, value] of Object.entries(process.env)) {
-    if ((key.startsWith('CLAUDE_') || key.startsWith('ANTHROPIC_')) && value) {
+    if ((key.startsWith('OPENCODE_') || key.startsWith('ANTHROPIC_')) && value) {
       fallbackEnv[key] = value;
     }
   }
@@ -94,7 +94,7 @@ export function runPythonSubprocess<T = unknown>(
   // - pythonEnvManager.getPythonEnv() which includes PYTHONPATH for bundled packages (fixes #139)
   // - API profile environment (ANTHROPIC_BASE_URL, ANTHROPIC_AUTH_TOKEN)
   // - OAuth mode clearing vars
-  // - Claude OAuth token (CLAUDE_CODE_OAUTH_TOKEN)
+  // - OpenCode OAuth token (OPENCODE_AUTH_TOKEN)
   //
   // If no env is provided, fall back to filtered process.env for backwards compatibility.
   // Note: DEBUG is included for PR review debugging (shows LLM thinking blocks).
@@ -234,7 +234,7 @@ export function getRunnerPath(backendPath: string): string {
 }
 
 /**
- * Get the auto-claude backend path for a project
+ * Get the AutoOpenCode backend path for a project
  *
  * Auto-detects the backend location using multiple strategies:
  * 1. Development repo structure (apps/backend)

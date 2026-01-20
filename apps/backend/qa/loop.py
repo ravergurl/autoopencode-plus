@@ -79,7 +79,7 @@ async def run_qa_validation_loop(
     Args:
         project_dir: Project root directory
         spec_dir: Spec directory
-        model: Claude model to use
+        model: opencode model to use
         verbose: Whether to show detailed output
 
     Returns:
@@ -276,7 +276,7 @@ async def run_qa_validation_loop(
             print("\nAll acceptance criteria verified.")
             print("The implementation is production-ready.")
             print("\nNext steps:")
-            print("  1. Review the auto-claude/* branch")
+            print("  1. Review the AutoOpenCode/* branch")
             print("  2. Create a PR and merge to main")
 
             # End validation phase successfully

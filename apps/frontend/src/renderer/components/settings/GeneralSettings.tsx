@@ -96,7 +96,7 @@ export function GeneralSettings({ settings, onSettingsChange, section }: General
     python: ToolDetectionResult;
     git: ToolDetectionResult;
     gh: ToolDetectionResult;
-    claude: ToolDetectionResult;
+    opencode: ToolDetectionResult;
   } | null>(null);
   const [isLoadingTools, setIsLoadingTools] = useState(false);
 
@@ -106,7 +106,7 @@ export function GeneralSettings({ settings, onSettingsChange, section }: General
       setIsLoadingTools(true);
       window.electronAPI
         .getCliToolsInfo()
-        .then((result: { success: boolean; data?: { python: ToolDetectionResult; git: ToolDetectionResult; gh: ToolDetectionResult; claude: ToolDetectionResult } }) => {
+        .then((result: { success: boolean; data?: { python: ToolDetectionResult; git: ToolDetectionResult; gh: ToolDetectionResult; opencode: ToolDetectionResult } }) => {
           if (result.success && result.data) {
             setToolsInfo(result.data);
           }
@@ -143,7 +143,7 @@ export function GeneralSettings({ settings, onSettingsChange, section }: General
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="auto-claude">{t('general.agentFrameworkAutoClaude')}</SelectItem>
+                  <SelectItem value="AutoOpenCode">{t('general.agentFrameworkautoopencode')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -306,29 +306,29 @@ export function GeneralSettings({ settings, onSettingsChange, section }: General
           )}
         </div>
         <div className="space-y-3">
-          <Label htmlFor="claudePath" className="text-sm font-medium text-foreground">{t('general.claudePath')}</Label>
-          <p className="text-sm text-muted-foreground">{t('general.claudePathDescription')}</p>
+          <Label htmlFor="opencodePath" className="text-sm font-medium text-foreground">{t('general.opencodePath')}</Label>
+          <p className="text-sm text-muted-foreground">{t('general.opencodePathDescription')}</p>
           <Input
-            id="claudePath"
-            placeholder={t('general.claudePathPlaceholder')}
+            id="opencodePath"
+            placeholder={t('general.opencodePathPlaceholder')}
             className="w-full max-w-lg"
-            value={settings.claudePath || ''}
-            onChange={(e) => onSettingsChange({ ...settings, claudePath: e.target.value })}
+            value={settings.opencodePath || ''}
+            onChange={(e) => onSettingsChange({ ...settings, opencodePath: e.target.value })}
           />
-          {!settings.claudePath && (
+          {!settings.opencodePath && (
             <ToolDetectionDisplay
-              info={toolsInfo?.claude || null}
+              info={toolsInfo?.opencode || null}
               isLoading={isLoadingTools}
               t={t}
             />
           )}
         </div>
         <div className="space-y-3">
-          <Label htmlFor="autoBuildPath" className="text-sm font-medium text-foreground">{t('general.autoClaudePath')}</Label>
-          <p className="text-sm text-muted-foreground">{t('general.autoClaudePathDescription')}</p>
+          <Label htmlFor="autoBuildPath" className="text-sm font-medium text-foreground">{t('general.autoopencodePath')}</Label>
+          <p className="text-sm text-muted-foreground">{t('general.autoopencodePathDescription')}</p>
           <Input
             id="autoBuildPath"
-            placeholder={t('general.autoClaudePathPlaceholder')}
+            placeholder={t('general.autoopencodePathPlaceholder')}
             className="w-full max-w-lg"
             value={settings.autoBuildPath || ''}
             onChange={(e) => onSettingsChange({ ...settings, autoBuildPath: e.target.value })}

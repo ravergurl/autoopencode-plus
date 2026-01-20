@@ -13,7 +13,7 @@ from pathlib import Path
 
 # Memory integration for cross-session learning
 from agents.memory_manager import get_graphiti_context, save_session_memory
-from claude_agent_sdk import ClaudeSDKClient
+from opencode_agent_sdk import OpenCodeSDKClient
 from debug import debug, debug_detailed, debug_error, debug_section, debug_success
 from security.tool_input_validator import get_safe_tool_input
 from task_logger import (
@@ -47,7 +47,7 @@ def load_qa_fixer_prompt() -> str:
 
 
 async def run_qa_fixer_session(
-    client: ClaudeSDKClient,
+    client: OpenCodeSDKClient,
     spec_dir: Path,
     fix_session: int,
     verbose: bool = False,
@@ -57,7 +57,7 @@ async def run_qa_fixer_session(
     Run a QA fixer agent session.
 
     Args:
-        client: Claude SDK client
+        client: opencode SDK client
         spec_dir: Spec directory
         fix_session: Fix iteration number
         verbose: Whether to show detailed output
@@ -69,7 +69,7 @@ async def run_qa_fixer_session(
         - "error" if an error occurred
     """
     # Derive project_dir from spec_dir if not provided
-    # spec_dir is typically: /project/.auto-claude/specs/001-name/
+    # spec_dir is typically: /project/.AutoOpenCode/specs/001-name/
     if project_dir is None:
         # Walk up from spec_dir to find project root
         project_dir = spec_dir.parent.parent.parent
@@ -124,7 +124,7 @@ async def run_qa_fixer_session(
     prompt += f"The fix request file is at: `{spec_dir}/QA_FIX_REQUEST.md`\n"
 
     try:
-        debug("qa_fixer", "Sending query to Claude SDK...")
+        debug("qa_fixer", "Sending query to opencode SDK...")
         await client.query(prompt)
         debug_success("qa_fixer", "Query sent successfully")
 

@@ -116,7 +116,7 @@ class AgentRunner:
         # Create client with thinking budget
         debug(
             "agent_runner",
-            "Creating Claude SDK client...",
+            "Creating opencode SDK client...",
             thinking_budget=thinking_budget,
         )
         # Lazy import to avoid circular import with core.client
@@ -135,7 +135,7 @@ class AgentRunner:
 
         try:
             async with client:
-                debug("agent_runner", "Sending query to Claude SDK...")
+                debug("agent_runner", "Sending query to opencode SDK...")
                 await client.query(prompt)
                 debug_success("agent_runner", "Query sent successfully")
 

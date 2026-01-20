@@ -1,6 +1,6 @@
-# Auto Claude Guides
+# AutoOpenCode Guides
 
-Detailed documentation for Auto Claude setup and usage.
+Detailed documentation for AutoOpenCode setup and usage.
 
 ## Available Guides
 

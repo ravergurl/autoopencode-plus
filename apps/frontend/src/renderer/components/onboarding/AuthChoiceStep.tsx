@@ -116,7 +116,7 @@ export function AuthChoiceStep({ onNext, onBack, onSkip, onAPIKeyPathComplete }:
               Choose Your Authentication Method
             </h1>
             <p className="mt-3 text-muted-foreground text-lg">
-              Select how you want to authenticate with Claude. You can change this later in Settings.
+              Select how you want to authenticate with OpenCode. You can change this later in Settings.
             </p>
           </div>
 
@@ -142,7 +142,7 @@ export function AuthChoiceStep({ onNext, onBack, onSkip, onAPIKeyPathComplete }:
           {/* Info text */}
           <div className="text-center mb-8">
             <p className="text-muted-foreground text-sm">
-              Both options provide full access to Claude Code features. Choose based on your preference.
+              Both options provide full access to OpenCode CLI features. Choose based on your preference.
             </p>
           </div>
 

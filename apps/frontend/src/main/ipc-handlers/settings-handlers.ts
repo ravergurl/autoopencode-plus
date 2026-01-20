@@ -25,7 +25,7 @@ import { parseEnvFile } from './utils';
 const settingsPath = getSettingsPath();
 
 /**
- * Auto-detect the auto-claude source path relative to the app location.
+ * Auto-detect the AutoOpenCode source path relative to the app location.
  * Works across platforms (macOS, Windows, Linux) in both dev and production modes.
  */
 const detectAutoBuildSourcePath = (): string | null => {
@@ -71,7 +71,7 @@ const detectAutoBuildSourcePath = (): string | null => {
 
   for (const p of possiblePaths) {
     // Use runners/spec_runner.py as marker - this is the file actually needed for task execution
-    // This prevents matching legacy 'auto-claude/' directories that don't have the runners
+    // This prevents matching legacy 'AutoOpenCode/' directories that don't have the runners
     const markerPath = path.join(p, 'runners', 'spec_runner.py');
     const exists = existsSync(p) && existsSync(markerPath);
 
@@ -85,7 +85,7 @@ const detectAutoBuildSourcePath = (): string | null => {
     }
   }
 
-  console.warn('[detectAutoBuildSourcePath] Could not auto-detect Auto Claude source path. Please configure manually in settings.');
+  console.warn('[detectAutoBuildSourcePath] Could not auto-detect AutoOpenCode source path. Please configure manually in settings.');
   console.warn('[detectAutoBuildSourcePath] Set DEBUG=1 environment variable for detailed path checking.');
   return null;
 };
@@ -137,8 +137,8 @@ export function registerSettingsHandlers(
       // Migration: Clear CLI tool paths that are from a different platform
       // Fixes issue where Windows paths persisted on macOS (and vice versa)
       // when settings were synced/transferred between platforms
-      // See: https://github.com/AndyMik90/Auto-Claude/issues/XXX
-      const pathFields = ['pythonPath', 'gitPath', 'githubCLIPath', 'claudePath', 'autoBuildPath'] as const;
+      // See: https://github.com/AndyMik90/AutoOpenCode/issues/XXX
+      const pathFields = ['pythonPath', 'gitPath', 'githubCLIPath', 'opencodePath', 'autoBuildPath'] as const;
       for (const field of pathFields) {
         const pathValue = settings[field];
         if (pathValue && isPathFromWrongPlatform(pathValue)) {
@@ -173,11 +173,11 @@ export function registerSettingsHandlers(
         pythonPath: settings.pythonPath,
         gitPath: settings.gitPath,
         githubCLIPath: settings.githubCLIPath,
-        claudePath: settings.claudePath,
+        opencodePath: settings.opencodePath,
       });
 
       // Re-warm cache asynchronously after configuring (non-blocking)
-      preWarmToolCache(['claude']).catch((error) => {
+      preWarmToolCache(['opencode']).catch((error) => {
         console.warn('[SETTINGS_GET] Failed to re-warm CLI cache:', error);
       });
 
@@ -214,17 +214,17 @@ export function registerSettingsHandlers(
           settings.pythonPath !== undefined ||
           settings.gitPath !== undefined ||
           settings.githubCLIPath !== undefined ||
-          settings.claudePath !== undefined
+          settings.opencodePath !== undefined
         ) {
           configureTools({
             pythonPath: newSettings.pythonPath,
             gitPath: newSettings.gitPath,
             githubCLIPath: newSettings.githubCLIPath,
-            claudePath: newSettings.claudePath,
+            opencodePath: newSettings.opencodePath,
           });
 
           // Re-warm cache asynchronously after configuring (non-blocking)
-          preWarmToolCache(['claude']).catch((error) => {
+          preWarmToolCache(['opencode']).catch((error) => {
             console.warn('[SETTINGS_SAVE] Failed to re-warm CLI cache:', error);
           });
         }
@@ -259,7 +259,7 @@ export function registerSettingsHandlers(
       python: ReturnType<typeof getToolInfo>;
       git: ReturnType<typeof getToolInfo>;
       gh: ReturnType<typeof getToolInfo>;
-      claude: ReturnType<typeof getToolInfo>;
+      opencode: ReturnType<typeof getToolInfo>;
     }>> => {
       try {
         return {
@@ -268,7 +268,7 @@ export function registerSettingsHandlers(
             python: getToolInfo('python'),
             git: getToolInfo('git'),
             gh: getToolInfo('gh'),
-            claude: getToolInfo('claude'),
+            opencode: getToolInfo('opencode'),
           },
         };
       } catch (error) {
@@ -588,40 +588,40 @@ export function registerSettingsHandlers(
 
         if (!sourcePath) {
           // Even without source path, check global token
-          const globalToken = globalSettings.globalClaudeOAuthToken;
+          const globalToken = globalSettings.globalOpenCodeOAuthToken;
           return {
             success: true,
             data: {
-              hasClaudeToken: !!globalToken && globalToken.length > 0,
-              claudeOAuthToken: globalToken,
+              hasOpenCodeToken: !!globalToken && globalToken.length > 0,
+              opencodeOAuthToken: globalToken,
               envExists: false
             }
           };
         }
 
         const envExists = envPath ? existsSync(envPath) : false;
-        let hasClaudeToken = false;
-        let claudeOAuthToken: string | undefined;
+        let hasOpenCodeToken = false;
+        let opencodeOAuthToken: string | undefined;
 
         // First, check source .env file
         if (envExists && envPath) {
           const content = readFileSync(envPath, 'utf-8');
           const vars = parseEnvFile(content);
-          claudeOAuthToken = vars['CLAUDE_CODE_OAUTH_TOKEN'];
-          hasClaudeToken = !!claudeOAuthToken && claudeOAuthToken.length > 0;
+          opencodeOAuthToken = vars['OPENCODE_AUTH_TOKEN'];
+          hasOpenCodeToken = !!opencodeOAuthToken && opencodeOAuthToken.length > 0;
         }
 
         // Fallback to global settings if no token in source .env
-        if (!hasClaudeToken && globalSettings.globalClaudeOAuthToken) {
-          claudeOAuthToken = globalSettings.globalClaudeOAuthToken;
-          hasClaudeToken = true;
+        if (!hasOpenCodeToken && globalSettings.globalOpenCodeOAuthToken) {
+          opencodeOAuthToken = globalSettings.globalOpenCodeOAuthToken;
+          hasOpenCodeToken = true;
         }
 
         return {
           success: true,
           data: {
-            hasClaudeToken,
-            claudeOAuthToken,
+            hasOpenCodeToken,
+            opencodeOAuthToken,
             sourcePath,
             envExists
           }
@@ -639,7 +639,7 @@ export function registerSettingsHandlers(
 
   ipcMain.handle(
     IPC_CHANNELS.AUTOBUILD_SOURCE_ENV_UPDATE,
-    async (_, config: { claudeOAuthToken?: string }): Promise<IPCResult> => {
+    async (_, config: { opencodeOAuthToken?: string }): Promise<IPCResult> => {
       try {
         const { sourcePath, envPath } = getSourceEnvPath();
 
@@ -661,23 +661,23 @@ export function registerSettingsHandlers(
         }
 
         // Update with new values
-        if (config.claudeOAuthToken !== undefined) {
-          existingVars['CLAUDE_CODE_OAUTH_TOKEN'] = config.claudeOAuthToken;
+        if (config.opencodeOAuthToken !== undefined) {
+          existingVars['OPENCODE_AUTH_TOKEN'] = config.opencodeOAuthToken;
         }
 
         // Generate content
         const lines: string[] = [
-          '# Auto Claude Framework Environment Variables',
-          '# Managed by Auto Claude UI',
+          '# AutoOpenCode Framework Environment Variables',
+          '# Managed by AutoOpenCode UI',
           '',
-          '# Claude Code OAuth Token (REQUIRED)',
-          `CLAUDE_CODE_OAUTH_TOKEN=${existingVars['CLAUDE_CODE_OAUTH_TOKEN'] || ''}`,
+          '# OpenCode CLI OAuth Token (REQUIRED)',
+          `OPENCODE_AUTH_TOKEN=${existingVars['OPENCODE_AUTH_TOKEN'] || ''}`,
           ''
         ];
 
         // Preserve other existing variables
         for (const [key, value] of Object.entries(existingVars)) {
-          if (key !== 'CLAUDE_CODE_OAUTH_TOKEN') {
+          if (key !== 'OPENCODE_AUTH_TOKEN') {
             lines.push(`${key}=${value}`);
           }
         }
@@ -705,7 +705,7 @@ export function registerSettingsHandlers(
         const globalSettings = { ...DEFAULT_APP_SETTINGS, ...savedSettings };
 
         // Check global token first as it's the primary method
-        const globalToken = globalSettings.globalClaudeOAuthToken;
+        const globalToken = globalSettings.globalOpenCodeOAuthToken;
         const hasGlobalToken = !!globalToken && globalToken.length > 0;
 
         if (!sourcePath) {
@@ -724,7 +724,7 @@ export function registerSettingsHandlers(
             data: {
               hasToken: false,
               error: isProduction
-                ? 'Please configure Claude OAuth token in Settings > API Configuration'
+                ? 'Please configure OpenCode OAuth token in Settings > API Configuration'
                 : 'Auto-build source path not configured'
             }
           };
@@ -735,7 +735,7 @@ export function registerSettingsHandlers(
         if (envPath && existsSync(envPath)) {
           const content = readFileSync(envPath, 'utf-8');
           const vars = parseEnvFile(content);
-          const token = vars['CLAUDE_CODE_OAUTH_TOKEN'];
+          const token = vars['OPENCODE_AUTH_TOKEN'];
           hasEnvToken = !!token && token.length > 0;
         }
 

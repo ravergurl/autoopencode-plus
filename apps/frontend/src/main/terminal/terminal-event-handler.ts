@@ -4,7 +4,7 @@
  */
 
 import * as OutputParser from './output-parser';
-import * as ClaudeIntegration from './claude-integration-handler';
+import * as OpenCodeIntegration from './opencode-integration-handler';
 import type { TerminalProcess, WindowGetter } from './types';
 import { IPC_CHANNELS } from '../../shared/constants';
 
@@ -12,12 +12,12 @@ import { IPC_CHANNELS } from '../../shared/constants';
  * Event handler callbacks
  */
 export interface EventHandlerCallbacks {
-  onClaudeSessionId: (terminal: TerminalProcess, sessionId: string) => void;
+  onOpenCodeSessionId: (terminal: TerminalProcess, sessionId: string) => void;
   onRateLimit: (terminal: TerminalProcess, data: string) => void;
   onOAuthToken: (terminal: TerminalProcess, data: string) => void;
   onOnboardingComplete: (terminal: TerminalProcess, data: string) => void;
-  onClaudeBusyChange: (terminal: TerminalProcess, isBusy: boolean) => void;
-  onClaudeExit: (terminal: TerminalProcess) => void;
+  onOpenCodeBusyChange: (terminal: TerminalProcess, isBusy: boolean) => void;
+  onOpenCodeExit: (terminal: TerminalProcess) => void;
 }
 
 // Track the last known busy state per terminal to avoid duplicate events
@@ -31,28 +31,28 @@ export function handleTerminalData(
   data: string,
   callbacks: EventHandlerCallbacks
 ): void {
-  // Try to extract Claude session ID
-  if (terminal.isClaudeMode && !terminal.claudeSessionId) {
-    const sessionId = OutputParser.extractClaudeSessionId(data);
+  // Try to extract OpenCode session ID
+  if (terminal.isOpenCodeMode && !terminal.opencodeSessionId) {
+    const sessionId = OutputParser.extractOpenCodeSessionId(data);
     if (sessionId) {
-      callbacks.onClaudeSessionId(terminal, sessionId);
+      callbacks.onOpenCodeSessionId(terminal, sessionId);
     }
   }
 
   // Check for rate limit messages
-  if (terminal.isClaudeMode) {
+  if (terminal.isOpenCodeMode) {
     callbacks.onRateLimit(terminal, data);
   }
 
   // Check for OAuth token
   callbacks.onOAuthToken(terminal, data);
 
-  // Check for onboarding complete (after login, Claude shows ready state)
+  // Check for onboarding complete (after login, OpenCode shows ready state)
   callbacks.onOnboardingComplete(terminal, data);
 
-  // Detect Claude busy state changes (only when in Claude mode)
-  if (terminal.isClaudeMode) {
-    const busyState = OutputParser.detectClaudeBusyState(data);
+  // Detect OpenCode busy state changes (only when in OpenCode mode)
+  if (terminal.isOpenCodeMode) {
+    const busyState = OutputParser.detectOpenCodeBusyState(data);
     if (busyState !== null) {
       const isBusy = busyState === 'busy';
       const lastState = lastBusyState.get(terminal.id);
@@ -60,15 +60,15 @@ export function handleTerminalData(
       // Only emit if state actually changed
       if (lastState !== isBusy) {
         lastBusyState.set(terminal.id, isBusy);
-        callbacks.onClaudeBusyChange(terminal, isBusy);
+        callbacks.onOpenCodeBusyChange(terminal, isBusy);
       }
     }
 
-    // Detect Claude exit (returned to shell prompt)
+    // Detect OpenCode exit (returned to shell prompt)
     // Only check if not busy - busy output takes precedence
-    if (busyState !== 'busy' && OutputParser.detectClaudeExit(data)) {
-      callbacks.onClaudeExit(terminal);
-      // Clear busy state tracking since Claude has exited
+    if (busyState !== 'busy' && OutputParser.detectOpenCodeExit(data)) {
+      callbacks.onOpenCodeExit(terminal);
+      // Clear busy state tracking since OpenCode has exited
       lastBusyState.delete(terminal.id);
     }
   }
@@ -90,11 +90,11 @@ export function createEventCallbacks(
   switchProfileCallback: (terminalId: string, profileId: string) => Promise<void>
 ): EventHandlerCallbacks {
   return {
-    onClaudeSessionId: (terminal, sessionId) => {
-      ClaudeIntegration.handleClaudeSessionId(terminal, sessionId, getWindow);
+    onOpenCodeSessionId: (terminal, sessionId) => {
+      OpenCodeIntegration.handleOpenCodeSessionId(terminal, sessionId, getWindow);
     },
     onRateLimit: (terminal, data) => {
-      ClaudeIntegration.handleRateLimit(
+      OpenCodeIntegration.handleRateLimit(
         terminal,
         data,
         lastNotifiedRateLimitReset,
@@ -103,19 +103,19 @@ export function createEventCallbacks(
       );
     },
     onOAuthToken: (terminal, data) => {
-      ClaudeIntegration.handleOAuthToken(terminal, data, getWindow);
+      OpenCodeIntegration.handleOAuthToken(terminal, data, getWindow);
     },
     onOnboardingComplete: (terminal, data) => {
-      ClaudeIntegration.handleOnboardingComplete(terminal, data, getWindow);
+      OpenCodeIntegration.handleOnboardingComplete(terminal, data, getWindow);
     },
-    onClaudeBusyChange: (terminal, isBusy) => {
+    onOpenCodeBusyChange: (terminal, isBusy) => {
       const win = getWindow();
       if (win) {
-        win.webContents.send(IPC_CHANNELS.TERMINAL_CLAUDE_BUSY, terminal.id, isBusy);
+        win.webContents.send(IPC_CHANNELS.TERMINAL_OPENCODE_BUSY, terminal.id, isBusy);
       }
     },
-    onClaudeExit: (terminal) => {
-      ClaudeIntegration.handleClaudeExit(terminal, getWindow);
+    onOpenCodeExit: (terminal) => {
+      OpenCodeIntegration.handleOpenCodeExit(terminal, getWindow);
     }
   };
 }

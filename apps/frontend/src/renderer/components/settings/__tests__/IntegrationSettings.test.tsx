@@ -2,7 +2,7 @@
  * IntegrationSettings handleAddProfile function tests
  *
  * Tests for the handleAddProfile function logic in IntegrationSettings component.
- * Verifies that IPC calls (saveClaudeProfile and initializeClaudeProfile) are made correctly.
+ * Verifies that IPC calls (saveOpenCodeProfile and initializeOpenCodeProfile) are made correctly.
  *
  * @vitest-environment jsdom
  */
@@ -12,9 +12,9 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import '../../../lib/browser-mock';
 
 // Mock functions for IPC calls
-const mockSaveClaudeProfile = vi.fn();
-const mockInitializeClaudeProfile = vi.fn();
-const mockGetClaudeProfiles = vi.fn();
+const mockSaveOpenCodeProfile = vi.fn();
+const mockInitializeOpenCodeProfile = vi.fn();
+const mockGetOpenCodeProfiles = vi.fn();
 
 describe('IntegrationSettings - handleAddProfile IPC Logic', () => {
   beforeEach(() => {
@@ -23,28 +23,28 @@ describe('IntegrationSettings - handleAddProfile IPC Logic', () => {
 
     // Setup window.electronAPI mocks
     if (window.electronAPI) {
-      window.electronAPI.saveClaudeProfile = mockSaveClaudeProfile;
-      window.electronAPI.initializeClaudeProfile = mockInitializeClaudeProfile;
-      window.electronAPI.getClaudeProfiles = mockGetClaudeProfiles;
+      window.electronAPI.saveOpenCodeProfile = mockSaveOpenCodeProfile;
+      window.electronAPI.initializeOpenCodeProfile = mockInitializeOpenCodeProfile;
+      window.electronAPI.getOpenCodeProfiles = mockGetOpenCodeProfiles;
     }
 
     // Default mock implementations
-    mockSaveClaudeProfile.mockResolvedValue({
+    mockSaveOpenCodeProfile.mockResolvedValue({
       success: true,
       data: {
         id: 'profile-123',
         name: 'Test Profile',
-        configDir: '~/.claude-profiles/test-profile',
+        configDir: '~/.opencode-profiles/test-profile',
         isDefault: false,
         createdAt: new Date()
       }
     });
 
-    mockInitializeClaudeProfile.mockResolvedValue({
+    mockInitializeOpenCodeProfile.mockResolvedValue({
       success: true
     });
 
-    mockGetClaudeProfiles.mockResolvedValue({
+    mockGetOpenCodeProfiles.mockResolvedValue({
       success: true,
       data: { profiles: [], activeProfileId: null }
     });
@@ -55,51 +55,51 @@ describe('IntegrationSettings - handleAddProfile IPC Logic', () => {
   });
 
   describe('Add Profile Flow', () => {
-    it('should call saveClaudeProfile with correct parameters when adding a profile', async () => {
+    it('should call saveOpenCodeProfile with correct parameters when adding a profile', async () => {
       const newProfile = {
         id: 'profile-new',
         name: 'Work Account',
-        configDir: '~/.claude-profiles/work-account',
+        configDir: '~/.opencode-profiles/work-account',
         isDefault: false,
         createdAt: new Date()
       };
 
-      mockSaveClaudeProfile.mockResolvedValue({
+      mockSaveOpenCodeProfile.mockResolvedValue({
         success: true,
         data: newProfile
       });
 
-      const result = await window.electronAPI.saveClaudeProfile(newProfile);
+      const result = await window.electronAPI.saveOpenCodeProfile(newProfile);
 
-      expect(mockSaveClaudeProfile).toHaveBeenCalledWith(newProfile);
+      expect(mockSaveOpenCodeProfile).toHaveBeenCalledWith(newProfile);
       expect(result.success).toBe(true);
       expect(result.data?.name).toBe('Work Account');
     });
 
-    it('should call initializeClaudeProfile after saveClaudeProfile succeeds', async () => {
+    it('should call initializeOpenCodeProfile after saveOpenCodeProfile succeeds', async () => {
       const newProfile = {
         id: 'profile-456',
         name: 'Personal Account',
-        configDir: '~/.claude-profiles/personal-account',
+        configDir: '~/.opencode-profiles/personal-account',
         isDefault: false,
         createdAt: new Date()
       };
 
-      mockSaveClaudeProfile.mockResolvedValue({
+      mockSaveOpenCodeProfile.mockResolvedValue({
         success: true,
         data: newProfile
       });
 
-      mockInitializeClaudeProfile.mockResolvedValue({ success: true });
+      mockInitializeOpenCodeProfile.mockResolvedValue({ success: true });
 
       // Simulate the handleAddProfile flow
-      const saveResult = await window.electronAPI.saveClaudeProfile(newProfile);
+      const saveResult = await window.electronAPI.saveOpenCodeProfile(newProfile);
       if (saveResult.success && saveResult.data) {
-        await window.electronAPI.initializeClaudeProfile(saveResult.data.id);
+        await window.electronAPI.initializeOpenCodeProfile(saveResult.data.id);
       }
 
-      expect(mockSaveClaudeProfile).toHaveBeenCalled();
-      expect(mockInitializeClaudeProfile).toHaveBeenCalledWith('profile-456');
+      expect(mockSaveOpenCodeProfile).toHaveBeenCalled();
+      expect(mockInitializeOpenCodeProfile).toHaveBeenCalledWith('profile-456');
     });
 
     it('should generate profile slug from name (lowercase with dashes)', () => {
@@ -114,13 +114,13 @@ describe('IntegrationSettings - handleAddProfile IPC Logic', () => {
       expect(profileSlug).toBe('my-personal-account');
     });
 
-    it('should handle saveClaudeProfile failure', async () => {
-      mockSaveClaudeProfile.mockResolvedValue({
+    it('should handle saveOpenCodeProfile failure', async () => {
+      mockSaveOpenCodeProfile.mockResolvedValue({
         success: false,
         error: 'Failed to save profile'
       });
 
-      const result = await window.electronAPI.saveClaudeProfile({
+      const result = await window.electronAPI.saveOpenCodeProfile({
         id: 'profile-fail',
         name: 'Failing Profile',
         isDefault: false,
@@ -131,14 +131,14 @@ describe('IntegrationSettings - handleAddProfile IPC Logic', () => {
       expect(result.error).toBe('Failed to save profile');
     });
 
-    it('should not call initializeClaudeProfile if saveClaudeProfile fails', async () => {
-      mockSaveClaudeProfile.mockResolvedValue({
+    it('should not call initializeOpenCodeProfile if saveOpenCodeProfile fails', async () => {
+      mockSaveOpenCodeProfile.mockResolvedValue({
         success: false,
         error: 'Failed to save profile'
       });
 
       // Simulate the handleAddProfile flow
-      const saveResult = await window.electronAPI.saveClaudeProfile({
+      const saveResult = await window.electronAPI.saveOpenCodeProfile({
         id: 'profile-fail',
         name: 'Failing Profile',
         isDefault: false,
@@ -146,43 +146,43 @@ describe('IntegrationSettings - handleAddProfile IPC Logic', () => {
       });
 
       if (saveResult.success && saveResult.data) {
-        await window.electronAPI.initializeClaudeProfile(saveResult.data.id);
+        await window.electronAPI.initializeOpenCodeProfile(saveResult.data.id);
       }
 
-      expect(mockSaveClaudeProfile).toHaveBeenCalled();
-      expect(mockInitializeClaudeProfile).not.toHaveBeenCalled();
+      expect(mockSaveOpenCodeProfile).toHaveBeenCalled();
+      expect(mockInitializeOpenCodeProfile).not.toHaveBeenCalled();
     });
   });
 
   describe('Initialize Profile Flow', () => {
-    it('should call initializeClaudeProfile to trigger OAuth flow', async () => {
-      mockInitializeClaudeProfile.mockResolvedValue({ success: true });
+    it('should call initializeOpenCodeProfile to trigger OAuth flow', async () => {
+      mockInitializeOpenCodeProfile.mockResolvedValue({ success: true });
 
       const profileId = 'profile-1';
-      const result = await window.electronAPI.initializeClaudeProfile(profileId);
+      const result = await window.electronAPI.initializeOpenCodeProfile(profileId);
 
-      expect(mockInitializeClaudeProfile).toHaveBeenCalledWith(profileId);
+      expect(mockInitializeOpenCodeProfile).toHaveBeenCalledWith(profileId);
       expect(result.success).toBe(true);
     });
 
-    it('should handle initializeClaudeProfile failure (terminal creation error)', async () => {
-      mockInitializeClaudeProfile.mockResolvedValue({
+    it('should handle initializeOpenCodeProfile failure (terminal creation error)', async () => {
+      mockInitializeOpenCodeProfile.mockResolvedValue({
         success: false,
         error: 'Terminal creation failed'
       });
 
-      const result = await window.electronAPI.initializeClaudeProfile('profile-1');
+      const result = await window.electronAPI.initializeOpenCodeProfile('profile-1');
       expect(result.success).toBe(false);
       expect(result.error).toBe('Terminal creation failed');
     });
 
-    it('should handle initializeClaudeProfile failure (max terminals reached)', async () => {
-      mockInitializeClaudeProfile.mockResolvedValue({
+    it('should handle initializeOpenCodeProfile failure (max terminals reached)', async () => {
+      mockInitializeOpenCodeProfile.mockResolvedValue({
         success: false,
         error: 'Max terminals reached'
       });
 
-      const result = await window.electronAPI.initializeClaudeProfile('profile-2');
+      const result = await window.electronAPI.initializeOpenCodeProfile('profile-2');
       expect(result.success).toBe(false);
       expect(result.error).toContain('Max terminals');
     });
@@ -224,10 +224,10 @@ describe('IntegrationSettings - handleAddProfile IPC Logic', () => {
 
   describe('Error Handling', () => {
     it('should handle network errors during save', async () => {
-      mockSaveClaudeProfile.mockRejectedValue(new Error('Network error'));
+      mockSaveOpenCodeProfile.mockRejectedValue(new Error('Network error'));
 
       await expect(
-        window.electronAPI.saveClaudeProfile({
+        window.electronAPI.saveOpenCodeProfile({
           id: 'profile-test',
           name: 'Test',
           isDefault: false,
@@ -237,10 +237,10 @@ describe('IntegrationSettings - handleAddProfile IPC Logic', () => {
     });
 
     it('should handle network errors during initialization', async () => {
-      mockInitializeClaudeProfile.mockRejectedValue(new Error('Network error'));
+      mockInitializeOpenCodeProfile.mockRejectedValue(new Error('Network error'));
 
       await expect(
-        window.electronAPI.initializeClaudeProfile('profile-1')
+        window.electronAPI.initializeOpenCodeProfile('profile-1')
       ).rejects.toThrow('Network error');
     });
   });
@@ -250,19 +250,19 @@ describe('IntegrationSettings - handleAddProfile IPC Logic', () => {
       const newProfile = {
         id: expect.stringContaining('profile-'),
         name: 'Test Profile',
-        configDir: '~/.claude-profiles/test-profile',
+        configDir: '~/.opencode-profiles/test-profile',
         isDefault: false,
         createdAt: expect.any(Date)
       };
 
-      mockSaveClaudeProfile.mockResolvedValue({
+      mockSaveOpenCodeProfile.mockResolvedValue({
         success: true,
         data: newProfile
       });
 
-      await window.electronAPI.saveClaudeProfile(newProfile);
+      await window.electronAPI.saveOpenCodeProfile(newProfile);
 
-      expect(mockSaveClaudeProfile).toHaveBeenCalledWith(
+      expect(mockSaveOpenCodeProfile).toHaveBeenCalledWith(
         expect.objectContaining({
           name: expect.any(String),
           configDir: expect.any(String),

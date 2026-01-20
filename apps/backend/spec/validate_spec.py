@@ -7,11 +7,11 @@ Validates spec outputs at each checkpoint to ensure reliability.
 This is the enforcement layer that catches errors before they propagate.
 
 Usage:
-    python auto-claude/validate_spec.py --spec-dir auto-claude/specs/001-feature/ --checkpoint prereqs
-    python auto-claude/validate_spec.py --spec-dir auto-claude/specs/001-feature/ --checkpoint context
-    python auto-claude/validate_spec.py --spec-dir auto-claude/specs/001-feature/ --checkpoint spec
-    python auto-claude/validate_spec.py --spec-dir auto-claude/specs/001-feature/ --checkpoint plan
-    python auto-claude/validate_spec.py --spec-dir auto-claude/specs/001-feature/ --checkpoint all
+    python AutoOpenCode/validate_spec.py --spec-dir AutoOpenCode/specs/001-feature/ --checkpoint prereqs
+    python AutoOpenCode/validate_spec.py --spec-dir AutoOpenCode/specs/001-feature/ --checkpoint context
+    python AutoOpenCode/validate_spec.py --spec-dir AutoOpenCode/specs/001-feature/ --checkpoint spec
+    python AutoOpenCode/validate_spec.py --spec-dir AutoOpenCode/specs/001-feature/ --checkpoint plan
+    python AutoOpenCode/validate_spec.py --spec-dir AutoOpenCode/specs/001-feature/ --checkpoint all
 """
 
 import argparse

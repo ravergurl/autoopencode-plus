@@ -1,7 +1,7 @@
 /**
  * CLI Tool Manager
  *
- * Centralized management for CLI tools (Python, Git, GitHub CLI, Claude CLI) used throughout
+ * Centralized management for CLI tools (Python, Git, GitHub CLI, OpenCode CLI) used throughout
  * the application. Provides intelligent multi-level detection with user
  * configuration support.
  *
@@ -15,7 +15,7 @@
  * Features:
  * - Session-based caching (no TTL - cache persists until app restart or settings
  *   change)
- * - Version validation (Python 3.10+ required for claude-agent-sdk)
+ * - Version validation (Python 3.10+ required for opencode-agent-sdk)
  * - Platform-aware detection (macOS, Windows, Linux)
  * - Graceful fallbacks when tools not found
  */
@@ -54,7 +54,7 @@ import {
 /**
  * Supported CLI tools managed by this system
  */
-export type CLITool = 'python' | 'git' | 'gh' | 'claude';
+export type CLITool = 'python' | 'git' | 'gh' | 'opencode';
 
 /**
  * User configuration for CLI tool paths
@@ -64,7 +64,7 @@ export interface ToolConfig {
   pythonPath?: string;
   gitPath?: string;
   githubCLIPath?: string;
-  claudePath?: string;
+  opencodePath?: string;
 }
 
 /**
@@ -124,62 +124,62 @@ function isWrongPlatformPath(pathStr: string | undefined): boolean {
 }
 
 // ============================================================================
-// SHARED HELPERS - Used by both sync and async Claude detection
+// SHARED HELPERS - Used by both sync and async OpenCode detection
 // ============================================================================
 
 /**
- * Configuration for Claude CLI detection paths
+ * Configuration for OpenCode CLI detection paths
  */
-interface ClaudeDetectionPaths {
+interface OpenCodeDetectionPaths {
   /** Homebrew paths for macOS (Apple Silicon and Intel) */
   homebrewPaths: string[];
   /** Platform-specific standard installation paths */
   platformPaths: string[];
-  /** Path to NVM versions directory for Node.js-installed Claude */
+  /** Path to NVM versions directory for Node.js-installed OpenCode */
   nvmVersionsDir: string;
 }
 
 /**
- * Get all candidate paths for Claude CLI detection.
+ * Get all candidate paths for OpenCode CLI detection.
  *
- * Returns platform-specific paths where Claude CLI might be installed.
+ * Returns platform-specific paths where OpenCode CLI might be installed.
  * This pure function consolidates path configuration used by both sync
  * and async detection methods.
  *
  * IMPORTANT: This function has a corresponding implementation in the Python backend:
- * apps/backend/core/client.py (_get_claude_detection_paths)
+ * apps/backend/core/client.py (_get_opencode_detection_paths)
  *
  * Both implementations MUST be kept in sync to ensure consistent detection behavior
  * across the Electron frontend and Python backend.
  *
  * When adding new detection paths, update BOTH:
- * 1. This function (getClaudeDetectionPaths in cli-tool-manager.ts)
- * 2. _get_claude_detection_paths() in client.py
+ * 1. This function (getOpenCodeDetectionPaths in cli-tool-manager.ts)
+ * 2. _get_opencode_detection_paths() in client.py
  *
  * @param homeDir - User's home directory (from os.homedir())
  * @returns Object containing homebrew, platform, and NVM paths
  *
  * @example
- * const paths = getClaudeDetectionPaths('/Users/john');
- * // On macOS: { homebrewPaths: ['/opt/homebrew/bin/claude', ...], ... }
+ * const paths = getOpenCodeDetectionPaths('/Users/john');
+ * // On macOS: { homebrewPaths: ['/opt/homebrew/bin/opencode', ...], ... }
  */
-export function getClaudeDetectionPaths(homeDir: string): ClaudeDetectionPaths {
+export function getOpenCodeDetectionPaths(homeDir: string): OpenCodeDetectionPaths {
   const homebrewPaths = [
-    '/opt/homebrew/bin/claude', // Apple Silicon
-    '/usr/local/bin/claude',    // Intel Mac
+    '/opt/homebrew/bin/opencode', // Apple Silicon
+    '/usr/local/bin/opencode',    // Intel Mac
   ];
 
   const platformPaths = isWindows()
     ? [
-        joinPaths(homeDir, 'AppData', 'Local', 'Programs', 'claude', `claude${getExecutableExtension()}`),
-        joinPaths(homeDir, 'AppData', 'Roaming', 'npm', 'claude.cmd'),
-        joinPaths(homeDir, '.local', 'bin', `claude${getExecutableExtension()}`),
-        'C:\\Program Files\\Claude\\claude.exe',
-        'C:\\Program Files (x86)\\Claude\\claude.exe',
+        joinPaths(homeDir, 'AppData', 'Local', 'Programs', 'opencode', `opencode${getExecutableExtension()}`),
+        joinPaths(homeDir, 'AppData', 'Roaming', 'npm', 'opencode.cmd'),
+        joinPaths(homeDir, '.local', 'bin', `opencode${getExecutableExtension()}`),
+        'C:\\Program Files\\OpenCode\\opencode.exe',
+        'C:\\Program Files (x86)\\OpenCode\\opencode.exe',
       ]
     : [
-        joinPaths(homeDir, '.local', 'bin', 'claude'),
-        joinPaths(homeDir, 'bin', 'claude'),
+        joinPaths(homeDir, '.local', 'bin', 'opencode'),
+        joinPaths(homeDir, 'bin', 'opencode'),
       ];
 
   const nvmVersionsDir = joinPaths(homeDir, '.nvm', 'versions', 'node');
@@ -233,23 +233,23 @@ export function sortNvmVersionDirs(
  * Returns null if validation failed, otherwise constructs the full result object.
  * This helper consolidates the result-building logic used throughout detection.
  *
- * @param claudePath - The path that was validated
- * @param validation - The validation result from validateClaude/validateClaudeAsync
+ * @param opencodePath - The path that was validated
+ * @param validation - The validation result from validateOpenCode/validateOpenCodeAsync
  * @param source - The source of detection ('user-config', 'homebrew', 'system-path', 'nvm')
- * @param messagePrefix - Prefix for the success message (e.g., 'Using Homebrew Claude CLI')
+ * @param messagePrefix - Prefix for the success message (e.g., 'Using Homebrew OpenCode CLI')
  * @returns ToolDetectionResult if valid, null if validation failed
  *
  * @example
- * const result = buildClaudeDetectionResult(
- *   '/opt/homebrew/bin/claude',
+ * const result = buildOpenCodeDetectionResult(
+ *   '/opt/homebrew/bin/opencode',
  *   { valid: true, version: '1.0.0', message: 'OK' },
  *   'homebrew',
- *   'Using Homebrew Claude CLI'
+ *   'Using Homebrew OpenCode CLI'
  * );
- * // Returns: { found: true, path: '/opt/homebrew/bin/claude', version: '1.0.0', ... }
+ * // Returns: { found: true, path: '/opt/homebrew/bin/opencode', version: '1.0.0', ... }
  */
-export function buildClaudeDetectionResult(
-  claudePath: string,
+export function buildOpenCodeDetectionResult(
+  opencodePath: string,
   validation: ToolValidation,
   source: ToolDetectionResult['source'],
   messagePrefix: string
@@ -259,10 +259,10 @@ export function buildClaudeDetectionResult(
   }
   return {
     found: true,
-    path: claudePath,
+    path: opencodePath,
     version: validation.version,
     source,
-    message: `${messagePrefix}: ${claudePath}`,
+    message: `${messagePrefix}: ${opencodePath}`,
   };
 }
 
@@ -352,8 +352,8 @@ class CLIToolManager {
         return this.detectGit();
       case 'gh':
         return this.detectGitHubCLI();
-      case 'claude':
-        return this.detectClaude();
+      case 'opencode':
+        return this.detectOpenCode();
       default:
         return {
           found: false,
@@ -372,7 +372,7 @@ class CLIToolManager {
    * 3. Homebrew Python (macOS)
    * 4. System PATH (py -3, python3, python)
    *
-   * Validates Python version >= 3.10.0 (required by claude-agent-sdk)
+   * Validates Python version >= 3.10.0 (required by opencode-agent-sdk)
    *
    * @returns Detection result for Python
    */
@@ -702,67 +702,67 @@ class CLIToolManager {
   }
 
   /**
-   * Detect Claude CLI with multi-level priority
+   * Detect OpenCode CLI with multi-level priority
    *
    * Priority order:
    * 1. User configuration (if valid for current platform)
-   * 2. Homebrew claude (macOS)
+   * 2. Homebrew opencode (macOS)
    * 3. System PATH
    * 4. Windows where.exe (Windows only - finds executables via PATH + Registry)
    * 5. NVM paths (Unix only - checks Node.js version managers)
    * 6. Platform-specific standard locations
    *
-   * @returns Detection result for Claude CLI
+   * @returns Detection result for OpenCode CLI
    */
-  private detectClaude(): ToolDetectionResult {
+  private detectOpenCode(): ToolDetectionResult {
     const homeDir = os.homedir();
-    const paths = getClaudeDetectionPaths(homeDir);
+    const paths = getOpenCodeDetectionPaths(homeDir);
 
     // 1. User configuration
-    if (this.userConfig.claudePath) {
-      if (isWrongPlatformPath(this.userConfig.claudePath)) {
+    if (this.userConfig.opencodePath) {
+      if (isWrongPlatformPath(this.userConfig.opencodePath)) {
         console.warn(
-          `[Claude CLI] User-configured path is from different platform, ignoring: ${this.userConfig.claudePath}`
+          `[OpenCode CLI] User-configured path is from different platform, ignoring: ${this.userConfig.opencodePath}`
         );
-      } else if (isWindows() && !isSecurePath(this.userConfig.claudePath)) {
+      } else if (isWindows() && !isSecurePath(this.userConfig.opencodePath)) {
         console.warn(
-          `[Claude CLI] User-configured path failed security validation, ignoring: ${this.userConfig.claudePath}`
+          `[OpenCode CLI] User-configured path failed security validation, ignoring: ${this.userConfig.opencodePath}`
         );
       } else {
-        const validation = this.validateClaude(this.userConfig.claudePath);
-        const result = buildClaudeDetectionResult(
-          this.userConfig.claudePath, validation, 'user-config', 'Using user-configured Claude CLI'
+        const validation = this.validateOpenCode(this.userConfig.opencodePath);
+        const result = buildOpenCodeDetectionResult(
+          this.userConfig.opencodePath, validation, 'user-config', 'Using user-configured OpenCode CLI'
         );
         if (result) return result;
-        console.warn(`[Claude CLI] User-configured path invalid: ${validation.message}`);
+        console.warn(`[OpenCode CLI] User-configured path invalid: ${validation.message}`);
       }
     }
 
     // 2. Homebrew (macOS)
     if (isMacOS()) {
-      for (const claudePath of paths.homebrewPaths) {
-        if (existsSync(claudePath)) {
-          const validation = this.validateClaude(claudePath);
-          const result = buildClaudeDetectionResult(claudePath, validation, 'homebrew', 'Using Homebrew Claude CLI');
+      for (const opencodePath of paths.homebrewPaths) {
+        if (existsSync(opencodePath)) {
+          const validation = this.validateOpenCode(opencodePath);
+          const result = buildOpenCodeDetectionResult(opencodePath, validation, 'homebrew', 'Using Homebrew OpenCode CLI');
           if (result) return result;
         }
       }
     }
 
     // 3. System PATH (augmented)
-    const systemClaudePath = findExecutable('claude');
-    if (systemClaudePath) {
-      const validation = this.validateClaude(systemClaudePath);
-      const result = buildClaudeDetectionResult(systemClaudePath, validation, 'system-path', 'Using system Claude CLI');
+    const systemOpenCodePath = findExecutable('opencode');
+    if (systemOpenCodePath) {
+      const validation = this.validateOpenCode(systemOpenCodePath);
+      const result = buildOpenCodeDetectionResult(systemOpenCodePath, validation, 'system-path', 'Using system OpenCode CLI');
       if (result) return result;
     }
 
     // 4. Windows where.exe detection (Windows only - most reliable for custom installs)
     if (isWindows()) {
-      const whereClaudePath = findWindowsExecutableViaWhere('claude', '[Claude CLI]');
-      if (whereClaudePath) {
-        const validation = this.validateClaude(whereClaudePath);
-        const result = buildClaudeDetectionResult(whereClaudePath, validation, 'system-path', 'Using Windows Claude CLI');
+      const whereOpenCodePath = findWindowsExecutableViaWhere('opencode', '[OpenCode CLI]');
+      if (whereOpenCodePath) {
+        const validation = this.validateOpenCode(whereOpenCodePath);
+        const result = buildOpenCodeDetectionResult(whereOpenCodePath, validation, 'system-path', 'Using Windows OpenCode CLI');
         if (result) return result;
       }
     }
@@ -775,24 +775,24 @@ class CLIToolManager {
           const versionNames = sortNvmVersionDirs(nodeVersions);
 
           for (const versionName of versionNames) {
-            const nvmClaudePath = path.join(paths.nvmVersionsDir, versionName, 'bin', 'claude');
-            if (existsSync(nvmClaudePath)) {
-              const validation = this.validateClaude(nvmClaudePath);
-              const result = buildClaudeDetectionResult(nvmClaudePath, validation, 'nvm', 'Using NVM Claude CLI');
+            const nvmOpenCodePath = path.join(paths.nvmVersionsDir, versionName, 'bin', 'opencode');
+            if (existsSync(nvmOpenCodePath)) {
+              const validation = this.validateOpenCode(nvmOpenCodePath);
+              const result = buildOpenCodeDetectionResult(nvmOpenCodePath, validation, 'nvm', 'Using NVM OpenCode CLI');
               if (result) return result;
             }
           }
         }
       } catch (error) {
-        console.warn(`[Claude CLI] Unable to read NVM directory: ${error}`);
+        console.warn(`[OpenCode CLI] Unable to read NVM directory: ${error}`);
       }
     }
 
     // 6. Platform-specific standard locations
-    for (const claudePath of paths.platformPaths) {
-      if (existsSync(claudePath)) {
-        const validation = this.validateClaude(claudePath);
-        const result = buildClaudeDetectionResult(claudePath, validation, 'system-path', 'Using Claude CLI');
+    for (const opencodePath of paths.platformPaths) {
+      if (existsSync(opencodePath)) {
+        const validation = this.validateOpenCode(opencodePath);
+        const result = buildOpenCodeDetectionResult(opencodePath, validation, 'system-path', 'Using OpenCode CLI');
         if (result) return result;
       }
     }
@@ -801,7 +801,7 @@ class CLIToolManager {
     return {
       found: false,
       source: 'fallback',
-      message: 'Claude CLI not found. Install from https://claude.ai/download',
+      message: 'OpenCode CLI not found. Install from https://opencode.ai/download',
     };
   }
 
@@ -809,7 +809,7 @@ class CLIToolManager {
    * Validate Python version and availability
    *
    * Checks that Python executable exists and meets minimum version requirement
-   * (3.10.0+) for claude-agent-sdk compatibility.
+   * (3.10.0+) for opencode-agent-sdk compatibility.
    *
    * @param pythonCmd - The Python command to validate
    * @returns Validation result with version information
@@ -927,14 +927,14 @@ class CLIToolManager {
   }
 
   /**
-   * Validate Claude CLI availability and version
+   * Validate OpenCode CLI availability and version
    *
-   * @param claudeCmd - The Claude CLI command to validate
+   * @param opencodeCmd - The OpenCode CLI command to validate
    * @returns Validation result with version information
    */
-  private validateClaude(claudeCmd: string): ToolValidation {
+  private validateOpenCode(opencodeCmd: string): ToolValidation {
     try {
-      const trimmedCmd = claudeCmd.trim();
+      const trimmedCmd = opencodeCmd.trim();
       const unquotedCmd =
         trimmedCmd.startsWith('"') && trimmedCmd.endsWith('"')
           ? trimmedCmd.slice(1, -1)
@@ -952,7 +952,7 @@ class CLIToolManager {
         if (!isSecurePath(unquotedCmd)) {
           return {
             valid: false,
-            message: `Claude CLI path failed security validation: ${unquotedCmd}`,
+            message: `OpenCode CLI path failed security validation: ${unquotedCmd}`,
           };
         }
         const cmdExe = process.env.ComSpec
@@ -981,19 +981,19 @@ class CLIToolManager {
         ).trim();
       }
 
-      // Claude CLI version output format: "claude-code version X.Y.Z" or similar
+      // OpenCode CLI version output format: "opencode version X.Y.Z" or similar
       const match = version.match(/(\d+\.\d+\.\d+)/);
       const versionStr = match ? match[1] : version.split('\n')[0];
 
       return {
         valid: true,
         version: versionStr,
-        message: `Claude CLI ${versionStr} is available`,
+        message: `OpenCode CLI ${versionStr} is available`,
       };
     } catch (error) {
       return {
         valid: false,
-        message: `Failed to validate Claude CLI: ${error instanceof Error ? error.message : String(error)}`,
+        message: `Failed to validate OpenCode CLI: ${error instanceof Error ? error.message : String(error)}`,
       };
     }
   }
@@ -1048,8 +1048,8 @@ class CLIToolManager {
    */
   private async detectToolPathAsync(tool: CLITool): Promise<ToolDetectionResult> {
     switch (tool) {
-      case 'claude':
-        return this.detectClaudeAsync();
+      case 'opencode':
+        return this.detectOpenCodeAsync();
       case 'python':
         return this.detectPythonAsync();
       case 'git':
@@ -1066,14 +1066,14 @@ class CLIToolManager {
   }
 
   /**
-   * Validate Claude CLI asynchronously (non-blocking)
+   * Validate OpenCode CLI asynchronously (non-blocking)
    *
-   * @param claudeCmd - The Claude CLI command to validate
+   * @param opencodeCmd - The OpenCode CLI command to validate
    * @returns Promise resolving to validation result
    */
-  private async validateClaudeAsync(claudeCmd: string): Promise<ToolValidation> {
+  private async validateOpenCodeAsync(opencodeCmd: string): Promise<ToolValidation> {
     try {
-      const trimmedCmd = claudeCmd.trim();
+      const trimmedCmd = opencodeCmd.trim();
       const unquotedCmd =
         trimmedCmd.startsWith('"') && trimmedCmd.endsWith('"')
           ? trimmedCmd.slice(1, -1)
@@ -1091,7 +1091,7 @@ class CLIToolManager {
         if (!isSecurePath(unquotedCmd)) {
           return {
             valid: false,
-            message: `Claude CLI path failed security validation: ${unquotedCmd}`,
+            message: `OpenCode CLI path failed security validation: ${unquotedCmd}`,
           };
         }
         const cmdExe = process.env.ComSpec
@@ -1125,12 +1125,12 @@ class CLIToolManager {
       return {
         valid: true,
         version: versionStr,
-        message: `Claude CLI ${versionStr} is available`,
+        message: `OpenCode CLI ${versionStr} is available`,
       };
     } catch (error) {
       return {
         valid: false,
-        message: `Failed to validate Claude CLI: ${error instanceof Error ? error.message : String(error)}`,
+        message: `Failed to validate OpenCode CLI: ${error instanceof Error ? error.message : String(error)}`,
       };
     }
   }
@@ -1258,11 +1258,11 @@ class CLIToolManager {
   }
 
   /**
-   * Detect Claude CLI asynchronously (non-blocking)
+   * Detect OpenCode CLI asynchronously (non-blocking)
    *
    * Priority order:
    * 1. User configuration (if valid for current platform)
-   * 2. Homebrew claude (macOS)
+   * 2. Homebrew opencode (macOS)
    * 3. System PATH
    * 4. Windows where.exe (Windows only - finds executables via PATH + Registry)
    * 5. NVM paths (Unix only - checks Node.js version managers)
@@ -1270,55 +1270,55 @@ class CLIToolManager {
    *
    * @returns Promise resolving to detection result
    */
-  private async detectClaudeAsync(): Promise<ToolDetectionResult> {
+  private async detectOpenCodeAsync(): Promise<ToolDetectionResult> {
     const homeDir = os.homedir();
-    const paths = getClaudeDetectionPaths(homeDir);
+    const paths = getOpenCodeDetectionPaths(homeDir);
 
     // 1. User configuration
-    if (this.userConfig.claudePath) {
-      if (isWrongPlatformPath(this.userConfig.claudePath)) {
+    if (this.userConfig.opencodePath) {
+      if (isWrongPlatformPath(this.userConfig.opencodePath)) {
         console.warn(
-          `[Claude CLI] User-configured path is from different platform, ignoring: ${this.userConfig.claudePath}`
+          `[OpenCode CLI] User-configured path is from different platform, ignoring: ${this.userConfig.opencodePath}`
         );
-      } else if (isWindows() && !isSecurePath(this.userConfig.claudePath)) {
+      } else if (isWindows() && !isSecurePath(this.userConfig.opencodePath)) {
         console.warn(
-          `[Claude CLI] User-configured path failed security validation, ignoring: ${this.userConfig.claudePath}`
+          `[OpenCode CLI] User-configured path failed security validation, ignoring: ${this.userConfig.opencodePath}`
         );
       } else {
-        const validation = await this.validateClaudeAsync(this.userConfig.claudePath);
-        const result = buildClaudeDetectionResult(
-          this.userConfig.claudePath, validation, 'user-config', 'Using user-configured Claude CLI'
+        const validation = await this.validateOpenCodeAsync(this.userConfig.opencodePath);
+        const result = buildOpenCodeDetectionResult(
+          this.userConfig.opencodePath, validation, 'user-config', 'Using user-configured OpenCode CLI'
         );
         if (result) return result;
-        console.warn(`[Claude CLI] User-configured path invalid: ${validation.message}`);
+        console.warn(`[OpenCode CLI] User-configured path invalid: ${validation.message}`);
       }
     }
 
     // 2. Homebrew (macOS)
     if (isMacOS()) {
-      for (const claudePath of paths.homebrewPaths) {
-        if (await existsAsync(claudePath)) {
-          const validation = await this.validateClaudeAsync(claudePath);
-          const result = buildClaudeDetectionResult(claudePath, validation, 'homebrew', 'Using Homebrew Claude CLI');
+      for (const opencodePath of paths.homebrewPaths) {
+        if (await existsAsync(opencodePath)) {
+          const validation = await this.validateOpenCodeAsync(opencodePath);
+          const result = buildOpenCodeDetectionResult(opencodePath, validation, 'homebrew', 'Using Homebrew OpenCode CLI');
           if (result) return result;
         }
       }
     }
 
     // 3. System PATH (augmented) - using async findExecutable
-    const systemClaudePath = await findExecutableAsync('claude');
-    if (systemClaudePath) {
-      const validation = await this.validateClaudeAsync(systemClaudePath);
-      const result = buildClaudeDetectionResult(systemClaudePath, validation, 'system-path', 'Using system Claude CLI');
+    const systemOpenCodePath = await findExecutableAsync('opencode');
+    if (systemOpenCodePath) {
+      const validation = await this.validateOpenCodeAsync(systemOpenCodePath);
+      const result = buildOpenCodeDetectionResult(systemOpenCodePath, validation, 'system-path', 'Using system OpenCode CLI');
       if (result) return result;
     }
 
     // 4. Windows where.exe detection (async, non-blocking)
     if (isWindows()) {
-      const whereClaudePath = await findWindowsExecutableViaWhereAsync('claude', '[Claude CLI]');
-      if (whereClaudePath) {
-        const validation = await this.validateClaudeAsync(whereClaudePath);
-        const result = buildClaudeDetectionResult(whereClaudePath, validation, 'system-path', 'Using Windows Claude CLI');
+      const whereOpenCodePath = await findWindowsExecutableViaWhereAsync('opencode', '[OpenCode CLI]');
+      if (whereOpenCodePath) {
+        const validation = await this.validateOpenCodeAsync(whereOpenCodePath);
+        const result = buildOpenCodeDetectionResult(whereOpenCodePath, validation, 'system-path', 'Using Windows OpenCode CLI');
         if (result) return result;
       }
     }
@@ -1331,24 +1331,24 @@ class CLIToolManager {
           const versionNames = sortNvmVersionDirs(nodeVersions);
 
           for (const versionName of versionNames) {
-            const nvmClaudePath = path.join(paths.nvmVersionsDir, versionName, 'bin', 'claude');
-            if (await existsAsync(nvmClaudePath)) {
-              const validation = await this.validateClaudeAsync(nvmClaudePath);
-              const result = buildClaudeDetectionResult(nvmClaudePath, validation, 'nvm', 'Using NVM Claude CLI');
+            const nvmOpenCodePath = path.join(paths.nvmVersionsDir, versionName, 'bin', 'opencode');
+            if (await existsAsync(nvmOpenCodePath)) {
+              const validation = await this.validateOpenCodeAsync(nvmOpenCodePath);
+              const result = buildOpenCodeDetectionResult(nvmOpenCodePath, validation, 'nvm', 'Using NVM OpenCode CLI');
               if (result) return result;
             }
           }
         }
       } catch (error) {
-        console.warn(`[Claude CLI] Unable to read NVM directory: ${error}`);
+        console.warn(`[OpenCode CLI] Unable to read NVM directory: ${error}`);
       }
     }
 
     // 6. Platform-specific standard locations
-    for (const claudePath of paths.platformPaths) {
-      if (await existsAsync(claudePath)) {
-        const validation = await this.validateClaudeAsync(claudePath);
-        const result = buildClaudeDetectionResult(claudePath, validation, 'system-path', 'Using Claude CLI');
+    for (const opencodePath of paths.platformPaths) {
+      if (await existsAsync(opencodePath)) {
+        const validation = await this.validateOpenCodeAsync(opencodePath);
+        const result = buildOpenCodeDetectionResult(opencodePath, validation, 'system-path', 'Using OpenCode CLI');
         if (result) return result;
       }
     }
@@ -1357,7 +1357,7 @@ class CLIToolManager {
     return {
       found: false,
       source: 'fallback',
-      message: 'Claude CLI not found. Install from https://claude.ai/download',
+      message: 'OpenCode CLI not found. Install from https://opencode.ai/download',
     };
   }
 
@@ -1847,8 +1847,8 @@ export function clearToolCache(): void {
  * import { isPathFromWrongPlatform } from './cli-tool-manager';
  *
  * // On macOS, this returns true for Windows paths
- * isPathFromWrongPlatform('C:\\Program Files\\claude.exe'); // true
- * isPathFromWrongPlatform('/usr/local/bin/claude'); // false
+ * isPathFromWrongPlatform('C:\\Program Files\\opencode.exe'); // true
+ * isPathFromWrongPlatform('/usr/local/bin/opencode'); // false
  * ```
  */
 export function isPathFromWrongPlatform(pathStr: string | undefined): boolean {
@@ -1872,7 +1872,7 @@ export function isPathFromWrongPlatform(pathStr: string | undefined): boolean {
  * ```typescript
  * import { getToolPathAsync } from './cli-tool-manager';
  *
- * const claudePath = await getToolPathAsync('claude');
+ * const opencodePath = await getToolPathAsync('opencode');
  * ```
  */
 export async function getToolPathAsync(tool: CLITool): Promise<string> {
@@ -1885,7 +1885,7 @@ export async function getToolPathAsync(tool: CLITool): Promise<string> {
  * Call this during app startup to detect tools in the background.
  * Subsequent calls to getToolPath/getToolPathAsync will use cached values.
  *
- * @param tools - Array of tools to pre-warm (defaults to ['claude'])
+ * @param tools - Array of tools to pre-warm (defaults to ['opencode'])
  *
  * @example
  * ```typescript
@@ -1894,11 +1894,11 @@ export async function getToolPathAsync(tool: CLITool): Promise<string> {
  * // In app startup
  * app.whenReady().then(() => {
  *   // ... setup code ...
- *   preWarmToolCache(['claude', 'git', 'gh']);
+ *   preWarmToolCache(['opencode', 'git', 'gh']);
  * });
  * ```
  */
-export async function preWarmToolCache(tools: CLITool[] = ['claude']): Promise<void> {
+export async function preWarmToolCache(tools: CLITool[] = ['opencode']): Promise<void> {
   console.warn('[CLI Tools] Pre-warming cache for:', tools.join(', '));
   await Promise.all(tools.map(tool => cliToolManager.getToolPathAsync(tool)));
   console.warn('[CLI Tools] Cache pre-warming complete');

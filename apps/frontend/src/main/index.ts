@@ -43,7 +43,7 @@ import { setupIpcHandlers } from './ipc-setup';
 import { AgentManager } from './agent';
 import { TerminalManager } from './terminal-manager';
 import { pythonEnvManager } from './python-env-manager';
-import { getUsageMonitor } from './claude-profile/usage-monitor';
+import { getUsageMonitor } from './opencode-profile/usage-monitor';
 import { initializeUsageMonitorForwarding } from './ipc-handlers/terminal-handlers';
 import { initializeAppUpdater, stopPeriodicUpdates } from './app-updater';
 import { DEFAULT_APP_SETTINGS } from '../shared/constants';
@@ -51,7 +51,7 @@ import { readSettingsFile } from './settings-utils';
 import { setupErrorLogging } from './app-logger';
 import { initSentryMain } from './sentry';
 import { preWarmToolCache } from './cli-tool-manager';
-import { initializeClaudeProfileManager } from './claude-profile-manager';
+import { initializeOpenCodeProfileManager } from './opencode-profile-manager';
 import type { AppSettings } from '../shared/types';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -96,7 +96,7 @@ function loadSettingsSync(): AppSettings {
 function cleanupStaleUpdateMetadata(): void {
   const userData = app.getPath('userData');
   const stalePaths = [
-    join(userData, 'auto-claude-source'),
+    join(userData, 'AutoOpenCode-source'),
     join(userData, 'backend-source'),
   ];
 
@@ -244,10 +244,10 @@ function createWindow(): void {
 }
 
 // Set app name before ready (for dock tooltip on macOS in dev mode)
-app.setName('Auto Claude');
+app.setName('AutoOpenCode');
 if (process.platform === 'darwin') {
   // Force the name to appear in dock on macOS
-  app.name = 'Auto Claude';
+  app.name = 'AutoOpenCode';
 }
 
 // Fix Windows GPU cache permission errors (0x5 Access Denied)
@@ -260,7 +260,7 @@ if (process.platform === 'win32') {
 // Initialize the application
 app.whenReady().then(() => {
   // Set app user model id for Windows
-  electronApp.setAppUserModelId('com.autoclaude.ui');
+  electronApp.setAppUserModelId('com.autoopencode.ui');
 
   // Clear cache on Windows to prevent permission errors from stale cache
   if (process.platform === 'win32') {
@@ -295,7 +295,7 @@ app.whenReady().then(() => {
   // Initialize agent manager
   agentManager = new AgentManager();
 
-  // Load settings and configure agent manager with Python and auto-claude paths
+  // Load settings and configure agent manager with Python and AutoOpenCode paths
   // Uses EAFP pattern (try/catch) instead of LBYL (existsSync) to avoid TOCTOU race conditions
   const settingsPath = join(app.getPath('userData'), 'settings.json');
   try {
@@ -316,11 +316,11 @@ app.whenReady().then(() => {
 
       if (!specRunnerExists) {
         // Migration: Try to fix stale paths from old project structure
-        // Old structure: /path/to/project/auto-claude
+        // Old structure: /path/to/project/AutoOpenCode
         // New structure: /path/to/project/apps/backend
         let migrated = false;
-        if (validAutoBuildPath.endsWith('/auto-claude') || validAutoBuildPath.endsWith('\\auto-claude')) {
-          const basePath = validAutoBuildPath.replace(/[/\\]auto-claude$/, '');
+        if (validAutoBuildPath.endsWith('/AutoOpenCode') || validAutoBuildPath.endsWith('\\AutoOpenCode')) {
+          const basePath = validAutoBuildPath.replace(/[/\\]AutoOpenCode$/, '');
           const correctedPath = join(basePath, 'apps', 'backend');
           const correctedSpecRunnerPath = join(correctedPath, 'runners', 'spec_runner.py');
 
@@ -384,16 +384,16 @@ app.whenReady().then(() => {
   // This ensures CLI detection is done before user needs it
   // Include all commonly used tools to prevent sync blocking on first use
   setImmediate(() => {
-    preWarmToolCache(['claude', 'git', 'gh', 'python']).catch((error) => {
+    preWarmToolCache(['opencode', 'git', 'gh', 'python']).catch((error) => {
       console.warn('[main] Failed to pre-warm CLI cache:', error);
     });
   });
 
-  // Initialize Claude profile manager, then start usage monitor
+  // Initialize OpenCode profile manager, then start usage monitor
   // We do this sequentially to ensure profile data (including auto-switch settings)
   // is loaded BEFORE the usage monitor attempts to read settings.
   // This prevents the "UsageMonitor disabled" error due to race condition.
-  initializeClaudeProfileManager()
+  initializeOpenCodeProfileManager()
     .then(() => {
       // Only start monitoring if window is still available (app not quitting)
       if (mainWindow) {

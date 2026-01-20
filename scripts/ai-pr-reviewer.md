@@ -1,6 +1,6 @@
 # AI PR Reviewer Prompt
 
-**Copy this entire prompt and use it with Claude Code or any AI assistant when reviewing PRs.**
+**Copy this entire prompt and use it with OpenCode CLI or any AI assistant when reviewing PRs.**
 
 ---
 
@@ -92,7 +92,7 @@ Answer each question below. If you cannot answer with confidence, FLAG IT and re
 - [ ] Verified this isn't duplicating existing functionality
 
 **Q2.2:** Is this adding something that existing code already covers?
-- Example: Adding `~/.claude/local/claude` when `~/.local/bin/claude` already exists
+- Example: Adding `~/.opencode/local/opencode` when `~/.local/bin/opencode` already exists
 - [ ] No duplication of existing paths/options
 - [ ] No redundant fallback mechanisms
 - [ ] New code serves a distinct purpose
@@ -411,21 +411,21 @@ Your goal is not to block PRs, but to ensure that every merged change:
 
 ## Example: Applying This to PR #103
 
-**PR Claim:** "Fixed FileNotFoundError by adding `~/.claude/local/claude` path"
+**PR Claim:** "Fixed FileNotFoundError by adding `~/.opencode/local/opencode` path"
 
 **❌ What was missed:**
 
 1. **Redundancy Check Failed:**
-   - Existing code already had `~/.local/bin/claude` (the actual install location)
+   - Existing code already had `~/.local/bin/opencode` (the actual install location)
    - New path duplicated existing coverage
 
 2. **Path Validation Failed:**
-   - Path `~/.claude/local/claude` doesn't exist on standard installations
-   - Not documented in official Claude Code install guides
+   - Path `~/.opencode/local/opencode` doesn't exist on standard installations
+   - Not documented in official OpenCode CLI install guides
    - No evidence provided (no `ls` output showing path exists)
 
 3. **Problem Verification Failed:**
-   - Root cause not identified (why wasn't `~/.local/bin/claude` found?)
+   - Root cause not identified (why wasn't `~/.local/bin/opencode` found?)
    - No demonstration of error occurring when path was missing
    - No demonstration of fix resolving the error
 
@@ -436,11 +436,11 @@ Your goal is not to block PRs, but to ensure that every merged change:
 
 **✅ What should have been asked:**
 
-1. "Please run `which claude` and `ls -la ~/.claude/local/claude` on your system"
-2. "Can you show the official documentation stating Claude installs there?"
-3. "Why isn't the existing `~/.local/bin/claude` path working?"
+1. "Please run `which opencode` and `ls -la ~/.opencode/local/opencode` on your system"
+2. "Can you show the official documentation stating OpenCode installs there?"
+3. "Why isn't the existing `~/.local/bin/opencode` path working?"
 4. "Can you demonstrate the error occurring, then show this fix resolves it?"
-5. "Have you tested on a fresh Claude Code installation?"
+5. "Have you tested on a fresh OpenCode CLI installation?"
 
 **Result:** Would have caught that this was a FALSE POSITIVE before merge.
 

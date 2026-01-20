@@ -28,7 +28,7 @@
     "help": "Aide & Feedback"
   },
   "messages": {
-    "initializeToCreateTasks": "Initialisez Auto Claude pour créer des tâches"
+    "initializeToCreateTasks": "Initialisez autoopencode pour créer des tâches"
   },
   "updateBanner": {
     "title": "Mise à jour disponible",
@@ -39,12 +39,12 @@
     "dismiss": "Ignorer",
     "downloadError": "Échec du téléchargement de la mise à jour"
   },
-  "claudeCode": {
-    "checking": "Vérification de Claude Code...",
-    "upToDate": "Claude Code est à jour",
-    "updateAvailable": "Mise à jour Claude Code disponible",
-    "notInstalled": "Claude Code non installé",
-    "error": "Erreur de vérification de Claude Code",
+  "opencodeCode": {
+    "checking": "Vérification de OpenCode CLI...",
+    "upToDate": "OpenCode CLI est à jour",
+    "updateAvailable": "Mise à jour OpenCode CLI disponible",
+    "notInstalled": "OpenCode CLI non installé",
+    "error": "Erreur de vérification de OpenCode CLI",
     "installed": "Installé",
     "outdated": "Mise à jour disponible",
     "missing": "Non installé",
@@ -52,12 +52,12 @@
     "latest": "Dernière",
     "path": "Chemin",
     "lastChecked": "Dernière vérification",
-    "learnMore": "En savoir plus sur Claude Code",
-    "learnMoreAriaLabel": "En savoir plus sur Claude Code (s'ouvre dans une nouvelle fenêtre)",
-    "viewChangelog": "Voir le journal des modifications Claude Code",
-    "viewChangelogAriaLabel": "Voir le journal des modifications Claude Code (s'ouvre dans une nouvelle fenêtre)",
-    "updateWarningTitle": "Mettre à jour Claude Code ?",
-    "updateWarningDescription": "La mise à jour fermera toutes les sessions Claude Code en cours. Tout travail non sauvegardé dans ces sessions pourrait être perdu. Assurez-vous de sauvegarder votre travail avant de continuer.",
+    "learnMore": "En savoir plus sur OpenCode CLI",
+    "learnMoreAriaLabel": "En savoir plus sur OpenCode CLI (s'ouvre dans une nouvelle fenêtre)",
+    "viewChangelog": "Voir le journal des modifications OpenCode CLI",
+    "viewChangelogAriaLabel": "Voir le journal des modifications OpenCode CLI (s'ouvre dans une nouvelle fenêtre)",
+    "updateWarningTitle": "Mettre à jour OpenCode CLI ?",
+    "updateWarningDescription": "La mise à jour fermera toutes les sessions OpenCode CLI en cours. Tout travail non sauvegardé dans ces sessions pourrait être perdu. Assurez-vous de sauvegarder votre travail avant de continuer.",
     "updateWarningTerminalNote": "Une fenêtre de terminal s'ouvrira pour exécuter la commande d'installation. Veuillez attendre la fin de l'installation avant de continuer.",
     "updateAnyway": "Ouvrir le terminal et mettre à jour",
     "switchVersion": "Changer de version",
@@ -66,7 +66,7 @@
     "failedToLoadVersions": "Échec du chargement des versions",
     "installingVersion": "Installation de la version {{version}}...",
     "rollbackWarningTitle": "Passer à la version {{version}} ?",
-    "rollbackWarningDescription": "Le changement de version fermera toutes les sessions Claude Code en cours. Tout travail non sauvegardé dans ces sessions pourrait être perdu. Assurez-vous de sauvegarder votre travail avant de continuer.",
+    "rollbackWarningDescription": "Le changement de version fermera toutes les sessions OpenCode CLI en cours. Tout travail non sauvegardé dans ces sessions pourrait être perdu. Assurez-vous de sauvegarder votre travail avant de continuer.",
     "rollbackWarningTerminalNote": "Une fenêtre de terminal s'ouvrira pour exécuter la commande d'installation. Veuillez attendre la fin de l'installation avant de continuer.",
     "switchAnyway": "Ouvrir le terminal et changer",
     "currentVersion": "Actuelle",
@@ -76,7 +76,7 @@
     "failedToLoadInstallations": "Échec du chargement des installations",
     "activeInstallation": "Active",
     "pathChangeWarningTitle": "Changer d'installation CLI ?",
-    "pathChangeWarningDescription": "Le changement d'installation CLI utilisera un binaire Claude Code différent. Les sessions en cours continueront à utiliser l'installation précédente jusqu'à leur redémarrage.",
+    "pathChangeWarningDescription": "Le changement d'installation CLI utilisera un binaire OpenCode CLI différent. Les sessions en cours continueront à utiliser l'installation précédente jusqu'à leur redémarrage.",
     "switchInstallationConfirm": "Changer",
     "versionUnknown": "version inconnue"
   }

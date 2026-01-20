@@ -24,8 +24,8 @@ export interface ProjectSettings {
   graphitiMcpUrl?: string;
   /** Main branch name for worktree creation (default: auto-detected or 'main') */
   mainBranch?: string;
-  /** Include CLAUDE.md instructions in agent system prompt (default: true) */
-  useClaudeMd?: boolean;
+  /** Include OPENCODE.md instructions in agent system prompt (default: true) */
+  useOpenCodeMd?: boolean;
 }
 
 export interface NotificationSettings {
@@ -182,7 +182,7 @@ export interface GraphitiConnectionTestResult {
 
 // Memory Provider Types
 // Embedding Providers: OpenAI, Voyage AI, Azure OpenAI, Ollama (local), Google, OpenRouter
-// Note: LLM provider removed - Claude SDK handles RAG queries
+// Note: LLM provider removed - OpenCode SDK handles RAG queries
 export type GraphitiEmbeddingProvider = 'openai' | 'voyage' | 'azure_openai' | 'ollama' | 'google' | 'openrouter';
 
 // Legacy type aliases for backward compatibility
@@ -190,7 +190,7 @@ export type GraphitiLLMProvider = 'openai' | 'anthropic' | 'azure_openai' | 'oll
 export type GraphitiProviderType = GraphitiLLMProvider;
 
 export interface GraphitiProviderConfig {
-  // Embedding Provider (LLM provider removed - Claude SDK handles RAG)
+  // Embedding Provider (LLM provider removed - OpenCode SDK handles RAG)
   embeddingProvider: GraphitiEmbeddingProvider;
   embeddingModel?: string;  // Embedding model, uses provider default if not specified
 
@@ -214,7 +214,7 @@ export interface GraphitiProviderConfig {
   // OpenRouter (multi-provider aggregator)
   openrouterApiKey?: string;
   openrouterBaseUrl?: string;  // Default: https://openrouter.ai/api/v1
-  openrouterLlmModel?: string;  // LLM model selection (e.g., 'anthropic/claude-sonnet-4')
+  openrouterLlmModel?: string;  // LLM model selection (e.g., 'anthropic/opencode-sonnet-4')
   openrouterEmbeddingModel?: string;
 
   // Ollama Embeddings (local, no API key required)
@@ -223,8 +223,8 @@ export interface GraphitiProviderConfig {
   ollamaEmbeddingDim?: number;
 
   // LadybugDB settings (embedded database - no Docker required)
-  database?: string;  // Database name (default: auto_claude_memory)
-  dbPath?: string;    // Database storage path (default: ~/.auto-claude/memories)
+  database?: string;  // Database name (default: auto_opencode_memory)
+  dbPath?: string;    // Database storage path (default: ~/.AutoOpenCode/memories)
 }
 
 export interface GraphitiProviderInfo {
@@ -288,11 +288,11 @@ export interface ProjectContextData {
 
 // Environment Configuration for project .env files
 export interface ProjectEnvConfig {
-  // Claude Authentication
-  claudeOAuthToken?: string;
-  claudeAuthStatus: 'authenticated' | 'token_set' | 'not_configured';
-  // Indicates if the Claude token is from global settings (not project-specific)
-  claudeTokenIsGlobal?: boolean;
+  // OpenCode Authentication
+  opencodeOAuthToken?: string;
+  opencodeAuthStatus: 'authenticated' | 'token_set' | 'not_configured';
+  // Indicates if the OpenCode token is from global settings (not project-specific)
+  opencodeTokenIsGlobal?: boolean;
 
   // Model Override
   autoBuildModel?: string;
@@ -358,7 +358,7 @@ export interface ProjectEnvConfig {
 
 /**
  * Per-agent MCP override configuration.
- * Stored in .auto-claude/.env as AGENT_MCP_<agent>_ADD and AGENT_MCP_<agent>_REMOVE
+ * Stored in .AutoOpenCode/.env as AGENT_MCP_<agent>_ADD and AGENT_MCP_<agent>_REMOVE
  */
 export interface AgentMcpOverride {
   /** MCP servers to add beyond the agent's defaults */
@@ -439,10 +439,10 @@ export interface McpTestConnectionResult {
   responseTime?: number;
 }
 
-// Auto Claude Initialization Types
+// AutoOpenCode Initialization Types
 export interface AutoBuildVersionInfo {
   isInitialized: boolean;
-  updateAvailable: boolean; // Always false - .auto-claude only contains data, no code to update
+  updateAvailable: boolean; // Always false - .AutoOpenCode only contains data, no code to update
 }
 
 export interface InitializationResult {

@@ -15,7 +15,7 @@ The planner:
 6. Outputs implementation_plan.json
 
 Usage:
-    python auto-claude/planner.py --spec-dir auto-claude/specs/001-feature/
+    python AutoOpenCode/planner.py --spec-dir AutoOpenCode/specs/001-feature/
 """
 
 import json

@@ -31,7 +31,7 @@ import {
   TooltipTrigger
 } from './ui/tooltip';
 import { cn } from '../lib/utils';
-import type { ClaudeProfile } from '../../shared/types';
+import type { OpenCodeProfile } from '../../shared/types';
 
 interface EnvConfigModalProps {
   open: boolean;
@@ -46,8 +46,8 @@ export function EnvConfigModal({
   open,
   onOpenChange,
   onConfigured,
-  title = 'Claude Authentication Required',
-  description = 'A Claude Code OAuth token is required to use AI features like Ideation and Roadmap generation.',
+  title = 'OpenCode Authentication Required',
+  description = 'A OpenCode CLI OAuth token is required to use AI features like Ideation and Roadmap generation.',
   projectId
 }: EnvConfigModalProps) {
   const [token, setToken] = useState('');
@@ -60,7 +60,7 @@ export function EnvConfigModal({
   const [success, setSuccess] = useState(false);
   const [sourcePath, setSourcePath] = useState<string | null>(null);
   const [hasExistingToken, setHasExistingToken] = useState(false);
-  const [claudeProfiles, setClaudeProfiles] = useState<Array<{
+  const [opencodeProfiles, setOpenCodeProfiles] = useState<Array<{
     id: string;
     name: string;
     oauthToken?: string;
@@ -70,7 +70,7 @@ export function EnvConfigModal({
   const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null);
   const [isLoadingProfiles, setIsLoadingProfiles] = useState(true);
 
-  // Load Claude profiles and check token status when modal opens
+  // Load OpenCode profiles and check token status when modal opens
   useEffect(() => {
     const loadData = async () => {
       if (!open) return;
@@ -81,10 +81,10 @@ export function EnvConfigModal({
       setSuccess(false);
 
       try {
-        // Load both token status and Claude profiles in parallel
+        // Load both token status and OpenCode profiles in parallel
         const [tokenResult, profilesResult] = await Promise.all([
           window.electronAPI.checkSourceToken(),
-          window.electronAPI.getClaudeProfiles()
+          window.electronAPI.getOpenCodeProfiles()
         ]);
 
         // Handle token status
@@ -100,12 +100,12 @@ export function EnvConfigModal({
           setError(tokenResult.error || 'Failed to check token status');
         }
 
-        // Handle Claude profiles
+        // Handle OpenCode profiles
         if (profilesResult.success && profilesResult.data) {
           const authenticatedProfiles = profilesResult.data.profiles.filter(
-            (p: ClaudeProfile) => p.oauthToken || (p.isDefault && p.configDir)
+            (p: OpenCodeProfile) => p.oauthToken || (p.isDefault && p.configDir)
           );
-          setClaudeProfiles(authenticatedProfiles);
+          setOpenCodeProfiles(authenticatedProfiles);
 
           // Auto-select first authenticated profile
           if (authenticatedProfiles.length > 0 && !selectedProfileId) {
@@ -154,16 +154,16 @@ export function EnvConfigModal({
 
     try {
       // Get the selected profile's token
-      const profile = claudeProfiles.find(p => p.id === selectedProfileId);
+      const profile = opencodeProfiles.find(p => p.id === selectedProfileId);
       if (!profile?.oauthToken) {
         setError('Selected profile does not have a valid token');
         setIsSaving(false);
         return;
       }
 
-      // Save the token to auto-claude .env
+      // Save the token to AutoOpenCode .env
       const result = await window.electronAPI.updateSourceEnv({
-        claudeOAuthToken: profile.oauthToken
+        opencodeOAuthToken: profile.oauthToken
       });
 
       if (result.success) {
@@ -195,8 +195,8 @@ export function EnvConfigModal({
     setError(null);
 
     try {
-      // Invoke the Claude setup-token flow in terminal
-      const result = await window.electronAPI.invokeClaudeSetup(projectId);
+      // Invoke the OpenCode setup-token flow in terminal
+      const result = await window.electronAPI.invokeOpenCodeSetup(projectId);
 
       if (!result.success) {
         setError(result.error || 'Failed to start authentication');
@@ -220,7 +220,7 @@ export function EnvConfigModal({
 
     try {
       const result = await window.electronAPI.updateSourceEnv({
-        claudeOAuthToken: token.trim()
+        opencodeOAuthToken: token.trim()
       });
 
       if (result.success) {
@@ -244,12 +244,12 @@ export function EnvConfigModal({
   };
 
   const handleCopyCommand = () => {
-    navigator.clipboard.writeText('claude setup-token');
+    navigator.clipboard.writeText('opencode auth login');
   };
 
   const handleOpenDocs = () => {
-    // Open the Claude Code documentation for getting a token
-    window.open('https://docs.anthropic.com/en/docs/claude-code', '_blank');
+    // Open the OpenCode CLI documentation for getting a token
+    window.open('https://docs.anthropic.com/en/docs/opencode', '_blank');
   };
 
   const handleClose = () => {
@@ -308,7 +308,7 @@ export function EnvConfigModal({
             )}
 
             {/* Option 1: Use existing authenticated profile */}
-            {!isLoadingProfiles && claudeProfiles.length > 0 && (
+            {!isLoadingProfiles && opencodeProfiles.length > 0 && (
               <div className="space-y-3">
                 <div className="rounded-lg bg-success/10 border border-success/30 p-4">
                   <div className="flex items-start gap-3">
@@ -318,7 +318,7 @@ export function EnvConfigModal({
                         Use Existing Account
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        You have {claudeProfiles.length} authenticated Claude account{claudeProfiles.length > 1 ? 's' : ''}. Select one to use:
+                        You have {opencodeProfiles.length} authenticated OpenCode account{opencodeProfiles.length > 1 ? 's' : ''}. Select one to use:
                       </p>
                     </div>
                   </div>
@@ -330,7 +330,7 @@ export function EnvConfigModal({
                     Select Account
                   </Label>
                   <div className="space-y-2">
-                    {claudeProfiles.map((profile) => (
+                    {opencodeProfiles.map((profile) => (
                       <button
                         key={profile.id}
                         onClick={() => setSelectedProfileId(profile.id)}
@@ -412,12 +412,12 @@ export function EnvConfigModal({
                     <Info className="h-5 w-5 text-info shrink-0 mt-0.5" />
                     <div className="flex-1">
                       <p className="text-sm text-foreground font-medium mb-1">
-                        {claudeProfiles.length > 0 ? 'Or Authenticate New Account' : 'Authenticate with Browser'}
+                        {opencodeProfiles.length > 0 ? 'Or Authenticate New Account' : 'Authenticate with Browser'}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {claudeProfiles.length > 0
-                          ? 'Add a new Claude account by logging in with your browser.'
-                          : 'Click below to open your browser and log in with your Claude account.'
+                        {opencodeProfiles.length > 0
+                          ? 'Add a new OpenCode account by logging in with your browser.'
+                          : 'Click below to open your browser and log in with your OpenCode account.'
                         }
                       </p>
                     </div>
@@ -429,7 +429,7 @@ export function EnvConfigModal({
                   disabled={isAuthenticating}
                   className="w-full"
                   size="lg"
-                  variant={claudeProfiles.length > 0 ? "outline" : "default"}
+                  variant={opencodeProfiles.length > 0 ? "outline" : "default"}
                 >
                   {isAuthenticating ? (
                     <>
@@ -439,7 +439,7 @@ export function EnvConfigModal({
                   ) : (
                     <>
                       <LogIn className="mr-2 h-5 w-5" />
-                      {claudeProfiles.length > 0 ? 'Authenticate New Account' : 'Authenticate with Browser'}
+                      {opencodeProfiles.length > 0 ? 'Authenticate New Account' : 'Authenticate with Browser'}
                     </>
                   )}
                 </Button>
@@ -484,11 +484,11 @@ export function EnvConfigModal({
                   <div className="text-xs text-muted-foreground space-y-1">
                     <p className="font-medium text-foreground">Steps:</p>
                     <ol className="list-decimal list-inside space-y-1">
-                      <li>Install Claude Code CLI if you haven't already</li>
+                      <li>Install OpenCode CLI CLI if you haven't already</li>
                       <li>
                         Run{' '}
                         <code className="px-1 py-0.5 bg-muted rounded font-mono">
-                          claude setup-token
+                          opencode auth login
                         </code>
                         {' '}
                         <button
@@ -512,7 +512,7 @@ export function EnvConfigModal({
                   {/* Token input */}
                   <div className="space-y-2">
                     <Label htmlFor="token" className="text-sm font-medium text-foreground">
-                      Claude Code OAuth Token
+                      OpenCode CLI OAuth Token
                     </Label>
                     <div className="relative">
                       <Input
@@ -546,7 +546,7 @@ export function EnvConfigModal({
                     <p className="text-xs text-muted-foreground">
                       The token will be saved to{' '}
                       <code className="px-1 py-0.5 bg-muted rounded font-mono">
-                        {sourcePath ? `${sourcePath}/.env` : 'auto-claude/.env'}
+                        {sourcePath ? `${sourcePath}/.env` : 'AutoOpenCode/.env'}
                       </code>
                     </p>
                   </div>
@@ -591,14 +591,14 @@ export function EnvConfigModal({
 }
 
 /**
- * Hook to check if the Claude token is configured
+ * Hook to check if the OpenCode token is configured
  * Returns { hasToken, isLoading, checkToken }
  *
  * This combines two sources of authentication:
  * 1. OAuth token from source .env (checked via checkSourceToken)
  * 2. Active API profile (custom Anthropic-compatible endpoint)
  */
-export function useClaudeTokenCheck() {
+export function useOpenCodeTokenCheck() {
   const [hasToken, setHasToken] = useState<boolean | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

@@ -53,14 +53,14 @@ lerna-debug.log*
 .worktrees/
 
 # ===========================
-# Auto Claude Generated
+# AutoOpenCode Generated
 # ===========================
-.auto-claude/
+.AutoOpenCode/
 .planning/
 .auto-build-security.json
-.auto-claude-security.json
-.auto-claude-status
-.claude_settings.json
+.AutoOpenCode-security.json
+.AutoOpenCode-status
+.opencode_settings.json
 .update-metadata.json
 
 # ===========================
@@ -163,12 +163,12 @@ playwright/.cache/
 dev/
 _bmad/
 _bmad-output/
-.claude/
+.opencode/
 /docs
 OPUS_ANALYSIS_AND_IDEAS.md
 /.github/agents
 
-# Auto Claude generated files
+# AutoOpenCode generated files
 .security-key
 /shared_docs
 Agents.md

@@ -8,7 +8,7 @@ interface UseTerminalEventsOptions {
   isRecreatingRef?: RefObject<boolean>;
   onExit?: (exitCode: number) => void;
   onTitleChange?: (title: string) => void;
-  onClaudeSession?: (sessionId: string) => void;
+  onOpenCodeSession?: (sessionId: string) => void;
 }
 
 export function useTerminalEvents({
@@ -16,13 +16,13 @@ export function useTerminalEvents({
   isRecreatingRef,
   onExit,
   onTitleChange,
-  onClaudeSession,
+  onOpenCodeSession,
 }: UseTerminalEventsOptions) {
   // Use refs to always have the latest callbacks without re-registering listeners
   // This prevents duplicate listener registration when callbacks change identity
   const onExitRef = useRef(onExit);
   const onTitleChangeRef = useRef(onTitleChange);
-  const onClaudeSessionRef = useRef(onClaudeSession);
+  const onOpenCodeSessionRef = useRef(onOpenCodeSession);
 
   // Keep refs updated with latest callbacks
   useEffect(() => {
@@ -34,8 +34,8 @@ export function useTerminalEvents({
   }, [onTitleChange]);
 
   useEffect(() => {
-    onClaudeSessionRef.current = onClaudeSession;
-  }, [onClaudeSession]);
+    onOpenCodeSessionRef.current = onOpenCodeSession;
+  }, [onOpenCodeSession]);
 
   // Handle terminal exit
   useEffect(() => {
@@ -51,11 +51,11 @@ export function useTerminalEvents({
 
         const store = useTerminalStore.getState();
         store.setTerminalStatus(terminalId, 'exited');
-        // Reset Claude mode when terminal exits - the Claude process has ended
-        // Use updateTerminal instead of setClaudeMode to avoid changing status back to 'running'
+        // Reset OpenCode mode when terminal exits - the OpenCode process has ended
+        // Use updateTerminal instead of setOpenCodeMode to avoid changing status back to 'running'
         const terminal = store.getTerminal(terminalId);
-        if (terminal?.isClaudeMode) {
-          store.updateTerminal(terminalId, { isClaudeMode: false });
+        if (terminal?.isOpenCodeMode) {
+          store.updateTerminal(terminalId, { isOpenCodeMode: false });
         }
         onExitRef.current?.(exitCode);
 
@@ -105,66 +105,66 @@ export function useTerminalEvents({
     return cleanup;
   }, [terminalId]);
 
-  // Handle Claude session ID capture
+  // Handle OpenCode session ID capture
   useEffect(() => {
-    const cleanup = window.electronAPI.onTerminalClaudeSession((id, sessionId) => {
+    const cleanup = window.electronAPI.onTerminalOpenCodeSession((id, sessionId) => {
       if (id === terminalId) {
         const store = useTerminalStore.getState();
-        store.setClaudeSessionId(terminalId, sessionId);
-        // Also set Claude mode to true when we receive a session ID
-        // This ensures the Claude badge shows up after auto-resume
-        store.setClaudeMode(terminalId, true);
-        console.warn('[Terminal] Captured Claude session ID:', sessionId);
-        onClaudeSessionRef.current?.(sessionId);
+        store.setOpenCodeSessionId(terminalId, sessionId);
+        // Also set OpenCode mode to true when we receive a session ID
+        // This ensures the OpenCode badge shows up after auto-resume
+        store.setOpenCodeMode(terminalId, true);
+        console.warn('[Terminal] Captured OpenCode session ID:', sessionId);
+        onOpenCodeSessionRef.current?.(sessionId);
       }
     });
 
     return cleanup;
   }, [terminalId]);
 
-  // Handle Claude busy state changes (for visual indicator)
+  // Handle OpenCode busy state changes (for visual indicator)
   useEffect(() => {
-    const cleanup = window.electronAPI.onTerminalClaudeBusy((id, isBusy) => {
+    const cleanup = window.electronAPI.onTerminalOpenCodeBusy((id, isBusy) => {
       if (id === terminalId) {
-        useTerminalStore.getState().setClaudeBusy(terminalId, isBusy);
+        useTerminalStore.getState().setOpenCodeBusy(terminalId, isBusy);
       }
     });
 
     return cleanup;
   }, [terminalId]);
 
-  // Handle Claude exit (user closed Claude within terminal, returned to shell)
+  // Handle OpenCode exit (user closed OpenCode within terminal, returned to shell)
   useEffect(() => {
-    const cleanup = window.electronAPI.onTerminalClaudeExit((id: string) => {
+    const cleanup = window.electronAPI.onTerminalOpenCodeExit((id: string) => {
       if (id === terminalId) {
         const store = useTerminalStore.getState();
         const terminal = store.getTerminal(terminalId);
         // Guard: If terminal has already exited, don't set status back to 'running'
-        // This handles the race condition where terminal exit and Claude exit events
+        // This handles the race condition where terminal exit and OpenCode exit events
         // arrive in unexpected order (e.g., user types 'exit' which closes both)
         if (terminal?.status === 'exited') {
           return;
         }
-        // Reset Claude mode - Claude has exited but terminal is still running
-        // Use updateTerminal to set all Claude-related state at once
+        // Reset OpenCode mode - OpenCode has exited but terminal is still running
+        // Use updateTerminal to set all OpenCode-related state at once
         store.updateTerminal(terminalId, {
-          isClaudeMode: false,
-          isClaudeBusy: undefined,
-          claudeSessionId: undefined,
-          status: 'running'  // Terminal is still running, just not in Claude mode
+          isOpenCodeMode: false,
+          isOpenCodeBusy: undefined,
+          opencodeSessionId: undefined,
+          status: 'running'  // Terminal is still running, just not in OpenCode mode
         });
-        console.warn('[Terminal] Claude exited, reset mode for terminal:', terminalId);
+        console.warn('[Terminal] OpenCode exited, reset mode for terminal:', terminalId);
       }
     });
 
     return cleanup;
   }, [terminalId]);
 
-  // Handle pending Claude resume notification (for deferred resume on tab activation)
+  // Handle pending OpenCode resume notification (for deferred resume on tab activation)
   useEffect(() => {
     const cleanup = window.electronAPI.onTerminalPendingResume((id, _sessionId) => {
       if (id === terminalId) {
-        useTerminalStore.getState().setPendingClaudeResume(terminalId, true);
+        useTerminalStore.getState().setPendingOpenCodeResume(terminalId, true);
       }
     });
 

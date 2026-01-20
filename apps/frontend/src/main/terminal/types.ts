@@ -11,22 +11,22 @@ export type { WindowsShellType } from '../../shared/types';
 export interface TerminalProcess {
   id: string;
   pty: pty.IPty;
-  isClaudeMode: boolean;
+  isOpenCodeMode: boolean;
   projectPath?: string;
   cwd: string;
-  claudeSessionId?: string;
-  claudeProfileId?: string;
+  opencodeSessionId?: string;
+  opencodeProfileId?: string;
   outputBuffer: string;
   title: string;
   /** Associated worktree configuration (persisted across restarts) */
   worktreeConfig?: TerminalWorktreeConfig;
-  /** Whether this terminal has a pending Claude resume that should be triggered on activation */
-  pendingClaudeResume?: boolean;
-  /** Whether Claude was invoked with --dangerously-skip-permissions (YOLO mode) */
+  /** Whether this terminal has a pending OpenCode resume that should be triggered on activation */
+  pendingOpenCodeResume?: boolean;
+  /** Whether OpenCode was invoked with --dangerously-skip-permissions (YOLO mode) */
   dangerouslySkipPermissions?: boolean;
   /** Shell type for Windows (affects command chaining syntax) */
   shellType?: WindowsShellType;
-  /** Whether this terminal is waiting for Claude onboarding to complete (login flow) */
+  /** Whether this terminal is waiting for OpenCode onboarding to complete (login flow) */
   awaitingOnboardingComplete?: boolean;
 }
 
@@ -59,7 +59,7 @@ export interface OAuthTokenEvent {
 
 /**
  * Onboarding complete event data
- * Sent when Claude Code shows its ready state after login/onboarding
+ * Sent when OpenCode CLI shows its ready state after login/onboarding
  */
 export interface OnboardingCompleteEvent {
   terminalId: string;
@@ -96,7 +96,7 @@ export interface TerminalProfileChangeInfo {
   id: string;
   cwd: string;
   projectPath?: string;
-  claudeSessionId?: string;
-  claudeProfileId?: string;
-  isClaudeMode: boolean;
+  opencodeSessionId?: string;
+  opencodeProfileId?: string;
+  isOpenCodeMode: boolean;
 }

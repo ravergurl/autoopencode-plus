@@ -4,9 +4,9 @@ Tests for Agent Architecture
 ============================
 
 Verifies the agent architecture where:
-- Python orchestrator runs a single Claude SDK session
+- Python orchestrator runs a single OpenCode SDK session
 - The agent itself decides when to spawn subagents (via Task tool)
-- Parallel execution is handled internally by Claude Code, not Python
+- Parallel execution is handled internally by OpenCode CLI, not Python
 
 Key architectural constraints:
 - No Python-level parallel orchestration (no coordinator.py, task_tool.py)
@@ -35,7 +35,7 @@ class TestNoExternalParallelism:
         )
         assert not coordinator_path.exists(), (
             "coordinator.py should not exist. Parallel orchestration is handled "
-            "internally by the agent using Claude Code's Task tool."
+            "internally by the agent using OpenCode CLI's Task tool."
         )
 
     def test_no_task_tool_module(self):
@@ -45,16 +45,16 @@ class TestNoExternalParallelism:
         )
         assert not task_tool_path.exists(), (
             "task_tool.py should not exist. The agent spawns subagents directly "
-            "using Claude Code's built-in Task tool."
+            "using OpenCode CLI's built-in Task tool."
         )
 
     def test_no_subtask_worker_config(self):
         """No external subtask worker agent config should exist."""
         worker_config = (
-            Path(__file__).parent.parent / ".claude" / "agents" / "subtask-worker.md"
+            Path(__file__).parent.parent / ".opencode" / "agents" / "subtask-worker.md"
         )
         assert not worker_config.exists(), (
-            "subtask-worker.md should not exist. Subagents use Claude Code's "
+            "subtask-worker.md should not exist. Subagents use OpenCode CLI's "
             "built-in agent types, not custom configs."
         )
 
@@ -209,24 +209,24 @@ class TestProjectDocumentation:
     """Verify project documentation is accurate."""
 
     def test_no_parallel_cli_documented(self):
-        """CLAUDE.md doesn't document --parallel flag."""
-        claude_md_path = Path(__file__).parent.parent / "CLAUDE.md"
-        content = claude_md_path.read_text(encoding="utf-8")
+        """OPENCODE.md doesn't document --parallel flag."""
+        opencode_md_path = Path(__file__).parent.parent / "OPENCODE.md"
+        content = opencode_md_path.read_text(encoding="utf-8")
 
         assert "--parallel 2" not in content, (
-            "CLAUDE.md should not document --parallel flag"
+            "OPENCODE.md should not document --parallel flag"
         )
 
     def test_subagent_architecture_documented(self):
-        """CLAUDE.md documents subagent-based architecture."""
-        claude_md_path = Path(__file__).parent.parent / "CLAUDE.md"
-        content = claude_md_path.read_text(encoding="utf-8")
+        """OPENCODE.md documents subagent-based architecture."""
+        opencode_md_path = Path(__file__).parent.parent / "OPENCODE.md"
+        content = opencode_md_path.read_text(encoding="utf-8")
 
         has_subagent = "subagent" in content.lower()
         has_task_tool = "task tool" in content.lower()
 
         assert has_subagent or has_task_tool, (
-            "CLAUDE.md should document subagent-based parallel work"
+            "OPENCODE.md should document subagent-based parallel work"
         )
 
 
@@ -238,7 +238,7 @@ class TestElectronToolScoping:
         monkeypatch.setenv("ELECTRON_MCP_ENABLED", "true")
 
         # Re-import to pick up env change
-        from auto_claude_tools import ELECTRON_TOOLS, get_allowed_tools
+        from auto_opencode_tools import ELECTRON_TOOLS, get_allowed_tools
 
         # Must pass is_electron=True for Electron tools to be included
         # This is the new phase-aware behavior
@@ -261,7 +261,7 @@ class TestElectronToolScoping:
         """QA fixer gets Electron tools when ELECTRON_MCP_ENABLED=true and project is Electron."""
         monkeypatch.setenv("ELECTRON_MCP_ENABLED", "true")
 
-        from auto_claude_tools import ELECTRON_TOOLS, get_allowed_tools
+        from auto_opencode_tools import ELECTRON_TOOLS, get_allowed_tools
 
         # Must pass is_electron=True for Electron tools to be included
         qa_fixer_tools = get_allowed_tools(
@@ -281,7 +281,7 @@ class TestElectronToolScoping:
         """Coder should NOT get Electron tools even when enabled and project is Electron."""
         monkeypatch.setenv("ELECTRON_MCP_ENABLED", "true")
 
-        from auto_claude_tools import get_allowed_tools
+        from auto_opencode_tools import get_allowed_tools
 
         # Even with is_electron=True, coder should not get Electron tools
         coder_tools = get_allowed_tools(
@@ -298,7 +298,7 @@ class TestElectronToolScoping:
         """Planner should NOT get Electron tools even when enabled and project is Electron."""
         monkeypatch.setenv("ELECTRON_MCP_ENABLED", "true")
 
-        from auto_claude_tools import get_allowed_tools
+        from auto_opencode_tools import get_allowed_tools
 
         # Even with is_electron=True, planner should not get Electron tools
         planner_tools = get_allowed_tools(
@@ -315,7 +315,7 @@ class TestElectronToolScoping:
         """No agent gets Electron tools when ELECTRON_MCP_ENABLED is not set."""
         monkeypatch.delenv("ELECTRON_MCP_ENABLED", raising=False)
 
-        from auto_claude_tools import get_allowed_tools
+        from auto_opencode_tools import get_allowed_tools
 
         for agent_type in ["planner", "coder", "qa_reviewer", "qa_fixer"]:
             # Even with is_electron=True, no tools without env var

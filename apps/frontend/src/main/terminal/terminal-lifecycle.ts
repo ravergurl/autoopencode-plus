@@ -22,10 +22,10 @@ import { debugLog, debugError } from '../../shared/utils/debug-logger';
  * Options for terminal restoration
  */
 export interface RestoreOptions {
-  resumeClaudeSession: boolean;
+  resumeOpenCodeSession: boolean;
   captureSessionId: (terminalId: string, projectPath: string, startTime: number) => void;
-  /** Callback triggered when a Claude session needs to be resumed.
-   * Note: sessionId is deprecated and ignored - resumeClaude uses --continue */
+  /** Callback triggered when a OpenCode session needs to be resumed.
+   * Note: sessionId is deprecated and ignored - resumeOpenCode uses --continue */
   onResumeNeeded?: (terminalId: string, sessionId: string | undefined) => void;
 }
 
@@ -56,16 +56,16 @@ export async function createTerminal(
     // For auth terminals, don't inject existing OAuth token - we want a fresh login
     const profileEnv = skipOAuthToken ? {} : PtyManager.getActiveProfileEnv();
 
-    // Merge custom environment variables (e.g., CLAUDE_CONFIG_DIR for auth terminals)
+    // Merge custom environment variables (e.g., OPENCODE_CONFIG_DIR for auth terminals)
     const mergedEnv = customEnv ? { ...profileEnv, ...customEnv } : profileEnv;
 
-    if (mergedEnv.CLAUDE_CODE_OAUTH_TOKEN) {
+    if (mergedEnv.OPENCODE_AUTH_TOKEN) {
       debugLog('[TerminalLifecycle] Injecting OAuth token from active profile');
     } else if (skipOAuthToken) {
       debugLog('[TerminalLifecycle] Skipping OAuth token injection (auth terminal)');
     }
-    if (mergedEnv.CLAUDE_CONFIG_DIR) {
-      debugLog('[TerminalLifecycle] Setting CLAUDE_CONFIG_DIR:', mergedEnv.CLAUDE_CONFIG_DIR);
+    if (mergedEnv.OPENCODE_CONFIG_DIR) {
+      debugLog('[TerminalLifecycle] Setting OPENCODE_CONFIG_DIR:', mergedEnv.OPENCODE_CONFIG_DIR);
     }
 
     // Validate cwd exists - if the directory doesn't exist (e.g., worktree removed),
@@ -89,7 +89,7 @@ export async function createTerminal(
     const terminal: TerminalProcess = {
       id,
       pty: ptyProcess,
-      isClaudeMode: false,
+      isOpenCodeMode: false,
       projectPath,
       cwd: terminalCwd,
       outputBuffer: '',
@@ -134,20 +134,20 @@ export async function restoreTerminal(
   cols = 80,
   rows = 24
 ): Promise<TerminalOperationResult> {
-  // Look up the stored session to get the correct isClaudeMode value
-  // The renderer may pass isClaudeMode: false (by design), but we need the stored value
-  // to determine whether to auto-resume Claude
+  // Look up the stored session to get the correct isOpenCodeMode value
+  // The renderer may pass isOpenCodeMode: false (by design), but we need the stored value
+  // to determine whether to auto-resume OpenCode
   const storedSessions = SessionHandler.getSavedSessions(session.projectPath);
   const storedSession = storedSessions.find(s => s.id === session.id);
-  const storedIsClaudeMode = storedSession?.isClaudeMode ?? session.isClaudeMode;
-  const storedClaudeSessionId = storedSession?.claudeSessionId ?? session.claudeSessionId;
+  const storedIsOpenCodeMode = storedSession?.isOpenCodeMode ?? session.isOpenCodeMode;
+  const storedOpenCodeSessionId = storedSession?.opencodeSessionId ?? session.opencodeSessionId;
   // Get worktreeConfig from stored session (authoritative) since renderer-passed value may be stale
   const storedWorktreeConfig = storedSession?.worktreeConfig ?? session.worktreeConfig;
 
   debugLog('[TerminalLifecycle] Restoring terminal session:', session.id,
-    'Passed Claude mode:', session.isClaudeMode,
-    'Stored Claude mode:', storedIsClaudeMode,
-    'Stored session ID:', storedClaudeSessionId);
+    'Passed OpenCode mode:', session.isOpenCodeMode,
+    'Stored OpenCode mode:', storedIsOpenCodeMode,
+    'Stored session ID:', storedOpenCodeSessionId);
 
   // Validate cwd exists - if the directory was deleted (e.g., worktree removed),
   // fall back to project path to prevent shell exit with code 1
@@ -208,28 +208,28 @@ export async function restoreTerminal(
     win.webContents.send(IPC_CHANNELS.TERMINAL_WORKTREE_CONFIG_CHANGE, session.id, terminal.worktreeConfig);
   }
 
-  // Defer Claude resume until terminal becomes active (is viewed by user)
-  // This prevents all terminals from resuming Claude simultaneously on app startup,
+  // Defer OpenCode resume until terminal becomes active (is viewed by user)
+  // This prevents all terminals from resuming OpenCode simultaneously on app startup,
   // which can cause crashes and resource contention.
   //
-  // Use storedIsClaudeMode which comes from the persisted store,
-  // not the renderer-passed values (renderer always passes isClaudeMode: false)
-  if (options.resumeClaudeSession && storedIsClaudeMode) {
-    // Set Claude mode so it persists correctly across app restarts
-    // Without this, storedIsClaudeMode would be false on next restore
-    terminal.isClaudeMode = true;
-    // Mark terminal as having a pending Claude resume
+  // Use storedIsOpenCodeMode which comes from the persisted store,
+  // not the renderer-passed values (renderer always passes isOpenCodeMode: false)
+  if (options.resumeOpenCodeSession && storedIsOpenCodeMode) {
+    // Set OpenCode mode so it persists correctly across app restarts
+    // Without this, storedIsOpenCodeMode would be false on next restore
+    terminal.isOpenCodeMode = true;
+    // Mark terminal as having a pending OpenCode resume
     // The actual resume will be triggered when the terminal becomes active
-    terminal.pendingClaudeResume = true;
-    debugLog('[TerminalLifecycle] Marking terminal for deferred Claude resume:', terminal.id);
+    terminal.pendingOpenCodeResume = true;
+    debugLog('[TerminalLifecycle] Marking terminal for deferred OpenCode resume:', terminal.id);
 
-    // Notify renderer that this terminal has a pending Claude resume
+    // Notify renderer that this terminal has a pending OpenCode resume
     // The renderer will trigger the resume when the terminal tab becomes active
     if (win) {
-      win.webContents.send(IPC_CHANNELS.TERMINAL_PENDING_RESUME, terminal.id, storedClaudeSessionId);
+      win.webContents.send(IPC_CHANNELS.TERMINAL_PENDING_RESUME, terminal.id, storedOpenCodeSessionId);
     }
 
-    // Persist the Claude mode and pending resume state
+    // Persist the OpenCode mode and pending resume state
     if (terminal.projectPath) {
       SessionHandler.persistSessionAsync(terminal);
     }

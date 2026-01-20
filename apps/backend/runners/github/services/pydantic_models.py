@@ -2,11 +2,11 @@
 Pydantic Models for Structured AI Outputs
 ==========================================
 
-These models define JSON schemas for Claude Agent SDK structured outputs.
+These models define JSON schemas for opencode Agent SDK structured outputs.
 Used to guarantee valid, validated JSON from AI responses in PR reviews.
 
 Usage:
-    from claude_agent_sdk import query
+    from opencode_agent_sdk import query
     from .pydantic_models import FollowupReviewResponse
 
     async for message in query(

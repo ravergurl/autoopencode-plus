@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Insights Runner - AI chat for codebase insights using Claude SDK
+Insights Runner - AI chat for codebase insights using opencode SDK
 
 This script provides an AI-powered chat interface for asking questions
 about a codebase. It can also suggest tasks based on the conversation.
@@ -12,7 +12,7 @@ import json
 import sys
 from pathlib import Path
 
-# Add auto-claude to path
+# Add AutoOpenCode to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 # Validate platform-specific dependencies BEFORE any imports that might
@@ -31,15 +31,15 @@ if env_file.exists():
     load_dotenv(env_file)
 
 try:
-    from claude_agent_sdk import ClaudeAgentOptions, ClaudeSDKClient
+    from opencode_agent_sdk import OpenCodeAgentOptions, OpenCodeSDKClient
 
     SDK_AVAILABLE = True
 except ImportError:
     SDK_AVAILABLE = False
-    ClaudeAgentOptions = None
-    ClaudeSDKClient = None
+    OpenCodeAgentOptions = None
+    OpenCodeSDKClient = None
 
-from core.auth import ensure_claude_code_oauth_token, get_auth_token
+from core.auth import ensure_OPENCODE_AUTH_TOKEN, get_auth_token
 from debug import (
     debug,
     debug_detailed,
@@ -54,8 +54,8 @@ def load_project_context(project_dir: str) -> str:
     """Load project context for the AI."""
     context_parts = []
 
-    # Load project index if available (from .auto-claude - the installed instance)
-    index_path = Path(project_dir) / ".auto-claude" / "project_index.json"
+    # Load project index if available (from .AutoOpenCode - the installed instance)
+    index_path = Path(project_dir) / ".AutoOpenCode" / "project_index.json"
     if index_path.exists():
         try:
             with open(index_path, encoding="utf-8") as f:
@@ -74,7 +74,7 @@ def load_project_context(project_dir: str) -> str:
             pass
 
     # Load roadmap if available
-    roadmap_path = Path(project_dir) / ".auto-claude" / "roadmap" / "roadmap.json"
+    roadmap_path = Path(project_dir) / ".AutoOpenCode" / "roadmap" / "roadmap.json"
     if roadmap_path.exists():
         try:
             with open(roadmap_path, encoding="utf-8") as f:
@@ -92,7 +92,7 @@ def load_project_context(project_dir: str) -> str:
             pass
 
     # Load existing tasks
-    tasks_path = Path(project_dir) / ".auto-claude" / "specs"
+    tasks_path = Path(project_dir) / ".AutoOpenCode" / "specs"
     if tasks_path.exists():
         try:
             task_dirs = [d for d in tasks_path.iterdir() if d.is_dir()]
@@ -144,9 +144,9 @@ async def run_with_sdk(
     model: str = "sonnet",  # Shorthand - resolved via API Profile if configured
     thinking_level: str = "medium",
 ) -> None:
-    """Run the chat using Claude SDK with streaming."""
+    """Run the chat using opencode SDK with streaming."""
     if not SDK_AVAILABLE:
-        print("Claude SDK not available, falling back to simple mode", file=sys.stderr)
+        print("opencode SDK not available, falling back to simple mode", file=sys.stderr)
         run_simple(project_dir, message, history)
         return
 
@@ -159,7 +159,7 @@ async def run_with_sdk(
         return
 
     # Ensure SDK can find the token
-    ensure_claude_code_oauth_token()
+    ensure_OPENCODE_AUTH_TOKEN()
 
     system_prompt = build_system_prompt(project_dir)
     project_path = Path(project_dir).resolve()
@@ -203,8 +203,8 @@ Current question: {message}"""
         if max_thinking_tokens is not None:
             options_kwargs["max_thinking_tokens"] = max_thinking_tokens
 
-        # Create Claude SDK client with appropriate settings for insights
-        client = ClaudeSDKClient(options=ClaudeAgentOptions(**options_kwargs))
+        # Create opencode SDK client with appropriate settings for insights
+        client = OpenCodeSDKClient(options=OpenCodeAgentOptions(**options_kwargs))
 
         # Use async context manager pattern
         async with client:
@@ -279,7 +279,7 @@ Current question: {message}"""
             )
 
     except Exception as e:
-        print(f"Error using Claude SDK: {e}", file=sys.stderr)
+        print(f"Error using opencode SDK: {e}", file=sys.stderr)
         import traceback
 
         traceback.print_exc(file=sys.stderr)
@@ -287,7 +287,7 @@ Current question: {message}"""
 
 
 def run_simple(project_dir: str, message: str, history: list) -> None:
-    """Simple fallback mode without SDK - uses subprocess to call claude CLI."""
+    """Simple fallback mode without SDK - uses subprocess to call opencode CLI."""
     import subprocess
 
     system_prompt = build_system_prompt(project_dir)
@@ -308,9 +308,9 @@ User: {message}
 Assistant:"""
 
     try:
-        # Try to use claude CLI with --print for simple output
+        # Try to use opencode CLI with --print for simple output
         result = subprocess.run(
-            ["claude", "--print", "-p", full_prompt],
+            ["opencode", "--print", "-p", full_prompt],
             capture_output=True,
             text=True,
             cwd=project_dir,
@@ -320,22 +320,22 @@ Assistant:"""
         if result.returncode == 0:
             print(result.stdout)
         else:
-            # Fallback response if claude CLI fails
+            # Fallback response if opencode CLI fails
             print(
                 f"I apologize, but I encountered an issue processing your request. "
-                f"Please ensure Claude CLI is properly configured.\n\n"
+                f"Please ensure opencode CLI is properly configured.\n\n"
                 f"Your question was: {message}\n\n"
                 f"Based on the project context available, I can help you with:\n"
                 f"- Understanding the codebase structure\n"
                 f"- Suggesting improvements\n"
                 f"- Planning new features\n\n"
-                f"Please try again or check your Claude CLI configuration."
+                f"Please try again or check your opencode CLI configuration."
             )
 
     except subprocess.TimeoutExpired:
         print("Request timed out. Please try a shorter query.")
     except FileNotFoundError:
-        print("Claude CLI not found. Please ensure it is installed and in your PATH.")
+        print("opencode CLI not found. Please ensure it is installed and in your PATH.")
     except Exception as e:
         print(f"Error: {e}")
 

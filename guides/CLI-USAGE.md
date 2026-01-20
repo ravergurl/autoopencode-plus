@@ -1,17 +1,17 @@
-# Auto Claude CLI Usage
+# AutoOpenCode CLI Usage
 
-This document covers terminal-only usage of Auto Claude. **For most users, we recommend using the [Desktop UI](#) instead** - it provides a better experience with visual task management, progress tracking, and automatic Python environment setup.
+This document covers terminal-only usage of AutoOpenCode. **For most users, we recommend using the [Desktop UI](#) instead** - it provides a better experience with visual task management, progress tracking, and automatic Python environment setup.
 
 ## When to Use CLI
 
 - You prefer terminal workflows
 - You're running on a headless server
-- You're integrating Auto Claude into scripts or CI/CD
+- You're integrating AutoOpenCode into scripts or CI/CD
 
 ## Prerequisites
 
 - Python 3.9+
-- Claude Code CLI (`npm install -g @anthropic-ai/claude-code`)
+- OpenCode CLI CLI (`npm install -g @anthropic-ai/opencode`)
 
 ### Installing Python
 
@@ -59,10 +59,10 @@ python3 -m venv .venv && source .venv/bin/activate && pip install -r requirement
 cp .env.example .env
 
 # Get your OAuth token
-claude setup-token
+opencode auth login
 
 # Add the token to apps/backend/.env
-# CLAUDE_CODE_OAUTH_TOKEN=your-token-here
+# OPENCODE_AUTH_TOKEN=your-token-here
 ```
 
 ## Creating Specs
@@ -133,11 +133,11 @@ The QA validation loop:
 
 ## Workspace Management
 
-Auto Claude uses Git worktrees for isolated builds:
+AutoOpenCode uses Git worktrees for isolated builds:
 
 ```bash
 # Test the feature in the isolated workspace
-cd .worktrees/auto-claude/
+cd .worktrees/AutoOpenCode/
 npm run dev  # or your project's run command
 
 # Return to backend directory to run management commands
@@ -192,8 +192,8 @@ cp .env.example .env
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `CLAUDE_CODE_OAUTH_TOKEN` | Yes | OAuth token from `claude setup-token` |
-| `AUTO_BUILD_MODEL` | No | Model override (default: claude-opus-4-5-20251101) |
+| `OPENCODE_AUTH_TOKEN` | Yes | OAuth token from `opencode auth login` |
+| `AUTO_BUILD_MODEL` | No | Model override (default: opencode-opus-4-5-20251101) |
 | `DEFAULT_BRANCH` | No | Base branch for worktrees (auto-detects main/master) |
 | `DEBUG` | No | Enable debug logging (default: false) |
 

@@ -20,9 +20,9 @@ export interface TerminalSessionState {
   rows: number;
   cols: number;
 
-  // Claude Code specific
-  isClaudeMode: boolean;
-  claudeSessionId?: string;  // For potential /resume
+  // OpenCode CLI specific
+  isOpenCodeMode: boolean;
+  opencodeSessionId?: string;  // For potential /resume
 
   // Timing
   createdAt: number;
@@ -54,7 +54,7 @@ export interface TerminalRecoveryInfo {
   sessions: Array<{
     id: string;
     title: string;
-    isClaudeMode: boolean;
+    isOpenCodeMode: boolean;
     lastActiveAt: number;
     hasBuffer: boolean;
     hasDaemonPty: boolean;

@@ -14,7 +14,7 @@ vi.mock('electron', () => ({
 }));
 
 vi.mock('../rate-limit-detector', () => ({
-  getProfileEnv: () => ({ CLAUDE_CODE_OAUTH_TOKEN: 'oauth-token' })
+  getProfileEnv: () => ({ OPENCODE_AUTH_TOKEN: 'oauth-token' })
 }));
 
 const mockGetApiProfileEnv = vi.fn();
@@ -56,7 +56,7 @@ describe('InsightsConfig', () => {
 
     expect(env.TEST_ENV).toBe('ok');
     expect(env.CUSTOM_ENV).toBe('1');
-    expect(env.CLAUDE_CODE_OAUTH_TOKEN).toBe('oauth-token');
+    expect(env.OPENCODE_AUTH_TOKEN).toBe('oauth-token');
     expect(env.ANTHROPIC_BASE_URL).toBe('https://api.z.ai');
     expect(env.ANTHROPIC_AUTH_TOKEN).toBe('key');
     expect(env.PYTHONPATH).toBe(

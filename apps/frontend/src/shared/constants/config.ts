@@ -27,7 +27,7 @@ export const DEFAULT_APP_SETTINGS = {
   theme: 'system' as const,
   colorTheme: 'default' as const,
   defaultModel: 'opus',
-  agentFramework: 'auto-claude',
+  agentFramework: 'AutoOpenCode',
   pythonPath: undefined as string | undefined,
   gitPath: undefined as string | undefined,
   githubCLIPath: undefined as string | undefined,
@@ -42,7 +42,7 @@ export const DEFAULT_APP_SETTINGS = {
     sound: false
   },
   // Global API keys (used as defaults for all projects)
-  globalClaudeOAuthToken: undefined as string | undefined,
+  globalOpenCodeOAuthToken: undefined as string | undefined,
   globalOpenAIApiKey: undefined as string | undefined,
   // Selected agent profile - defaults to 'auto' for per-phase optimized model selection
   selectedAgentProfile: 'auto',
@@ -77,8 +77,8 @@ export const DEFAULT_PROJECT_SETTINGS = {
   // Graphiti MCP server for agent-accessible knowledge graph (enabled by default)
   graphitiMcpEnabled: true,
   graphitiMcpUrl: 'http://localhost:8000/mcp/',
-  // Include CLAUDE.md instructions in agent context (enabled by default)
-  useClaudeMd: true
+  // Include OPENCODE.md instructions in agent context (enabled by default)
+  useOpenCodeMd: true
 };
 
 // ============================================
@@ -86,11 +86,11 @@ export const DEFAULT_PROJECT_SETTINGS = {
 // ============================================
 
 // File paths relative to project
-// IMPORTANT: All paths use .auto-claude/ (the installed instance), NOT auto-claude/ (source code)
+// IMPORTANT: All paths use .AutoOpenCode/ (the installed instance), NOT AutoOpenCode/ (source code)
 export const AUTO_BUILD_PATHS = {
-  SPECS_DIR: '.auto-claude/specs',
-  ROADMAP_DIR: '.auto-claude/roadmap',
-  IDEATION_DIR: '.auto-claude/ideation',
+  SPECS_DIR: '.AutoOpenCode/specs',
+  ROADMAP_DIR: '.AutoOpenCode/roadmap',
+  IDEATION_DIR: '.AutoOpenCode/ideation',
   IMPLEMENTATION_PLAN: 'implementation_plan.json',
   SPEC_FILE: 'spec.md',
   QA_REPORT: 'qa_report.md',
@@ -102,15 +102,15 @@ export const AUTO_BUILD_PATHS = {
   COMPETITOR_ANALYSIS: 'competitor_analysis.json',
   IDEATION_FILE: 'ideation.json',
   IDEATION_CONTEXT: 'ideation_context.json',
-  PROJECT_INDEX: '.auto-claude/project_index.json',
+  PROJECT_INDEX: '.AutoOpenCode/project_index.json',
   GRAPHITI_STATE: '.graphiti_state.json'
 } as const;
 
 /**
  * Get the specs directory path.
- * All specs go to .auto-claude/specs/ (the project's data directory).
+ * All specs go to .AutoOpenCode/specs/ (the project's data directory).
  */
 export function getSpecsDir(autoBuildPath: string | undefined): string {
-  const basePath = autoBuildPath || '.auto-claude';
+  const basePath = autoBuildPath || '.AutoOpenCode';
   return `${basePath}/specs`;
 }

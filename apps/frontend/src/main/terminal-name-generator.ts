@@ -24,7 +24,7 @@ function debug(...args: unknown[]): void {
 }
 
 /**
- * Service for generating terminal names from commands using Claude AI
+ * Service for generating terminal names from commands using OpenCode AI
  */
 export class TerminalNameGenerator extends EventEmitter {
   private autoBuildSourcePath: string = '';
@@ -35,7 +35,7 @@ export class TerminalNameGenerator extends EventEmitter {
   }
 
   /**
-   * Configure the auto-claude source path
+   * Configure the AutoOpenCode source path
    */
   configure(autoBuildSourcePath?: string): void {
     if (autoBuildSourcePath) {
@@ -44,7 +44,7 @@ export class TerminalNameGenerator extends EventEmitter {
   }
 
   /**
-   * Get the auto-claude source path (detects automatically if not configured)
+   * Get the AutoOpenCode source path (detects automatically if not configured)
    */
   private getAutoBuildSourcePath(): string | null {
     if (this.autoBuildSourcePath && existsSync(this.autoBuildSourcePath)) {
@@ -84,7 +84,7 @@ export class TerminalNameGenerator extends EventEmitter {
   }
 
   /**
-   * Load environment variables from auto-claude .env file
+   * Load environment variables from AutoOpenCode .env file
    */
   private loadAutoBuildEnv(): Record<string, string> {
     const autoBuildSource = this.getAutoBuildSourcePath();
@@ -123,7 +123,7 @@ export class TerminalNameGenerator extends EventEmitter {
   }
 
   /**
-   * Generate a terminal name from a command using Claude AI
+   * Generate a terminal name from a command using OpenCode AI
    * @param command - The command or recent output to generate a name from
    * @param cwd - Current working directory for context
    * @returns Promise resolving to the generated name (2-3 words) or null on failure
@@ -132,11 +132,11 @@ export class TerminalNameGenerator extends EventEmitter {
     const autoBuildSource = this.getAutoBuildSourcePath();
 
     if (!autoBuildSource) {
-      debug('Auto-claude source path not found');
+      debug('AutoOpenCode source path not found');
       return null;
     }
 
-    // Check if Python environment is ready (has claude_agent_sdk installed)
+    // Check if Python environment is ready (has opencode_agent_sdk installed)
     if (!pythonEnvManager.isEnvReady()) {
       debug('Python environment not ready, initializing...');
       const status = await pythonEnvManager.initialize(autoBuildSource);
@@ -146,7 +146,7 @@ export class TerminalNameGenerator extends EventEmitter {
       }
     }
 
-    // Get the venv Python path (where claude_agent_sdk is installed)
+    // Get the venv Python path (where opencode_agent_sdk is installed)
     const venvPythonPath = pythonEnvManager.getPythonPath();
     if (!venvPythonPath) {
       debug('Venv Python path not available');
@@ -160,21 +160,21 @@ export class TerminalNameGenerator extends EventEmitter {
 
     const autoBuildEnv = this.loadAutoBuildEnv();
     debug('Environment loaded', {
-      hasOAuthToken: !!autoBuildEnv.CLAUDE_CODE_OAUTH_TOKEN
+      hasOAuthToken: !!autoBuildEnv.OPENCODE_AUTH_TOKEN
     });
 
-    // Get active Claude profile environment (CLAUDE_CONFIG_DIR if not default)
+    // Get active OpenCode profile environment (OPENCODE_CONFIG_DIR if not default)
     const profileEnv = getProfileEnv();
 
     return new Promise((resolve) => {
-      // Use the venv Python where claude_agent_sdk is installed
+      // Use the venv Python where opencode_agent_sdk is installed
       const [pythonCommand, pythonBaseArgs] = parsePythonCommand(venvPythonPath);
       const childProcess = spawn(pythonCommand, [...pythonBaseArgs, '-c', script], {
         cwd: autoBuildSource,
         env: {
           ...process.env,
           ...autoBuildEnv,
-          ...profileEnv, // Include active Claude profile config
+          ...profileEnv, // Include active OpenCode profile config
           PYTHONUNBUFFERED: '1',
           PYTHONIOENCODING: 'utf-8',
           PYTHONUTF8: '1'
@@ -255,13 +255,13 @@ ${cwd}`;
 
     prompt += `
 
-Output ONLY the name (2-3 words), nothing else. Examples: "npm build", "git logs", "python tests", "claude dev"`;
+Output ONLY the name (2-3 words), nothing else. Examples: "npm build", "git logs", "python tests", "opencode dev"`;
 
     return prompt;
   }
 
   /**
-   * Create the Python script to generate terminal name using Claude Agent SDK
+   * Create the Python script to generate terminal name using OpenCode Agent SDK
    */
   private createGenerationScript(prompt: string): string {
     // Escape the prompt for Python string - use JSON.stringify for safe escaping
@@ -273,14 +273,14 @@ import sys
 
 async def generate_name():
     try:
-        from claude_agent_sdk import ClaudeAgentOptions, ClaudeSDKClient
+        from opencode_agent_sdk import OpenCodeAgentOptions, OpenCodeSDKClient
 
         prompt = ${escapedPrompt}
 
         # Create a minimal client for simple text generation (no tools needed)
-        client = ClaudeSDKClient(
-            options=ClaudeAgentOptions(
-                model="claude-haiku-4-5",
+        client = OpenCodeSDKClient(
+            options=OpenCodeAgentOptions(
+                model="opencode-haiku-4-5",
                 system_prompt="You generate very short, concise terminal names (2-3 words MAX). Output ONLY the name, nothing else. No quotes, no explanation, no preamble. Keep it as short as possible while being descriptive.",
                 max_turns=1,
             )

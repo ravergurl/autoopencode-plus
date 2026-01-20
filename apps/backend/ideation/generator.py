@@ -1,7 +1,7 @@
 """
 AI-powered idea generation.
 
-Uses Claude agents to generate ideas of different types:
+Uses opencode agents to generate ideas of different types:
 - Code improvements
 - UI/UX improvements
 - Documentation gaps
@@ -13,7 +13,7 @@ Uses Claude agents to generate ideas of different types:
 import sys
 from pathlib import Path
 
-# Add auto-claude to path
+# Add AutoOpenCode to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from client import create_client

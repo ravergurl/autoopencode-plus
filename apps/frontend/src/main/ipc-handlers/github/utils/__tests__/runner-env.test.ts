@@ -69,12 +69,12 @@ describe('getRunnerEnv', () => {
     });
     mockGetOAuthModeClearVars.mockReturnValue({});
 
-    const result = await getRunnerEnv({ USE_CLAUDE_MD: 'true' });
+    const result = await getRunnerEnv({ USE_OPENCODE_MD: 'true' });
 
     expect(result).toMatchObject({
       PYTHONPATH: '/bundled/site-packages',
       ANTHROPIC_AUTH_TOKEN: 'token',
-      USE_CLAUDE_MD: 'true',
+      USE_OPENCODE_MD: 'true',
     });
   });
 
@@ -94,12 +94,12 @@ describe('getRunnerEnv', () => {
     mockGetAPIProfileEnv.mockResolvedValue({});
     mockGetOAuthModeClearVars.mockReturnValue({});
     mockGetProfileEnv.mockReturnValue({
-      CLAUDE_CODE_OAUTH_TOKEN: 'oauth-token-123',
+      OPENCODE_AUTH_TOKEN: 'oauth-token-123',
     });
 
     const result = await getRunnerEnv();
 
-    expect(result.CLAUDE_CODE_OAUTH_TOKEN).toBe('oauth-token-123');
+    expect(result.OPENCODE_AUTH_TOKEN).toBe('oauth-token-123');
   });
 
   it('applies correct precedence order with profileEnv overriding pythonEnv', async () => {

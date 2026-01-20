@@ -2,7 +2,7 @@
 SDK Stream Processing Utilities
 ================================
 
-Shared utilities for processing Claude Agent SDK response streams.
+Shared utilities for processing opencode Agent SDK response streams.
 
 This module extracts common SDK message processing patterns used across
 parallel orchestrator and follow-up reviewers.
@@ -30,16 +30,16 @@ def _short_model_name(model: str | None) -> str:
     """Convert full model name to a short display name for logs.
 
     Examples:
-        claude-sonnet-4-5-20250929 -> sonnet-4.5
-        claude-opus-4-5-20251101 -> opus-4.5
-        claude-3-5-sonnet-20241022 -> sonnet-3.5
+        opencode-sonnet-4-5-20250929 -> sonnet-4.5
+        opencode-opus-4-5-20251101 -> opus-4.5
+        opencode-3-5-sonnet-20241022 -> sonnet-3.5
     """
     if not model:
         return "unknown"
 
     model_lower = model.lower()
 
-    # Handle new model naming (claude-{model}-{version}-{date})
+    # Handle new model naming (opencode-{model}-{version}-{date})
     if "opus-4-5" in model_lower or "opus-4.5" in model_lower:
         return "opus-4.5"
     if "sonnet-4-5" in model_lower or "sonnet-4.5" in model_lower:
@@ -47,7 +47,7 @@ def _short_model_name(model: str | None) -> str:
     if "haiku-4" in model_lower:
         return "haiku-4"
 
-    # Handle older model naming (claude-3-5-{model})
+    # Handle older model naming (opencode-3-5-{model})
     if "3-5-sonnet" in model_lower or "3.5-sonnet" in model_lower:
         return "sonnet-3.5"
     if "3-5-haiku" in model_lower or "3.5-haiku" in model_lower:
@@ -145,14 +145,14 @@ async def process_sdk_stream(
     - Extracting structured output (per official Python SDK pattern)
 
     Args:
-        client: Claude SDK client with receive_response() method
+        client: opencode SDK client with receive_response() method
         on_thinking: Callback for thinking blocks - receives thinking text
         on_tool_use: Callback for tool invocations - receives (tool_name, tool_id, tool_input)
         on_tool_result: Callback for tool results - receives (tool_id, is_error, result_content)
         on_text: Callback for text output - receives text string
         on_structured_output: Callback for structured output - receives dict
         context_name: Name for logging (e.g., "ParallelOrchestrator", "ParallelFollowup")
-        model: Model name for logging (e.g., "claude-sonnet-4-5-20250929")
+        model: Model name for logging (e.g., "opencode-sonnet-4-5-20250929")
 
     Returns:
         Dictionary with:
@@ -361,7 +361,7 @@ async def process_sdk_stream(
 
                 # ================================================================
                 # STRUCTURED OUTPUT CAPTURE (Single, consolidated location)
-                # Per official Python SDK docs: https://platform.claude.com/docs/en/agent-sdk/structured-outputs
+                # Per official Python SDK docs: https://platform.opencode.com/docs/en/agent-sdk/structured-outputs
                 # The Python pattern is: if hasattr(message, 'structured_output')
                 # ================================================================
 
@@ -378,7 +378,7 @@ async def process_sdk_stream(
                     if subtype == "error_max_structured_output_retries":
                         # SDK failed to produce valid structured output after retries
                         logger.warning(
-                            f"[{context_name}] Claude could not produce valid structured output "
+                            f"[{context_name}] opencode could not produce valid structured output "
                             f"after maximum retries - schema validation failed"
                         )
                         safe_print(

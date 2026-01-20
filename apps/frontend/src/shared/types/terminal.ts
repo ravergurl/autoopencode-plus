@@ -36,8 +36,8 @@ export interface TerminalSession {
   title: string;
   cwd: string;
   projectPath: string;
-  isClaudeMode: boolean;
-  claudeSessionId?: string;  // Claude Code session ID for --resume
+  isOpenCodeMode: boolean;
+  opencodeSessionId?: string;  // OpenCode CLI session ID for --resume
   outputBuffer: string;
   createdAt: string;
   lastActiveAt: string;
@@ -78,7 +78,7 @@ export interface SessionDateRestoreResult {
 }
 
 /**
- * Rate limit information when Claude Code hits subscription limits
+ * Rate limit information when OpenCode CLI hits subscription limits
  */
 export interface RateLimitInfo {
   terminalId: string;
@@ -160,7 +160,7 @@ export interface RetryWithProfileRequest {
 export interface TerminalWorktreeConfig {
   /** Unique worktree name (used as directory name) */
   name: string;
-  /** Path to the worktree directory (.auto-claude/worktrees/terminal/{name}/) */
+  /** Path to the worktree directory (.AutoOpenCode/worktrees/terminal/{name}/) */
   worktreePath: string;
   /** Git branch name (terminal/{name}) - empty if no branch created */
   branchName: string;
@@ -204,8 +204,8 @@ export interface TerminalWorktreeResult {
 }
 
 /**
- * Information about a worktree not managed by Auto Claude
- * Discovered via `git worktree list` excluding Auto Claude paths
+ * Information about a worktree not managed by AutoOpenCode
+ * Discovered via `git worktree list` excluding AutoOpenCode paths
  */
 export interface OtherWorktreeInfo {
   /** Full path to the worktree */

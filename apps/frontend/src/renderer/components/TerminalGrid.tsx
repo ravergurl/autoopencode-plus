@@ -61,7 +61,7 @@ export function TerminalGrid({ projectPath, onNewTaskClick, isActive = false }: 
   const removeTerminal = useTerminalStore((state) => state.removeTerminal);
   const setActiveTerminal = useTerminalStore((state) => state.setActiveTerminal);
   const canAddTerminal = useTerminalStore((state) => state.canAddTerminal);
-  const setClaudeMode = useTerminalStore((state) => state.setClaudeMode);
+  const setOpenCodeMode = useTerminalStore((state) => state.setOpenCodeMode);
   const reorderTerminals = useTerminalStore((state) => state.reorderTerminals);
 
   // Get tasks from task store for task selection dropdown in terminals
@@ -246,14 +246,14 @@ export function TerminalGrid({ projectPath, onNewTaskClick, isActive = false }: 
     setExpandedTerminalId(prev => prev === terminalId ? null : terminalId);
   }, []);
 
-  const handleInvokeClaudeAll = useCallback(() => {
+  const handleInvokeOpenCodeAll = useCallback(() => {
     terminals.forEach((terminal) => {
-      if (terminal.status === 'running' && !terminal.isClaudeMode) {
-        setClaudeMode(terminal.id, true);
-        window.electronAPI.invokeClaudeInTerminal(terminal.id, projectPath);
+      if (terminal.status === 'running' && !terminal.isOpenCodeMode) {
+        setOpenCodeMode(terminal.id, true);
+        window.electronAPI.invokeOpenCodeInTerminal(terminal.id, projectPath);
       }
     });
-  }, [terminals, setClaudeMode, projectPath]);
+  }, [terminals, setOpenCodeMode, projectPath]);
 
   // Handle drag start - store dragged item data
   const handleDragStart = useCallback((event: DragStartEvent) => {
@@ -383,7 +383,7 @@ export function TerminalGrid({ projectPath, onNewTaskClick, isActive = false }: 
           <div>
             <h2 className="text-lg font-semibold text-foreground">Agent Terminals</h2>
             <p className="mt-1 text-sm text-muted-foreground max-w-md">
-              Spawn multiple terminals to run Claude agents in parallel.
+              Spawn multiple terminals to run OpenCode agents in parallel.
               Use <kbd className="px-1.5 py-0.5 text-xs bg-card border border-border rounded">Ctrl+T</kbd> to create a new terminal.
             </p>
           </div>
@@ -451,15 +451,15 @@ export function TerminalGrid({ projectPath, onNewTaskClick, isActive = false }: 
                 </DropdownMenuContent>
               </DropdownMenu>
             )}
-            {terminals.some((t) => t.status === 'running' && !t.isClaudeMode) && (
+            {terminals.some((t) => t.status === 'running' && !t.isOpenCodeMode) && (
               <Button
                 variant="outline"
                 size="sm"
                 className="h-7 text-xs gap-1.5"
-                onClick={handleInvokeClaudeAll}
+                onClick={handleInvokeOpenCodeAll}
               >
                 <Sparkles className="h-3 w-3" />
-                Invoke Claude All
+                Invoke OpenCode All
               </Button>
             )}
             <Button

@@ -29,9 +29,9 @@ export function getOAuthModeClearVars(apiProfileEnv: Record<string, string>): Re
   // Setting to empty string ensures they override any values from process.env
   // Python's `if token:` checks treat empty strings as falsy
   //
-  // IMPORTANT: ANTHROPIC_API_KEY is included to prevent Claude Code from using
+  // IMPORTANT: ANTHROPIC_API_KEY is included to prevent OpenCode CLI from using
   // API keys that may be present in the shell environment instead of OAuth tokens.
-  // Without clearing this, Claude Code would show "Claude API" instead of "Claude Max".
+  // Without clearing this, OpenCode CLI would show "OpenCode API" instead of "OpenCode Max".
   return {
     ANTHROPIC_API_KEY: '',
     ANTHROPIC_AUTH_TOKEN: '',

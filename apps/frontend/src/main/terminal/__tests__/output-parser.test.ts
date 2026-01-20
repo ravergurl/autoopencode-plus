@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
-  detectClaudeExit,
-  isClaudeExitOutput,
-  isClaudeBusyOutput,
-  isClaudeIdleOutput,
-  detectClaudeBusyState,
-  extractClaudeSessionId,
+  detectOpenCodeExit,
+  isOpenCodeExitOutput,
+  isOpenCodeBusyOutput,
+  isOpenCodeIdleOutput,
+  detectOpenCodeBusyState,
+  extractOpenCodeSessionId,
   extractRateLimitReset,
   extractOAuthToken,
   extractEmail,
@@ -14,8 +14,8 @@ import {
 } from '../output-parser';
 
 describe('output-parser', () => {
-  describe('detectClaudeExit', () => {
-    describe('should detect shell prompts (Claude has exited)', () => {
+  describe('detectOpenCodeExit', () => {
+    describe('should detect shell prompts (OpenCode has exited)', () => {
       const shellPrompts = [
         // user@hostname patterns
         { input: 'user@hostname:~$ ', desc: 'bash: user@hostname:~$' },
@@ -53,24 +53,24 @@ describe('output-parser', () => {
         // Explicit exit messages
         { input: 'Goodbye!', desc: 'goodbye message' },
         { input: 'Session ended', desc: 'session ended' },
-        { input: 'Exiting Claude', desc: 'exiting claude' },
+        { input: 'Exiting OpenCode', desc: 'exiting opencode' },
       ];
 
       it.each(shellPrompts)('detects: $desc', ({ input }) => {
-        expect(detectClaudeExit(input)).toBe(true);
+        expect(detectOpenCodeExit(input)).toBe(true);
       });
     });
 
-    describe('should NOT detect these as exit (Claude is still active or these are Claude output)', () => {
+    describe('should NOT detect these as exit (OpenCode is still active or these are OpenCode output)', () => {
       const notExitPatterns = [
-        // Claude's idle prompt
-        { input: '> ', desc: 'Claude idle prompt (just >)' },
-        { input: '\n> ', desc: 'Claude idle prompt after newline' },
+        // OpenCode's idle prompt
+        { input: '> ', desc: 'OpenCode idle prompt (just >)' },
+        { input: '\n> ', desc: 'OpenCode idle prompt after newline' },
 
-        // Claude busy indicators
-        { input: '● Working on your request...', desc: 'Claude bullet point' },
-        { input: 'Loading...', desc: 'Claude loading' },
-        { input: 'Read(/path/to/file.ts)', desc: 'Claude tool execution' },
+        // OpenCode busy indicators
+        { input: '● Working on your request...', desc: 'OpenCode bullet point' },
+        { input: 'Loading...', desc: 'OpenCode loading' },
+        { input: 'Read(/path/to/file.ts)', desc: 'OpenCode tool execution' },
 
         // Content that could false-positive match if not anchored
         { input: 'The path is ~/config $HOME', desc: 'path in explanation (should NOT match)' },
@@ -89,41 +89,41 @@ describe('output-parser', () => {
       ];
 
       it.each(notExitPatterns)('ignores: $desc', ({ input }) => {
-        expect(detectClaudeExit(input)).toBe(false);
+        expect(detectOpenCodeExit(input)).toBe(false);
       });
     });
 
-    describe('should return false when Claude is busy even if shell-like patterns appear', () => {
+    describe('should return false when OpenCode is busy even if shell-like patterns appear', () => {
       it('returns false when busy indicators present with shell pattern', () => {
-        // This tests the guard in detectClaudeExit that checks busy state first
+        // This tests the guard in detectOpenCodeExit that checks busy state first
         const mixedOutput = '● Processing...\nuser@host:~$ ';
-        expect(detectClaudeExit(mixedOutput)).toBe(false);
+        expect(detectOpenCodeExit(mixedOutput)).toBe(false);
       });
     });
   });
 
-  describe('isClaudeExitOutput', () => {
+  describe('isOpenCodeExitOutput', () => {
     it('detects user@hostname pattern at line start', () => {
-      expect(isClaudeExitOutput('user@hostname:~$ ')).toBe(true);
-      expect(isClaudeExitOutput('dev@server:/home$ ')).toBe(true);
+      expect(isOpenCodeExitOutput('user@hostname:~$ ')).toBe(true);
+      expect(isOpenCodeExitOutput('dev@server:/home$ ')).toBe(true);
     });
 
     it('does not match user@hostname in middle of line', () => {
       // With the line-start anchor, this should NOT match
-      expect(isClaudeExitOutput('Contact user@hostname.com for help')).toBe(false);
+      expect(isOpenCodeExitOutput('Contact user@hostname.com for help')).toBe(false);
     });
 
     it('detects goodbye message', () => {
-      expect(isClaudeExitOutput('Goodbye!')).toBe(true);
-      expect(isClaudeExitOutput('Goodbye')).toBe(true);
+      expect(isOpenCodeExitOutput('Goodbye!')).toBe(true);
+      expect(isOpenCodeExitOutput('Goodbye')).toBe(true);
     });
 
     it('detects session ended', () => {
-      expect(isClaudeExitOutput('Session ended')).toBe(true);
+      expect(isOpenCodeExitOutput('Session ended')).toBe(true);
     });
   });
 
-  describe('isClaudeBusyOutput', () => {
+  describe('isOpenCodeBusyOutput', () => {
     const busyPatterns = [
       '● Here is my response',
       'Read(/path/to/file.ts)',
@@ -137,59 +137,59 @@ describe('output-parser', () => {
     ];
 
     it.each(busyPatterns)('detects busy pattern: %s', (input) => {
-      expect(isClaudeBusyOutput(input)).toBe(true);
+      expect(isOpenCodeBusyOutput(input)).toBe(true);
     });
 
     it('returns false for normal text', () => {
-      expect(isClaudeBusyOutput('Hello, how can I help?')).toBe(false);
+      expect(isOpenCodeBusyOutput('Hello, how can I help?')).toBe(false);
     });
   });
 
-  describe('isClaudeIdleOutput', () => {
-    it('detects Claude idle prompt', () => {
-      expect(isClaudeIdleOutput('> ')).toBe(true);
-      expect(isClaudeIdleOutput('\n> ')).toBe(true);
-      expect(isClaudeIdleOutput('  >  ')).toBe(true);
+  describe('isOpenCodeIdleOutput', () => {
+    it('detects OpenCode idle prompt', () => {
+      expect(isOpenCodeIdleOutput('> ')).toBe(true);
+      expect(isOpenCodeIdleOutput('\n> ')).toBe(true);
+      expect(isOpenCodeIdleOutput('  >  ')).toBe(true);
     });
 
     it('returns false for non-idle output', () => {
-      expect(isClaudeIdleOutput('Hello')).toBe(false);
-      expect(isClaudeIdleOutput('● Working')).toBe(false);
+      expect(isOpenCodeIdleOutput('Hello')).toBe(false);
+      expect(isOpenCodeIdleOutput('● Working')).toBe(false);
     });
   });
 
-  describe('detectClaudeBusyState', () => {
+  describe('detectOpenCodeBusyState', () => {
     it('returns "busy" when busy indicators present', () => {
-      expect(detectClaudeBusyState('● Thinking...')).toBe('busy');
-      expect(detectClaudeBusyState('Loading...')).toBe('busy');
+      expect(detectOpenCodeBusyState('● Thinking...')).toBe('busy');
+      expect(detectOpenCodeBusyState('Loading...')).toBe('busy');
     });
 
     it('returns "idle" when idle prompt present and no busy indicators', () => {
-      expect(detectClaudeBusyState('> ')).toBe('idle');
+      expect(detectOpenCodeBusyState('> ')).toBe('idle');
     });
 
     it('returns null when no state change detected', () => {
-      expect(detectClaudeBusyState('Hello')).toBe(null);
+      expect(detectOpenCodeBusyState('Hello')).toBe(null);
     });
 
     it('prioritizes busy over idle', () => {
       // If both patterns present, busy should win
-      expect(detectClaudeBusyState('● Working\n> ')).toBe('busy');
+      expect(detectOpenCodeBusyState('● Working\n> ')).toBe('busy');
     });
   });
 
-  describe('extractClaudeSessionId', () => {
+  describe('extractOpenCodeSessionId', () => {
     it('extracts session ID from "Session ID: xxx" format', () => {
-      expect(extractClaudeSessionId('Session ID: abc123')).toBe('abc123');
-      expect(extractClaudeSessionId('Session: xyz789')).toBe('xyz789');
+      expect(extractOpenCodeSessionId('Session ID: abc123')).toBe('abc123');
+      expect(extractOpenCodeSessionId('Session: xyz789')).toBe('xyz789');
     });
 
     it('extracts session ID from "Resuming session: xxx"', () => {
-      expect(extractClaudeSessionId('Resuming session: sess_456')).toBe('sess_456');
+      expect(extractOpenCodeSessionId('Resuming session: sess_456')).toBe('sess_456');
     });
 
     it('returns null when no session ID found', () => {
-      expect(extractClaudeSessionId('Hello world')).toBe(null);
+      expect(extractOpenCodeSessionId('Hello world')).toBe(null);
     });
   });
 
@@ -250,7 +250,7 @@ describe('output-parser', () => {
     });
 
     it('extracts email from "Authenticated as" with space before email', () => {
-      // The pattern includes space after "as" to match Claude CLI output
+      // The pattern includes space after "as" to match OpenCode CLI output
       expect(extractEmail('Authenticated as user@example.com')).toBe('user@example.com');
     });
   });

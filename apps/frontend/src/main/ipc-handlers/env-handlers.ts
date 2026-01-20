@@ -1,14 +1,14 @@
 import { ipcMain } from 'electron';
 import type { BrowserWindow } from 'electron';
 import { IPC_CHANNELS, DEFAULT_APP_SETTINGS } from '../../shared/constants';
-import type { IPCResult, ProjectEnvConfig, ClaudeAuthResult, AppSettings } from '../../shared/types';
+import type { IPCResult, ProjectEnvConfig, OpenCodeAuthResult, AppSettings } from '../../shared/types';
 import path from 'path';
 import { app } from 'electron';
 import { existsSync, readFileSync, writeFileSync } from 'fs';
 import { spawn } from 'child_process';
 import { projectStore } from '../project-store';
 import { parseEnvFile } from './utils';
-import { getClaudeCliInvocation, getClaudeCliInvocationAsync } from '../claude-cli-utils';
+import { getOpenCodeCliInvocation, getOpenCodeCliInvocationAsync } from '../opencode-cli-utils';
 import { debugError } from '../../shared/utils/debug-logger';
 import { getSpawnOptions, getSpawnCommand } from '../env-utils';
 
@@ -28,39 +28,39 @@ function envLine(vars: Record<string, string>, key: string, defaultVal: string =
   return vars[key] ? `${key}=${vars[key]}` : `# ${key}=${defaultVal}`;
 }
 
-type ResolvedClaudeCliInvocation =
+type ResolvedOpenCodeCliInvocation =
   | { command: string; env: Record<string, string> }
   | { error: string };
 
-function resolveClaudeCliInvocation(): ResolvedClaudeCliInvocation {
+function resolveOpenCodeCliInvocation(): ResolvedOpenCodeCliInvocation {
   try {
-    const invocation = getClaudeCliInvocation();
+    const invocation = getOpenCodeCliInvocation();
     if (!invocation?.command) {
-      throw new Error('Claude CLI path not resolved');
+      throw new Error('OpenCode CLI path not resolved');
     }
     return { command: invocation.command, env: invocation.env };
   } catch (error) {
-    debugError('[IPC] Failed to resolve Claude CLI path:', error);
+    debugError('[IPC] Failed to resolve OpenCode CLI path:', error);
     return {
-      error: error instanceof Error ? error.message : 'Failed to resolve Claude CLI path',
+      error: error instanceof Error ? error.message : 'Failed to resolve OpenCode CLI path',
     };
   }
 }
 
 /**
- * Async version of resolveClaudeCliInvocation - non-blocking for main process
+ * Async version of resolveOpenCodeCliInvocation - non-blocking for main process
  */
-async function resolveClaudeCliInvocationAsync(): Promise<ResolvedClaudeCliInvocation> {
+async function resolveOpenCodeCliInvocationAsync(): Promise<ResolvedOpenCodeCliInvocation> {
   try {
-    const invocation = await getClaudeCliInvocationAsync();
+    const invocation = await getOpenCodeCliInvocationAsync();
     if (!invocation?.command) {
-      throw new Error('Claude CLI path not resolved');
+      throw new Error('OpenCode CLI path not resolved');
     }
     return { command: invocation.command, env: invocation.env };
   } catch (error) {
-    debugError('[IPC] Failed to resolve Claude CLI path:', error);
+    debugError('[IPC] Failed to resolve OpenCode CLI path:', error);
     return {
-      error: error instanceof Error ? error.message : 'Failed to resolve Claude CLI path',
+      error: error instanceof Error ? error.message : 'Failed to resolve OpenCode CLI path',
     };
   }
 }
@@ -90,8 +90,8 @@ export function registerEnvHandlers(
     const existingVars = existingContent ? parseEnvFile(existingContent) : {};
 
     // Update with new values
-    if (config.claudeOAuthToken !== undefined) {
-      existingVars['CLAUDE_CODE_OAUTH_TOKEN'] = config.claudeOAuthToken;
+    if (config.opencodeOAuthToken !== undefined) {
+      existingVars['OPENCODE_AUTH_TOKEN'] = config.opencodeOAuthToken;
     }
     if (config.autoBuildModel !== undefined) {
       existingVars['AUTO_BUILD_MODEL'] = config.autoBuildModel;
@@ -141,10 +141,10 @@ export function registerEnvHandlers(
     if (config.graphitiEnabled !== undefined) {
       existingVars['GRAPHITI_ENABLED'] = config.graphitiEnabled ? 'true' : 'false';
     }
-    // Memory Provider Configuration (embeddings only - LLM uses Claude SDK)
+    // Memory Provider Configuration (embeddings only - LLM uses OpenCode SDK)
     if (config.graphitiProviderConfig) {
       const pc = config.graphitiProviderConfig;
-      // Embedding provider only (LLM provider removed - Claude SDK handles RAG)
+      // Embedding provider only (LLM provider removed - OpenCode SDK handles RAG)
       if (pc.embeddingProvider) existingVars['GRAPHITI_EMBEDDER_PROVIDER'] = pc.embeddingProvider;
       // OpenAI Embeddings
       if (pc.openaiApiKey) existingVars['OPENAI_API_KEY'] = pc.openaiApiKey;
@@ -228,14 +228,14 @@ export function registerEnvHandlers(
     }
 
     // Generate content with sections
-    const content = `# Auto Claude Framework Environment Variables
-# Managed by Auto Claude UI
+    const content = `# AutoOpenCode Framework Environment Variables
+# Managed by AutoOpenCode UI
 
-# Claude Code OAuth Token (REQUIRED)
-CLAUDE_CODE_OAUTH_TOKEN=${existingVars['CLAUDE_CODE_OAUTH_TOKEN'] || ''}
+# OpenCode CLI OAuth Token (REQUIRED)
+OPENCODE_AUTH_TOKEN=${existingVars['OPENCODE_AUTH_TOKEN'] || ''}
 
 # Model override (OPTIONAL)
-${existingVars['AUTO_BUILD_MODEL'] ? `AUTO_BUILD_MODEL=${existingVars['AUTO_BUILD_MODEL']}` : '# AUTO_BUILD_MODEL=claude-opus-4-5-20251101'}
+${existingVars['AUTO_BUILD_MODEL'] ? `AUTO_BUILD_MODEL=${existingVars['AUTO_BUILD_MODEL']}` : '# AUTO_BUILD_MODEL=opencode-opus-4-5-20251101'}
 
 # =============================================================================
 # LINEAR INTEGRATION (OPTIONAL)
@@ -265,7 +265,7 @@ ${envLine(existingVars, GITLAB_ENV_KEYS.AUTO_SYNC, 'false')}
 # GIT/WORKTREE SETTINGS (OPTIONAL)
 # =============================================================================
 # Default base branch for worktree creation
-# If not set, Auto Claude will auto-detect main/master, or fall back to current branch
+# If not set, AutoOpenCode will auto-detect main/master, or fall back to current branch
 ${existingVars['DEFAULT_BRANCH'] ? `DEFAULT_BRANCH=${existingVars['DEFAULT_BRANCH']}` : '# DEFAULT_BRANCH=main'}
 
 # =============================================================================
@@ -335,8 +335,8 @@ ${existingVars['OLLAMA_EMBEDDING_MODEL'] ? `OLLAMA_EMBEDDING_MODEL=${existingVar
 ${existingVars['OLLAMA_EMBEDDING_DIM'] ? `OLLAMA_EMBEDDING_DIM=${existingVars['OLLAMA_EMBEDDING_DIM']}` : '# OLLAMA_EMBEDDING_DIM=768'}
 
 # LadybugDB Database (embedded - no Docker required)
-${existingVars['GRAPHITI_DATABASE'] ? `GRAPHITI_DATABASE=${existingVars['GRAPHITI_DATABASE']}` : '# GRAPHITI_DATABASE=auto_claude_memory'}
-${existingVars['GRAPHITI_DB_PATH'] ? `GRAPHITI_DB_PATH=${existingVars['GRAPHITI_DB_PATH']}` : '# GRAPHITI_DB_PATH=~/.auto-claude/memories'}
+${existingVars['GRAPHITI_DATABASE'] ? `GRAPHITI_DATABASE=${existingVars['GRAPHITI_DATABASE']}` : '# GRAPHITI_DATABASE=auto_opencode_memory'}
+${existingVars['GRAPHITI_DB_PATH'] ? `GRAPHITI_DB_PATH=${existingVars['GRAPHITI_DB_PATH']}` : '# GRAPHITI_DB_PATH=~/.AutoOpenCode/memories'}
 `;
 
     return content;
@@ -369,13 +369,13 @@ ${existingVars['GRAPHITI_DB_PATH'] ? `GRAPHITI_DB_PATH=${existingVars['GRAPHITI_
 
       // Default config
       const config: ProjectEnvConfig = {
-        claudeAuthStatus: 'not_configured',
+        opencodeAuthStatus: 'not_configured',
         linearEnabled: false,
         githubEnabled: false,
         gitlabEnabled: false,
         graphitiEnabled: false,
         enableFancyUi: true,
-        claudeTokenIsGlobal: false,
+        opencodeTokenIsGlobal: false,
         openaiKeyIsGlobal: false
       };
 
@@ -390,15 +390,15 @@ ${existingVars['GRAPHITI_DB_PATH'] ? `GRAPHITI_DB_PATH=${existingVars['GRAPHITI_
         }
       }
 
-      // Claude OAuth Token: project-specific takes precedence, then global
-      if (vars['CLAUDE_CODE_OAUTH_TOKEN']) {
-        config.claudeOAuthToken = vars['CLAUDE_CODE_OAUTH_TOKEN'];
-        config.claudeAuthStatus = 'token_set';
-        config.claudeTokenIsGlobal = false;
-      } else if (globalSettings.globalClaudeOAuthToken) {
-        config.claudeOAuthToken = globalSettings.globalClaudeOAuthToken;
-        config.claudeAuthStatus = 'token_set';
-        config.claudeTokenIsGlobal = true;
+      // OpenCode OAuth Token: project-specific takes precedence, then global
+      if (vars['OPENCODE_AUTH_TOKEN']) {
+        config.opencodeOAuthToken = vars['OPENCODE_AUTH_TOKEN'];
+        config.opencodeAuthStatus = 'token_set';
+        config.opencodeTokenIsGlobal = false;
+      } else if (globalSettings.globalOpenCodeOAuthToken) {
+        config.opencodeOAuthToken = globalSettings.globalOpenCodeOAuthToken;
+        config.opencodeAuthStatus = 'token_set';
+        config.opencodeTokenIsGlobal = true;
       }
 
       if (vars['AUTO_BUILD_MODEL']) {
@@ -585,27 +585,27 @@ ${existingVars['GRAPHITI_DB_PATH'] ? `GRAPHITI_DB_PATH=${existingVars['GRAPHITI_
   );
 
   ipcMain.handle(
-    IPC_CHANNELS.ENV_CHECK_CLAUDE_AUTH,
-    async (_, projectId: string): Promise<IPCResult<ClaudeAuthResult>> => {
+    IPC_CHANNELS.ENV_CHECK_OPENCODE_AUTH,
+    async (_, projectId: string): Promise<IPCResult<OpenCodeAuthResult>> => {
       const project = projectStore.getProject(projectId);
       if (!project) {
         return { success: false, error: 'Project not found' };
       }
 
       // Use async version to avoid blocking main process during CLI detection
-      const resolved = await resolveClaudeCliInvocationAsync();
+      const resolved = await resolveOpenCodeCliInvocationAsync();
       if ('error' in resolved) {
         return { success: false, error: resolved.error };
       }
-      const claudeCmd = resolved.command;
-      const claudeEnv = resolved.env;
+      const opencodeCmd = resolved.command;
+      const opencodeEnv = resolved.env;
 
       try {
-        // Check if Claude CLI is available and authenticated
-        const result = await new Promise<ClaudeAuthResult>((resolve) => {
-          const proc = spawn(getSpawnCommand(claudeCmd), ['--version'], getSpawnOptions(claudeCmd, {
+        // Check if OpenCode CLI is available and authenticated
+        const result = await new Promise<OpenCodeAuthResult>((resolve) => {
+          const proc = spawn(getSpawnCommand(opencodeCmd), ['--version'], getSpawnOptions(opencodeCmd, {
             cwd: project.path,
-            env: claudeEnv,
+            env: opencodeEnv,
           }));
 
           let _stdout = '';
@@ -621,11 +621,11 @@ ${existingVars['GRAPHITI_DB_PATH'] ? `GRAPHITI_DB_PATH=${existingVars['GRAPHITI_
 
           proc.on('close', (code: number | null) => {
             if (code === 0) {
-              // Claude CLI is available, check if authenticated
+              // OpenCode CLI is available, check if authenticated
               // Run a simple command that requires auth
-              const authCheck = spawn(getSpawnCommand(claudeCmd), ['api', '--help'], getSpawnOptions(claudeCmd, {
+              const authCheck = spawn(getSpawnCommand(opencodeCmd), ['api', '--help'], getSpawnOptions(opencodeCmd, {
                 cwd: project.path,
-                env: claudeEnv,
+                env: opencodeEnv,
               }));
 
               authCheck.on('close', (authCode: number | null) => {
@@ -646,7 +646,7 @@ ${existingVars['GRAPHITI_DB_PATH'] ? `GRAPHITI_DB_PATH=${existingVars['GRAPHITI_
               resolve({
                 success: false,
                 authenticated: false,
-                error: 'Claude CLI not found. Please install it first.'
+                error: 'OpenCode CLI not found. Please install it first.'
               });
             }
           });
@@ -655,46 +655,46 @@ ${existingVars['GRAPHITI_DB_PATH'] ? `GRAPHITI_DB_PATH=${existingVars['GRAPHITI_
             resolve({
               success: false,
               authenticated: false,
-              error: 'Claude CLI not found. Please install it first.'
+              error: 'OpenCode CLI not found. Please install it first.'
             });
           });
         });
 
         if (!result.success) {
-          return { success: false, error: result.error || 'Failed to check Claude auth' };
+          return { success: false, error: result.error || 'Failed to check OpenCode auth' };
         }
         return { success: true, data: result };
       } catch (error) {
         return {
           success: false,
-          error: error instanceof Error ? error.message : 'Failed to check Claude auth'
+          error: error instanceof Error ? error.message : 'Failed to check OpenCode auth'
         };
       }
     }
   );
 
   ipcMain.handle(
-    IPC_CHANNELS.ENV_INVOKE_CLAUDE_SETUP,
-    async (_, projectId: string): Promise<IPCResult<ClaudeAuthResult>> => {
+    IPC_CHANNELS.ENV_INVOKE_OPENCODE_SETUP,
+    async (_, projectId: string): Promise<IPCResult<OpenCodeAuthResult>> => {
       const project = projectStore.getProject(projectId);
       if (!project) {
         return { success: false, error: 'Project not found' };
       }
 
       // Use async version to avoid blocking main process during CLI detection
-      const resolved = await resolveClaudeCliInvocationAsync();
+      const resolved = await resolveOpenCodeCliInvocationAsync();
       if ('error' in resolved) {
         return { success: false, error: resolved.error };
       }
-      const claudeCmd = resolved.command;
-      const claudeEnv = resolved.env;
+      const opencodeCmd = resolved.command;
+      const opencodeEnv = resolved.env;
 
       try {
-        // Run claude setup-token which will open browser for OAuth
-        const result = await new Promise<ClaudeAuthResult>((resolve) => {
-          const proc = spawn(getSpawnCommand(claudeCmd), ['setup-token'], getSpawnOptions(claudeCmd, {
+        // Run opencode auth login which will open browser for OAuth
+        const result = await new Promise<OpenCodeAuthResult>((resolve) => {
+          const proc = spawn(getSpawnCommand(opencodeCmd), ['setup-token'], getSpawnOptions(opencodeCmd, {
             cwd: project.path,
-            env: claudeEnv,
+            env: opencodeEnv,
             stdio: 'inherit' // This allows the terminal to handle the interactive auth
           }));
 
@@ -723,13 +723,13 @@ ${existingVars['GRAPHITI_DB_PATH'] ? `GRAPHITI_DB_PATH=${existingVars['GRAPHITI_
         });
 
         if (!result.success) {
-          return { success: false, error: result.error || 'Failed to invoke Claude setup' };
+          return { success: false, error: result.error || 'Failed to invoke OpenCode setup' };
         }
         return { success: true, data: result };
       } catch (error) {
         return {
           success: false,
-          error: error instanceof Error ? error.message : 'Failed to invoke Claude setup'
+          error: error instanceof Error ? error.message : 'Failed to invoke OpenCode setup'
         };
       }
     }

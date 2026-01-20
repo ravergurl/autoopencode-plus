@@ -11,9 +11,9 @@ import {
   getToolInfo,
   getToolPathAsync,
   clearToolCache,
-  getClaudeDetectionPaths,
+  getOpenCodeDetectionPaths,
   sortNvmVersionDirs,
-  buildClaudeDetectionResult
+  buildOpenCodeDetectionResult
 } from '../cli-tool-manager';
 import {
   findWindowsExecutableViaWhere,
@@ -63,7 +63,7 @@ vi.mock('fs', () => ({
 // Mock child_process for execFileSync, execFile, execSync, and exec (used in validation)
 // execFile and exec need to be promisify-compatible
 // IMPORTANT: execSync and execFileSync share the same mock so tests that set one will affect both
-// This is because validateClaude() uses execSync for .cmd files and execFileSync for others
+// This is because validateOpenCode() uses execSync for .cmd files and execFileSync for others
 vi.mock('child_process', () => {
   // Shared mock for sync execution - both execFileSync and execSync use this
   // so when tests call vi.mocked(execFileSync).mockReturnValue(), it affects execSync too
@@ -80,7 +80,7 @@ const mockExecFile = vi.fn((cmd: unknown, args: unknown, options: unknown, callb
     // If callback is provided, call it asynchronously
     if (typeof callback === 'function') {
       const cb = callback as (error: Error | null, stdout: string, stderr: string) => void;
-      setImmediate(() => cb(null, 'claude-code version 1.0.0\n', ''));
+      setImmediate(() => cb(null, 'opencode version 1.0.0\n', ''));
     }
 
     return childProcess as unknown as import('child_process').ChildProcess;
@@ -97,7 +97,7 @@ const mockExecFile = vi.fn((cmd: unknown, args: unknown, options: unknown, callb
     // If callback is provided, call it asynchronously
     if (typeof callback === 'function') {
       const cb = callback as (error: Error | null, stdout: string, stderr: string) => void;
-      setImmediate(() => cb(null, 'claude-code version 1.0.0\n', ''));
+      setImmediate(() => cb(null, 'opencode version 1.0.0\n', ''));
     }
 
     return childProcess as unknown as import('child_process').ChildProcess;
@@ -169,7 +169,7 @@ vi.mock('../utils/windows-paths', () => ({
   WINDOWS_GIT_PATHS: {}
 }));
 
-describe('cli-tool-manager - Claude CLI NVM detection', () => {
+describe('cli-tool-manager - OpenCode CLI NVM detection', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     // Set default platform to Linux
@@ -186,7 +186,7 @@ describe('cli-tool-manager - Claude CLI NVM detection', () => {
   const mockHomeDir = '/mock/home';
 
   describe('NVM path detection on Unix/Linux/macOS', () => {
-    it('should detect Claude CLI in NVM directory when multiple Node versions exist', () => {
+    it('should detect OpenCode CLI in NVM directory when multiple Node versions exist', () => {
       // Mock home directory
       vi.mocked(os.homedir).mockReturnValue(mockHomeDir);
 
@@ -197,8 +197,8 @@ describe('cli-tool-manager - Claude CLI NVM detection', () => {
         if (pathStr.includes('.nvm/versions/node') || pathStr.includes('.nvm\\versions\\node')) {
           return true;
         }
-        // Claude CLI exists in v22.17.0
-        if (pathStr.includes('v22.17.0/bin/claude') || pathStr.includes('v22.17.0\\bin\\claude')) {
+        // OpenCode CLI exists in v22.17.0
+        if (pathStr.includes('v22.17.0/bin/opencode') || pathStr.includes('v22.17.0\\bin\\opencode')) {
           return true;
         }
         return false;
@@ -213,16 +213,16 @@ describe('cli-tool-manager - Claude CLI NVM detection', () => {
       vi.mocked(readdirSync).mockReturnValue(mockDirents);
 
       // Mock execFileSync to simulate successful version check
-      vi.mocked(execFileSync).mockReturnValue('claude-code version 1.0.0\n');
+      vi.mocked(execFileSync).mockReturnValue('opencode version 1.0.0\n');
 
-      const result = getToolInfo('claude');
+      const result = getToolInfo('opencode');
 
       expect(result.found).toBe(true);
-      // Path should contain version and claude (works with both / and \ separators)
-      expect(result.path).toMatch(/v22\.17\.0[/\\]bin[/\\]claude/);
+      // Path should contain version and opencode (works with both / and \ separators)
+      expect(result.path).toMatch(/v22\.17\.0[/\\]bin[/\\]opencode/);
       expect(result.version).toBe('1.0.0');
       expect(result.source).toBe('nvm');
-      expect(result.message).toContain('Using NVM Claude CLI');
+      expect(result.message).toContain('Using NVM OpenCode CLI');
     });
 
     it('should skip NVM path detection on Windows', () => {
@@ -236,7 +236,7 @@ describe('cli-tool-manager - Claude CLI NVM detection', () => {
       vi.mocked(existsSync).mockReturnValue(false);
       vi.mocked(readdirSync).mockReturnValue([]);
 
-      const result = getToolInfo('claude');
+      const result = getToolInfo('opencode');
 
       // readdirSync should not be called for NVM on Windows
       expect(readdirSync).not.toHaveBeenCalled();
@@ -249,22 +249,22 @@ describe('cli-tool-manager - Claude CLI NVM detection', () => {
       // NVM directory doesn't exist
       vi.mocked(existsSync).mockReturnValue(false);
 
-      const result = getToolInfo('claude');
+      const result = getToolInfo('opencode');
 
       // Should not crash, should continue to platform paths
       expect(result).toBeDefined();
       expect(result.found).toBe(false);
     });
 
-    it('should try next version if Claude not found in newest Node version', () => {
+    it('should try next version if OpenCode not found in newest Node version', () => {
       vi.mocked(os.homedir).mockReturnValue(mockHomeDir);
 
-      // NVM directory exists, but Claude only exists in v20.0.0
+      // NVM directory exists, but OpenCode only exists in v20.0.0
       vi.mocked(existsSync).mockImplementation((filePath) => {
         const pathStr = String(filePath);
-        // Check for claude binary paths first (more specific)
-        if (pathStr.includes('claude')) {
-          // Claude only exists in v20.0.0, not in v22.17.0
+        // Check for opencode binary paths first (more specific)
+        if (pathStr.includes('opencode')) {
+          // OpenCode only exists in v20.0.0, not in v22.17.0
           return pathStr.includes('v20.0.0');
         }
         // NVM versions directory exists
@@ -279,21 +279,21 @@ describe('cli-tool-manager - Claude CLI NVM detection', () => {
         createDirent('v20.0.0', true),
       ];
       vi.mocked(readdirSync).mockReturnValue(mockDirents);
-      vi.mocked(execFileSync).mockReturnValue('claude-code version 1.5.0\n');
+      vi.mocked(execFileSync).mockReturnValue('opencode version 1.5.0\n');
 
-      const result = getToolInfo('claude');
+      const result = getToolInfo('opencode');
 
       expect(result.found).toBe(true);
-      expect(result.path).toMatch(/v20\.0\.0[/\\]bin[/\\]claude/);
+      expect(result.path).toMatch(/v20\.0\.0[/\\]bin[/\\]opencode/);
     });
 
-    it('should validate Claude CLI before returning NVM path', () => {
+    it('should validate OpenCode CLI before returning NVM path', () => {
       vi.mocked(os.homedir).mockReturnValue(mockHomeDir);
 
       vi.mocked(existsSync).mockImplementation((filePath) => {
         const pathStr = String(filePath);
-        // Check for claude binary paths first
-        if (pathStr.includes('claude')) {
+        // Check for opencode binary paths first
+        if (pathStr.includes('opencode')) {
           return pathStr.includes('v22.17.0');
         }
         // NVM directory exists
@@ -311,9 +311,9 @@ describe('cli-tool-manager - Claude CLI NVM detection', () => {
         throw new Error('Command not found or invalid');
       });
 
-      const result = getToolInfo('claude');
+      const result = getToolInfo('opencode');
 
-      // Should not return invalid Claude path, should continue to platform paths
+      // Should not return invalid OpenCode path, should continue to platform paths
       expect(result.found).toBe(false);
       expect(result.source).toBe('fallback');
     });
@@ -324,8 +324,8 @@ describe('cli-tool-manager - Claude CLI NVM detection', () => {
       vi.mocked(existsSync).mockImplementation((filePath) => {
         const pathStr = String(filePath);
         if (pathStr.includes('.nvm/versions/node') || pathStr.includes('.nvm\\versions\\node')) return true;
-        // Claude exists in all versions
-        if (pathStr.includes('/bin/claude') || pathStr.includes('\\bin\\claude')) return true;
+        // OpenCode exists in all versions
+        if (pathStr.includes('/bin/opencode') || pathStr.includes('\\bin\\opencode')) return true;
         return false;
       });
 
@@ -336,9 +336,9 @@ describe('cli-tool-manager - Claude CLI NVM detection', () => {
         createDirent('v20.5.0', true),
       ];
       vi.mocked(readdirSync).mockReturnValue(mockDirents);
-      vi.mocked(execFileSync).mockReturnValue('claude-code version 1.0.0\n');
+      vi.mocked(execFileSync).mockReturnValue('opencode version 1.0.0\n');
 
-      const result = getToolInfo('claude');
+      const result = getToolInfo('opencode');
 
       expect(result.found).toBe(true);
       expect(result.path).toContain('v22.17.0'); // Highest version
@@ -346,7 +346,7 @@ describe('cli-tool-manager - Claude CLI NVM detection', () => {
   });
 
   describe('Platform-specific path detection', () => {
-    it('should detect Claude CLI in Windows AppData npm global path', () => {
+    it('should detect OpenCode CLI in Windows AppData npm global path', () => {
       Object.defineProperty(process, 'platform', {
         value: 'win32',
         writable: true
@@ -359,22 +359,22 @@ describe('cli-tool-manager - Claude CLI NVM detection', () => {
         // Check path components (path.join uses host OS separator)
         if (pathStr.includes('AppData') &&
             pathStr.includes('npm') &&
-            pathStr.includes('claude.cmd')) {
+            pathStr.includes('opencode.cmd')) {
           return true;
         }
         return false;
       });
 
-      vi.mocked(execFileSync).mockReturnValue('claude-code version 1.0.0\n');
+      vi.mocked(execFileSync).mockReturnValue('opencode version 1.0.0\n');
 
-      const result = getToolInfo('claude');
+      const result = getToolInfo('opencode');
 
       expect(result.found).toBe(true);
-      expect(result.path).toMatch(/AppData[/\\]Roaming[/\\]npm[/\\]claude\.cmd/);
+      expect(result.path).toMatch(/AppData[/\\]Roaming[/\\]npm[/\\]opencode\.cmd/);
       expect(result.source).toBe('system-path');
     });
 
-    it('should ignore insecure Windows Claude CLI path from where.exe', () => {
+    it('should ignore insecure Windows OpenCode CLI path from where.exe', () => {
       Object.defineProperty(process, 'platform', {
         value: 'win32',
         writable: true
@@ -383,55 +383,55 @@ describe('cli-tool-manager - Claude CLI NVM detection', () => {
       vi.mocked(os.homedir).mockReturnValue('C:\\Users\\test');
       vi.mocked(findExecutable).mockReturnValue(null);
       vi.mocked(findWindowsExecutableViaWhere).mockReturnValue(
-        'D:\\Tools\\claude.cmd'
+        'D:\\Tools\\opencode.cmd'
       );
       vi.mocked(isSecurePath).mockReturnValueOnce(false);
 
       vi.mocked(existsSync).mockImplementation((filePath) => {
         const pathStr = String(filePath);
-        if (pathStr.includes('Tools') && pathStr.includes('claude.cmd')) {
+        if (pathStr.includes('Tools') && pathStr.includes('opencode.cmd')) {
           return true;
         }
         return false;
       });
 
-      const result = getToolInfo('claude');
+      const result = getToolInfo('opencode');
 
       expect(result.found).toBe(false);
       expect(result.source).toBe('fallback');
       expect(execFileSync).not.toHaveBeenCalled();
-      expect(isSecurePath).toHaveBeenCalledWith('D:\\Tools\\claude.cmd');
+      expect(isSecurePath).toHaveBeenCalledWith('D:\\Tools\\opencode.cmd');
     });
 
-    it('should detect Claude CLI in Unix .local/bin path', () => {
+    it('should detect OpenCode CLI in Unix .local/bin path', () => {
       vi.mocked(os.homedir).mockReturnValue('/home/user');
 
       vi.mocked(existsSync).mockImplementation((filePath) => {
         const pathStr = String(filePath);
-        if (pathStr.includes('.local/bin/claude') || pathStr.includes('.local\\bin\\claude')) {
+        if (pathStr.includes('.local/bin/opencode') || pathStr.includes('.local\\bin\\opencode')) {
           return true;
         }
         return false;
       });
 
-      vi.mocked(execFileSync).mockReturnValue('claude-code version 2.0.0\n');
+      vi.mocked(execFileSync).mockReturnValue('opencode version 2.0.0\n');
 
-      const result = getToolInfo('claude');
+      const result = getToolInfo('opencode');
 
       expect(result.found).toBe(true);
-      expect(result.path).toMatch(/\.local[/\\]bin[/\\]claude/);
+      expect(result.path).toMatch(/\.local[/\\]bin[/\\]opencode/);
       expect(result.version).toBe('2.0.0');
     });
 
-    it('should return fallback when Claude CLI not found anywhere', () => {
+    it('should return fallback when OpenCode CLI not found anywhere', () => {
       vi.mocked(os.homedir).mockReturnValue('/home/user');
       vi.mocked(existsSync).mockReturnValue(false);
 
-      const result = getToolInfo('claude');
+      const result = getToolInfo('opencode');
 
       expect(result.found).toBe(false);
       expect(result.source).toBe('fallback');
-      expect(result.message).toContain('Claude CLI not found');
+      expect(result.message).toContain('OpenCode CLI not found');
     });
   });
 
@@ -441,17 +441,17 @@ describe('cli-tool-manager - Claude CLI NVM detection', () => {
  * Unit tests for helper functions
  */
 describe('cli-tool-manager - Helper Functions', () => {
-  describe('getClaudeDetectionPaths', () => {
+  describe('getOpenCodeDetectionPaths', () => {
     it('should return homebrew paths on macOS', () => {
       Object.defineProperty(process, 'platform', {
         value: 'darwin',
         writable: true
       });
 
-      const paths = getClaudeDetectionPaths('/Users/test');
+      const paths = getOpenCodeDetectionPaths('/Users/test');
 
-      expect(paths.homebrewPaths).toContain('/opt/homebrew/bin/claude');
-      expect(paths.homebrewPaths).toContain('/usr/local/bin/claude');
+      expect(paths.homebrewPaths).toContain('/opt/homebrew/bin/opencode');
+      expect(paths.homebrewPaths).toContain('/usr/local/bin/opencode');
     });
 
     it('should return Windows paths on win32', () => {
@@ -460,7 +460,7 @@ describe('cli-tool-manager - Helper Functions', () => {
         writable: true
       });
 
-      const paths = getClaudeDetectionPaths('C:\\Users\\test');
+      const paths = getOpenCodeDetectionPaths('C:\\Users\\test');
 
       // Windows paths should include AppData and Program Files
       expect(paths.platformPaths.some(p => p.includes('AppData'))).toBe(true);
@@ -473,15 +473,15 @@ describe('cli-tool-manager - Helper Functions', () => {
         writable: true
       });
 
-      const paths = getClaudeDetectionPaths('/home/test');
+      const paths = getOpenCodeDetectionPaths('/home/test');
 
       // Check for paths containing the expected components (works with both / and \ separators)
-      expect(paths.platformPaths.some(p => p.includes('.local') && p.includes('bin') && p.includes('claude'))).toBe(true);
-      expect(paths.platformPaths.some(p => p.includes('bin') && p.includes('claude'))).toBe(true);
+      expect(paths.platformPaths.some(p => p.includes('.local') && p.includes('bin') && p.includes('opencode'))).toBe(true);
+      expect(paths.platformPaths.some(p => p.includes('bin') && p.includes('opencode'))).toBe(true);
     });
 
     it('should return correct NVM versions directory', () => {
-      const paths = getClaudeDetectionPaths('/home/test');
+      const paths = getOpenCodeDetectionPaths('/home/test');
 
       // Check path components exist (works with both / and \ separators)
       expect(paths.nvmVersionsDir).toContain('.nvm');
@@ -546,10 +546,10 @@ describe('cli-tool-manager - Helper Functions', () => {
     });
   });
 
-  describe('buildClaudeDetectionResult', () => {
+  describe('buildOpenCodeDetectionResult', () => {
     it('should return null when validation fails', () => {
-      const result = buildClaudeDetectionResult(
-        '/path/to/claude',
+      const result = buildOpenCodeDetectionResult(
+        '/path/to/opencode',
         { valid: false, message: 'Not valid' },
         'nvm',
         'Found via NVM'
@@ -559,8 +559,8 @@ describe('cli-tool-manager - Helper Functions', () => {
     });
 
     it('should return proper result when validation succeeds', () => {
-      const result = buildClaudeDetectionResult(
-        '/path/to/claude',
+      const result = buildOpenCodeDetectionResult(
+        '/path/to/opencode',
         { valid: true, version: '1.0.0', message: 'Valid' },
         'nvm',
         'Found via NVM'
@@ -568,31 +568,31 @@ describe('cli-tool-manager - Helper Functions', () => {
 
       expect(result).not.toBeNull();
       expect(result?.found).toBe(true);
-      expect(result?.path).toBe('/path/to/claude');
+      expect(result?.path).toBe('/path/to/opencode');
       expect(result?.version).toBe('1.0.0');
       expect(result?.source).toBe('nvm');
       expect(result?.message).toContain('Found via NVM');
-      expect(result?.message).toContain('/path/to/claude');
+      expect(result?.message).toContain('/path/to/opencode');
     });
 
     it('should include path in message', () => {
-      const result = buildClaudeDetectionResult(
-        '/home/user/.nvm/versions/node/v22.17.0/bin/claude',
+      const result = buildOpenCodeDetectionResult(
+        '/home/user/.nvm/versions/node/v22.17.0/bin/opencode',
         { valid: true, version: '2.0.0', message: 'OK' },
         'nvm',
-        'Detected Claude CLI'
+        'Detected OpenCode CLI'
       );
 
-      expect(result?.message).toContain('Detected Claude CLI');
-      expect(result?.message).toContain('/home/user/.nvm/versions/node/v22.17.0/bin/claude');
+      expect(result?.message).toContain('Detected OpenCode CLI');
+      expect(result?.message).toContain('/home/user/.nvm/versions/node/v22.17.0/bin/opencode');
     });
   });
 });
 
 /**
- * Unit tests for Claude CLI Windows where.exe detection
+ * Unit tests for OpenCode CLI Windows where.exe detection
  */
-describe('cli-tool-manager - Claude CLI Windows where.exe detection', () => {
+describe('cli-tool-manager - OpenCode CLI Windows where.exe detection', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     Object.defineProperty(process, 'platform', {
@@ -605,7 +605,7 @@ describe('cli-tool-manager - Claude CLI Windows where.exe detection', () => {
     clearToolCache();
   });
 
-  it('should detect Claude CLI via where.exe when not in PATH', () => {
+  it('should detect OpenCode CLI via where.exe when not in PATH', () => {
     vi.mocked(os.homedir).mockReturnValue('C:\\Users\\test');
 
     // Mock findExecutable returns null (not in PATH)
@@ -613,28 +613,28 @@ describe('cli-tool-manager - Claude CLI Windows where.exe detection', () => {
 
     // Mock where.exe finds it in nvm-windows location
     vi.mocked(findWindowsExecutableViaWhere).mockReturnValue(
-      'D:\\Program Files\\nvm4w\\nodejs\\claude.cmd'
+      'D:\\Program Files\\nvm4w\\nodejs\\opencode.cmd'
     );
 
     // Mock file system checks
     vi.mocked(existsSync).mockImplementation((filePath) => {
       const pathStr = String(filePath);
-      if (pathStr.includes('nvm4w') && pathStr.includes('claude.cmd')) {
+      if (pathStr.includes('nvm4w') && pathStr.includes('opencode.cmd')) {
         return true;
       }
       return false;
     });
 
     // Mock validation success
-    vi.mocked(execFileSync).mockReturnValue('claude-code version 1.0.0\n');
+    vi.mocked(execFileSync).mockReturnValue('opencode version 1.0.0\n');
 
-    const result = getToolInfo('claude');
+    const result = getToolInfo('opencode');
 
     expect(result.found).toBe(true);
     expect(result.path).toContain('nvm4w');
-    expect(result.path).toContain('claude.cmd');
+    expect(result.path).toContain('opencode.cmd');
     expect(result.source).toBe('system-path');
-    expect(result.message).toContain('Using Windows Claude CLI');
+    expect(result.message).toContain('Using Windows OpenCode CLI');
   });
 
   it('should skip where.exe on non-Windows platforms', () => {
@@ -648,25 +648,25 @@ describe('cli-tool-manager - Claude CLI Windows where.exe detection', () => {
     // Mock other detection methods to fail
     vi.mocked(existsSync).mockReturnValue(false);
 
-    getToolInfo('claude');
+    getToolInfo('opencode');
 
     // where.exe should not be called on macOS
     expect(findWindowsExecutableViaWhere).not.toHaveBeenCalled();
   });
 
-  it('should validate Claude CLI before returning where.exe path', () => {
+  it('should validate OpenCode CLI before returning where.exe path', () => {
     vi.mocked(os.homedir).mockReturnValue('C:\\Users\\test');
 
     vi.mocked(findExecutable).mockReturnValue(null);
 
     vi.mocked(findWindowsExecutableViaWhere).mockReturnValue(
-      'D:\\Tools\\claude.cmd'
+      'D:\\Tools\\opencode.cmd'
     );
 
     // Mock file system to return false for all paths except where.exe result
     vi.mocked(existsSync).mockImplementation((filePath) => {
       const pathStr = String(filePath);
-      if (pathStr.includes('Tools') && pathStr.includes('claude.cmd')) {
+      if (pathStr.includes('Tools') && pathStr.includes('opencode.cmd')) {
         return true;
       }
       return false;
@@ -677,7 +677,7 @@ describe('cli-tool-manager - Claude CLI Windows where.exe detection', () => {
       throw new Error('Command failed');
     });
 
-    const result = getToolInfo('claude');
+    const result = getToolInfo('opencode');
 
     // Should not return the unvalidated path, fallback to not found
     expect(result.found).toBe(false);
@@ -694,20 +694,20 @@ describe('cli-tool-manager - Claude CLI Windows where.exe detection', () => {
     // Mock platform path exists (AppData npm global)
     vi.mocked(existsSync).mockImplementation((filePath) => {
       const pathStr = String(filePath);
-      if (pathStr.includes('AppData') && pathStr.includes('npm') && pathStr.includes('claude.cmd')) {
+      if (pathStr.includes('AppData') && pathStr.includes('npm') && pathStr.includes('opencode.cmd')) {
         return true;
       }
       return false;
     });
 
-    vi.mocked(execFileSync).mockReturnValue('claude-code version 1.0.0\n');
+    vi.mocked(execFileSync).mockReturnValue('opencode version 1.0.0\n');
 
-    const result = getToolInfo('claude');
+    const result = getToolInfo('opencode');
 
     expect(result.found).toBe(true);
     expect(result.path).toContain('AppData');
     expect(result.path).toContain('npm');
-    expect(result.path).toContain('claude.cmd');
+    expect(result.path).toContain('opencode.cmd');
   });
 
   it('should prefer .cmd/.exe paths when where.exe returns multiple results', () => {
@@ -717,16 +717,16 @@ describe('cli-tool-manager - Claude CLI Windows where.exe detection', () => {
 
     // Simulate where.exe returning path with .cmd extension (preferred over no extension)
     vi.mocked(findWindowsExecutableViaWhere).mockReturnValue(
-      'D:\\Program Files\\nvm4w\\nodejs\\claude.cmd'
+      'D:\\Program Files\\nvm4w\\nodejs\\opencode.cmd'
     );
 
     vi.mocked(existsSync).mockReturnValue(true);
-    vi.mocked(execFileSync).mockReturnValue('claude-code version 1.0.0\n');
+    vi.mocked(execFileSync).mockReturnValue('opencode version 1.0.0\n');
 
-    const result = getToolInfo('claude');
+    const result = getToolInfo('opencode');
 
     expect(result.found).toBe(true);
-    expect(result.path).toBe('D:\\Program Files\\nvm4w\\nodejs\\claude.cmd');
+    expect(result.path).toBe('D:\\Program Files\\nvm4w\\nodejs\\opencode.cmd');
     expect(result.path).toMatch(/\.(cmd|exe)$/i);
   });
 
@@ -741,7 +741,7 @@ describe('cli-tool-manager - Claude CLI Windows where.exe detection', () => {
     vi.mocked(existsSync).mockReturnValue(false);
 
     // Should not crash, should continue to next detection method
-    const result = getToolInfo('claude');
+    const result = getToolInfo('opencode');
 
     expect(result).toBeDefined();
     expect(result.found).toBe(false);
@@ -750,9 +750,9 @@ describe('cli-tool-manager - Claude CLI Windows where.exe detection', () => {
 });
 
 /**
- * Unit tests for async Claude CLI Windows where.exe detection
+ * Unit tests for async OpenCode CLI Windows where.exe detection
  */
-describe('cli-tool-manager - Claude CLI async Windows where.exe detection', () => {
+describe('cli-tool-manager - OpenCode CLI async Windows where.exe detection', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     Object.defineProperty(process, 'platform', {
@@ -765,7 +765,7 @@ describe('cli-tool-manager - Claude CLI async Windows where.exe detection', () =
     clearToolCache();
   });
 
-  it('should detect Claude CLI via where.exe asynchronously', async () => {
+  it('should detect OpenCode CLI via where.exe asynchronously', async () => {
     vi.mocked(os.homedir).mockReturnValue('C:\\Users\\test');
 
     vi.mocked(findExecutableAsync).mockResolvedValue(null);
@@ -775,10 +775,10 @@ describe('cli-tool-manager - Claude CLI async Windows where.exe detection', () =
     // Mock file system - no platform paths exist
     vi.mocked(existsSync).mockReturnValue(false);
 
-    await getToolPathAsync('claude');
+    await getToolPathAsync('opencode');
 
     // Verify where.exe was called on Windows
-    expect(findWindowsExecutableViaWhereAsync).toHaveBeenCalledWith('claude', '[Claude CLI]');
+    expect(findWindowsExecutableViaWhereAsync).toHaveBeenCalledWith('opencode', '[OpenCode CLI]');
   });
 
   it('should handle async where.exe errors gracefully', async () => {
@@ -791,8 +791,8 @@ describe('cli-tool-manager - Claude CLI async Windows where.exe detection', () =
     vi.mocked(existsSync).mockReturnValue(false);
 
     // Should not crash
-    const result = await getToolPathAsync('claude');
+    const result = await getToolPathAsync('opencode');
 
-    expect(result).toBe('claude'); // Fallback
+    expect(result).toBe('opencode'); // Fallback
   });
 });

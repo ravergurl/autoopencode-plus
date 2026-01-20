@@ -27,7 +27,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
-from claude_agent_sdk import ClaudeAgentOptions, ClaudeSDKClient
+from opencode_agent_sdk import OpenCodeAgentOptions, OpenCodeSDKClient
 
 # Linear status constants (matching Valma AI team setup)
 STATUS_TODO = "Todo"
@@ -51,7 +51,7 @@ LINEAR_TOOLS = [
 
 @dataclass
 class LinearTaskState:
-    """State of a Linear task for an auto-claude spec."""
+    """State of a Linear task for an AutoOpenCode spec."""
 
     task_id: str | None = None
     task_title: str | None = None
@@ -108,20 +108,20 @@ def get_linear_api_key() -> str:
     return os.environ.get("LINEAR_API_KEY", "")
 
 
-def _create_linear_client() -> ClaudeSDKClient:
+def _create_linear_client() -> OpenCodeSDKClient:
     """
-    Create a minimal Claude client with only Linear MCP tools.
+    Create a minimal opencode client with only Linear MCP tools.
     Used for focused mini-agent calls.
     """
     from core.auth import (
-        ensure_claude_code_oauth_token,
+        ensure_OPENCODE_AUTH_TOKEN,
         get_sdk_env_vars,
         require_auth_token,
     )
     from phase_config import resolve_model_id
 
     require_auth_token()  # Raises ValueError if no token found
-    ensure_claude_code_oauth_token()
+    ensure_OPENCODE_AUTH_TOKEN()
 
     linear_api_key = get_linear_api_key()
     if not linear_api_key:
@@ -129,8 +129,8 @@ def _create_linear_client() -> ClaudeSDKClient:
 
     sdk_env = get_sdk_env_vars()
 
-    return ClaudeSDKClient(
-        options=ClaudeAgentOptions(
+    return OpenCodeSDKClient(
+        options=OpenCodeAgentOptions(
             model=resolve_model_id("haiku"),  # Resolves via API Profile if configured
             system_prompt="You are a Linear API assistant. Execute the requested Linear operation precisely.",
             allowed_tools=LINEAR_TOOLS,

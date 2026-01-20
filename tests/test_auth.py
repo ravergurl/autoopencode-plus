@@ -18,7 +18,7 @@ from unittest.mock import MagicMock, Mock
 import pytest
 from core.auth import (
     AUTH_TOKEN_ENV_VARS,
-    ensure_claude_code_oauth_token,
+    ensure_opencode_code_oauth_token,
     get_auth_token,
     get_auth_token_source,
     get_sdk_env_vars,
@@ -40,10 +40,10 @@ class TestEnvVarTokenResolution:
         for var in AUTH_TOKEN_ENV_VARS:
             os.environ.pop(var, None)
 
-    def test_claude_oauth_token_from_env(self):
-        """Reads CLAUDE_CODE_OAUTH_TOKEN from environment."""
+    def test_opencode_oauth_token_from_env(self):
+        """Reads OPENCODE_AUTH_TOKEN from environment."""
         test_token = "sk-ant-oat01-test-token"
-        os.environ["CLAUDE_CODE_OAUTH_TOKEN"] = test_token
+        os.environ["OPENCODE_AUTH_TOKEN"] = test_token
 
         token = get_auth_token()
         assert token == test_token
@@ -56,16 +56,16 @@ class TestEnvVarTokenResolution:
         token = get_auth_token()
         assert token == test_token
 
-    def test_claude_oauth_takes_precedence(self):
-        """CLAUDE_CODE_OAUTH_TOKEN takes precedence over ANTHROPIC_AUTH_TOKEN."""
-        claude_token = "sk-ant-oat01-claude-token"
+    def test_opencode_oauth_takes_precedence(self):
+        """OPENCODE_AUTH_TOKEN takes precedence over ANTHROPIC_AUTH_TOKEN."""
+        opencode_token = "sk-ant-oat01-opencode-token"
         anthropic_token = "sk-ant-oat01-anthropic-token"
 
         os.environ["ANTHROPIC_AUTH_TOKEN"] = anthropic_token
-        os.environ["CLAUDE_CODE_OAUTH_TOKEN"] = claude_token
+        os.environ["OPENCODE_AUTH_TOKEN"] = opencode_token
 
         token = get_auth_token()
-        assert token == claude_token
+        assert token == opencode_token
 
     def test_no_token_returns_none(self, mocker):
         """Returns None when no auth token is configured."""
@@ -76,18 +76,18 @@ class TestEnvVarTokenResolution:
 
     def test_token_source_from_env(self):
         """Identifies environment variable as token source."""
-        os.environ["CLAUDE_CODE_OAUTH_TOKEN"] = "sk-ant-oat01-test-token"
+        os.environ["OPENCODE_AUTH_TOKEN"] = "sk-ant-oat01-test-token"
 
         source = get_auth_token_source()
-        assert source == "CLAUDE_CODE_OAUTH_TOKEN"
+        assert source == "OPENCODE_AUTH_TOKEN"
 
     def test_empty_token_ignored(self):
         """Empty string tokens are ignored."""
-        os.environ["CLAUDE_CODE_OAUTH_TOKEN"] = ""
+        os.environ["OPENCODE_AUTH_TOKEN"] = ""
         os.environ["ANTHROPIC_AUTH_TOKEN"] = "sk-ant-oat01-test-token"
 
         token = get_auth_token()
-        # Should get ANTHROPIC_AUTH_TOKEN since CLAUDE_CODE_OAUTH_TOKEN is empty
+        # Should get ANTHROPIC_AUTH_TOKEN since OPENCODE_AUTH_TOKEN is empty
         assert token == "sk-ant-oat01-test-token"
 
 
@@ -97,7 +97,7 @@ class TestMacOSKeychain:
     def test_macos_keychain_success(self, monkeypatch):
         """Successfully retrieves token from macOS keychain."""
         test_token = "sk-ant-oat01-macos-token"
-        credentials = json.dumps({"claudeAiOauth": {"accessToken": test_token}})
+        credentials = json.dumps({"opencodeAiOauth": {"accessToken": test_token}})
 
         mock_result = Mock()
         mock_result.returncode = 0
@@ -134,7 +134,7 @@ class TestMacOSKeychain:
 
     def test_macos_keychain_invalid_token_format(self, monkeypatch):
         """Returns None when token doesn't start with sk-ant-oat01-."""
-        credentials = json.dumps({"claudeAiOauth": {"accessToken": "invalid-token"}})
+        credentials = json.dumps({"opencodeAiOauth": {"accessToken": "invalid-token"}})
 
         mock_result = Mock()
         mock_result.returncode = 0
@@ -153,7 +153,7 @@ class TestWindowsCredentialFiles:
     def test_windows_credential_file_success(self, monkeypatch, tmp_path):
         """Successfully retrieves token from Windows credential file."""
         test_token = "sk-ant-oat01-windows-token"
-        credentials = json.dumps({"claudeAiOauth": {"accessToken": test_token}})
+        credentials = json.dumps({"opencodeAiOauth": {"accessToken": test_token}})
 
         # Create a temporary credential file
         cred_file = tmp_path / ".credentials.json"
@@ -219,7 +219,7 @@ class TestLinuxSecretService:
     def test_linux_secret_service_success(self, monkeypatch):
         """Successfully retrieves token from Linux secret service."""
         test_token = "sk-ant-oat01-linux-token"
-        credentials = json.dumps({"claudeAiOauth": {"accessToken": test_token}})
+        credentials = json.dumps({"opencodeAiOauth": {"accessToken": test_token}})
 
         # Mock secretstorage
         mock_ss = MagicMock()
@@ -234,7 +234,7 @@ class TestLinuxSecretService:
 
         # Mock item
         mock_item = MagicMock()
-        mock_item.get_label.return_value = "Claude Code-credentials"
+        mock_item.get_label.return_value = "OpenCode CLI-credentials"
         mock_item.get_secret.return_value = credentials
         mock_item.is_locked.return_value = False
 
@@ -248,9 +248,9 @@ class TestLinuxSecretService:
         assert token == test_token
 
     def test_linux_secret_service_exact_label_match_only(self, monkeypatch):
-        """Only matches exact 'Claude Code-credentials' label."""
+        """Only matches exact 'OpenCode CLI-credentials' label."""
         test_token = "sk-ant-oat01-linux-token"
-        credentials = json.dumps({"claudeAiOauth": {"accessToken": test_token}})
+        credentials = json.dumps({"opencodeAiOauth": {"accessToken": test_token}})
 
         mock_ss = MagicMock()
         mock_ss.exceptions = MagicMock()
@@ -263,7 +263,7 @@ class TestLinuxSecretService:
         # Mock item with similar but not exact label
         mock_item = MagicMock()
         mock_item.get_label.return_value = (
-            "Some-Claude-Code-Thing"  # Similar but not exact
+            "Some-opencode-Thing"  # Similar but not exact
         )
         mock_item.get_secret.return_value = credentials
 
@@ -327,7 +327,7 @@ class TestLinuxSecretService:
         mock_collection.is_locked.return_value = False
 
         mock_item = MagicMock()
-        mock_item.get_label.return_value = "Claude Code-credentials"
+        mock_item.get_label.return_value = "OpenCode CLI-credentials"
         mock_item.get_secret.return_value = "invalid json"
 
         mock_collection.search_items.return_value = [mock_item]
@@ -341,7 +341,7 @@ class TestLinuxSecretService:
 
     def test_linux_secret_service_invalid_token_format(self, monkeypatch):
         """Returns None when token doesn't start with sk-ant-oat01-."""
-        credentials = json.dumps({"claudeAiOauth": {"accessToken": "invalid-token"}})
+        credentials = json.dumps({"opencodeAiOauth": {"accessToken": "invalid-token"}})
 
         mock_ss = MagicMock()
         mock_ss.exceptions = MagicMock()
@@ -352,7 +352,7 @@ class TestLinuxSecretService:
         mock_collection.is_locked.return_value = False
 
         mock_item = MagicMock()
-        mock_item.get_label.return_value = "Claude Code-credentials"
+        mock_item.get_label.return_value = "OpenCode CLI-credentials"
         mock_item.get_secret.return_value = credentials
 
         mock_collection.search_items.return_value = [mock_item]
@@ -383,7 +383,7 @@ class TestRequireAuthToken:
     def test_require_token_returns_valid_token(self):
         """Returns token when valid token exists."""
         test_token = "sk-ant-oat01-test-token"
-        os.environ["CLAUDE_CODE_OAUTH_TOKEN"] = test_token
+        os.environ["OPENCODE_AUTH_TOKEN"] = test_token
 
         token = require_auth_token()
         assert token == test_token
@@ -425,41 +425,41 @@ class TestRequireAuthToken:
         error_msg = str(exc_info.value)
         # Linux error message uses /login and mentions .env file as alternative
         assert "/login" in error_msg
-        assert "CLAUDE_CODE_OAUTH_TOKEN" in error_msg
+        assert "OPENCODE_AUTH_TOKEN" in error_msg
 
 
-class TestEnsureClaudeCodeOAuthToken:
-    """Tests for ensure_claude_code_oauth_token function."""
+class TestEnsureOpenCodeCodeOAuthToken:
+    """Tests for ensure_opencode_code_oauth_token function."""
 
     @pytest.fixture(autouse=True)
     def clear_env(self):
         """Clear auth environment variables before each test."""
         for var in AUTH_TOKEN_ENV_VARS:
             os.environ.pop(var, None)
-        os.environ.pop("CLAUDE_CODE_OAUTH_TOKEN", None)
+        os.environ.pop("OPENCODE_AUTH_TOKEN", None)
         yield
         # Cleanup after test
         for var in AUTH_TOKEN_ENV_VARS:
             os.environ.pop(var, None)
-        os.environ.pop("CLAUDE_CODE_OAUTH_TOKEN", None)
+        os.environ.pop("OPENCODE_AUTH_TOKEN", None)
 
     def test_does_nothing_when_already_set(self):
-        """Doesn't modify env var when CLAUDE_CODE_OAUTH_TOKEN is already set."""
+        """Doesn't modify env var when OPENCODE_AUTH_TOKEN is already set."""
         existing_token = "sk-ant-oat01-existing-token"
-        os.environ["CLAUDE_CODE_OAUTH_TOKEN"] = existing_token
+        os.environ["OPENCODE_AUTH_TOKEN"] = existing_token
 
-        ensure_claude_code_oauth_token()
+        ensure_opencode_code_oauth_token()
 
-        assert os.environ["CLAUDE_CODE_OAUTH_TOKEN"] == existing_token
+        assert os.environ["OPENCODE_AUTH_TOKEN"] == existing_token
 
     def test_copies_from_anthropic_auth_token(self):
-        """Copies ANTHROPIC_AUTH_TOKEN to CLAUDE_CODE_OAUTH_TOKEN."""
+        """Copies ANTHROPIC_AUTH_TOKEN to OPENCODE_AUTH_TOKEN."""
         anthropic_token = "sk-ant-oat01-anthropic-token"
         os.environ["ANTHROPIC_AUTH_TOKEN"] = anthropic_token
 
-        ensure_claude_code_oauth_token()
+        ensure_opencode_code_oauth_token()
 
-        assert os.environ["CLAUDE_CODE_OAUTH_TOKEN"] == anthropic_token
+        assert os.environ["OPENCODE_AUTH_TOKEN"] == anthropic_token
 
     def test_does_nothing_when_no_token_available(self, monkeypatch):
         """Doesn't set env var when no auth token is available."""
@@ -467,9 +467,9 @@ class TestEnsureClaudeCodeOAuthToken:
         # Ensure keychain returns None
         monkeypatch.setattr("core.auth.get_token_from_keychain", lambda: None)
 
-        ensure_claude_code_oauth_token()
+        ensure_opencode_code_oauth_token()
 
-        assert "CLAUDE_CODE_OAUTH_TOKEN" not in os.environ
+        assert "OPENCODE_AUTH_TOKEN" not in os.environ
 
 
 class TestTokenSourceDetection:
@@ -485,12 +485,12 @@ class TestTokenSourceDetection:
         for var in AUTH_TOKEN_ENV_VARS:
             os.environ.pop(var, None)
 
-    def test_source_env_var_claude_oauth(self):
-        """Identifies CLAUDE_CODE_OAUTH_TOKEN as source."""
-        os.environ["CLAUDE_CODE_OAUTH_TOKEN"] = "sk-ant-oat01-test-token"
+    def test_source_env_var_opencode_oauth(self):
+        """Identifies OPENCODE_AUTH_TOKEN as source."""
+        os.environ["OPENCODE_AUTH_TOKEN"] = "sk-ant-oat01-test-token"
 
         source = get_auth_token_source()
-        assert source == "CLAUDE_CODE_OAUTH_TOKEN"
+        assert source == "OPENCODE_AUTH_TOKEN"
 
     def test_source_env_var_anthropic_auth(self):
         """Identifies ANTHROPIC_AUTH_TOKEN as source."""
@@ -502,7 +502,7 @@ class TestTokenSourceDetection:
     def test_source_macos_keychain(self, monkeypatch):
         """Identifies macOS Keychain as source."""
         test_token = "sk-ant-oat01-macos-token"
-        credentials = json.dumps({"claudeAiOauth": {"accessToken": test_token}})
+        credentials = json.dumps({"opencodeAiOauth": {"accessToken": test_token}})
 
         mock_result = Mock()
         mock_result.returncode = 0
@@ -517,7 +517,7 @@ class TestTokenSourceDetection:
     def test_source_windows_credential_files(self, monkeypatch, tmp_path):
         """Identifies Windows Credential Files as source."""
         test_token = "sk-ant-oat01-windows-token"
-        credentials = json.dumps({"claudeAiOauth": {"accessToken": test_token}})
+        credentials = json.dumps({"opencodeAiOauth": {"accessToken": test_token}})
 
         cred_file = tmp_path / ".credentials.json"
         cred_file.write_text(credentials)
@@ -533,7 +533,7 @@ class TestTokenSourceDetection:
     def test_source_linux_secret_service(self, monkeypatch):
         """Identifies Linux Secret Service as source."""
         test_token = "sk-ant-oat01-linux-token"
-        credentials = json.dumps({"claudeAiOauth": {"accessToken": test_token}})
+        credentials = json.dumps({"opencodeAiOauth": {"accessToken": test_token}})
 
         mock_ss = MagicMock()
         mock_ss.exceptions = MagicMock()
@@ -544,7 +544,7 @@ class TestTokenSourceDetection:
         mock_collection.is_locked.return_value = False
 
         mock_item = MagicMock()
-        mock_item.get_label.return_value = "Claude Code-credentials"
+        mock_item.get_label.return_value = "OpenCode CLI-credentials"
         mock_item.get_secret.return_value = credentials
 
         mock_collection.search_items.return_value = [mock_item]
@@ -581,7 +581,7 @@ class TestSdkEnvVars:
         assert "DISABLE_TELEMETRY" in env
         assert env["DISABLE_TELEMETRY"] == "1"
 
-    def test_includes_claude_git_bash_on_windows(self, monkeypatch):
+    def test_includes_opencode_git_bash_on_windows(self, monkeypatch):
         """Auto-detects git-bash path on Windows."""
         monkeypatch.setattr(platform, "system", lambda: "Windows")
         monkeypatch.setattr(
@@ -591,8 +591,8 @@ class TestSdkEnvVars:
 
         env = get_sdk_env_vars()
 
-        assert "CLAUDE_CODE_GIT_BASH_PATH" in env
-        assert "Git\\bin\\bash.exe" in env["CLAUDE_CODE_GIT_BASH_PATH"]
+        assert "OPENCODE_GIT_BASH_PATH" in env
+        assert "Git\\bin\\bash.exe" in env["OPENCODE_GIT_BASH_PATH"]
 
     def test_does_not_include_git_bash_on_non_windows(self, monkeypatch):
         """Doesn't include git-bash path on non-Windows platforms."""
@@ -600,18 +600,18 @@ class TestSdkEnvVars:
 
         env = get_sdk_env_vars()
 
-        assert "CLAUDE_CODE_GIT_BASH_PATH" not in env
+        assert "OPENCODE_GIT_BASH_PATH" not in env
 
     def test_does_not_overwrite_existing_git_bash_path(self, monkeypatch):
-        """Respects existing CLAUDE_CODE_GIT_BASH_PATH environment variable."""
+        """Respects existing OPENCODE_GIT_BASH_PATH environment variable."""
         existing_path = "/custom/bash.exe"
-        monkeypatch.setenv("CLAUDE_CODE_GIT_BASH_PATH", existing_path)
+        monkeypatch.setenv("OPENCODE_GIT_BASH_PATH", existing_path)
 
         monkeypatch.setattr(platform, "system", lambda: "Windows")
 
         env = get_sdk_env_vars()
 
-        assert env["CLAUDE_CODE_GIT_BASH_PATH"] == existing_path
+        assert env["OPENCODE_GIT_BASH_PATH"] == existing_path
 
 
 class TestTokenDecryption:
@@ -645,7 +645,7 @@ class TestTokenDecryption:
         """Verify get_auth_token() attempts to decrypt encrypted tokens from env."""
         from unittest.mock import patch
 
-        monkeypatch.setenv("CLAUDE_CODE_OAUTH_TOKEN", "enc:testtoken123456789")
+        monkeypatch.setenv("OPENCODE_AUTH_TOKEN", "enc:testtoken123456789")
         monkeypatch.setattr("core.auth.get_token_from_keychain", lambda: None)
 
         with patch("core.auth.decrypt_token") as mock_decrypt:
@@ -668,7 +668,7 @@ class TestTokenDecryption:
         encrypted_token = "enc:testtoken123456789"
         decrypted_token = "sk-ant-oat01-decrypted-token"
 
-        monkeypatch.setenv("CLAUDE_CODE_OAUTH_TOKEN", encrypted_token)
+        monkeypatch.setenv("OPENCODE_AUTH_TOKEN", encrypted_token)
         monkeypatch.setattr("core.auth.get_token_from_keychain", lambda: None)
 
         with patch("core.auth.decrypt_token") as mock_decrypt:
@@ -686,7 +686,7 @@ class TestTokenDecryption:
     def test_backward_compatibility_plaintext_tokens(self, monkeypatch):
         """Verify plaintext tokens continue to work unchanged."""
         token = "sk-ant-oat01-test"
-        monkeypatch.setenv("CLAUDE_CODE_OAUTH_TOKEN", token)
+        monkeypatch.setenv("OPENCODE_AUTH_TOKEN", token)
         monkeypatch.setattr("core.auth.get_token_from_keychain", lambda: None)
 
         from core.auth import get_auth_token
@@ -713,8 +713,8 @@ class TestValidateTokenNotEncrypted:
             validate_token_not_encrypted("enc:test123456789012")
 
         error_msg = str(exc_info.value)
-        assert "claude setup-token" in error_msg
-        assert "CLAUDE_CODE_OAUTH_TOKEN" in error_msg
+        assert "opencode auth login" in error_msg
+        assert "OPENCODE_AUTH_TOKEN" in error_msg
         assert "plaintext token" in error_msg
 
     def test_validate_token_not_encrypted_accepts_plaintext(self):

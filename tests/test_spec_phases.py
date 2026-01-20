@@ -3,7 +3,7 @@
 Tests for Spec Pipeline Phase Execution
 ========================================
 
-Tests the PhaseExecutor class in auto-claude/spec/phases.py covering:
+Tests the PhaseExecutor class in AutoOpenCode/spec/phases.py covering:
 - PhaseResult dataclass
 - All phase methods (discovery, requirements, context, etc.)
 - Retry logic and error handling
@@ -19,9 +19,9 @@ from unittest.mock import MagicMock, AsyncMock, patch
 # Store original modules before mocking (for cleanup)
 _original_modules = {}
 _mocked_module_names = [
-    'claude_code_sdk',
-    'claude_code_sdk.types',
-    'claude_agent_sdk',
+    'opencode_code_sdk',
+    'opencode_code_sdk.types',
+    'opencode_agent_sdk',
     'graphiti_providers',
     'validate_spec',
     'client',
@@ -32,19 +32,19 @@ for name in _mocked_module_names:
         _original_modules[name] = sys.modules[name]
 
 # Mock ALL external dependencies before ANY imports from the spec module
-# The import chain is: spec.phases -> spec.__init__ -> spec.pipeline -> client -> claude_agent_sdk
+# The import chain is: spec.phases -> spec.__init__ -> spec.pipeline -> client -> opencode_agent_sdk
 mock_sdk = MagicMock()
-mock_sdk.ClaudeSDKClient = MagicMock()
-mock_sdk.ClaudeCodeOptions = MagicMock()
+mock_sdk.OpenCodeSDKClient = MagicMock()
+mock_sdk.OpenCodeCodeOptions = MagicMock()
 mock_sdk.HookMatcher = MagicMock()
-sys.modules['claude_code_sdk'] = mock_sdk
-sys.modules['claude_code_sdk.types'] = mock_sdk
+sys.modules['opencode_code_sdk'] = mock_sdk
+sys.modules['opencode_code_sdk.types'] = mock_sdk
 
-# Mock claude_agent_sdk
+# Mock opencode_agent_sdk
 mock_agent_sdk = MagicMock()
-mock_agent_sdk.ClaudeSDKClient = MagicMock()
-mock_agent_sdk.ClaudeAgentOptions = MagicMock()
-sys.modules['claude_agent_sdk'] = mock_agent_sdk
+mock_agent_sdk.OpenCodeSDKClient = MagicMock()
+mock_agent_sdk.OpenCodeAgentOptions = MagicMock()
+sys.modules['opencode_agent_sdk'] = mock_agent_sdk
 
 # Mock graphiti_providers module
 mock_graphiti = MagicMock()

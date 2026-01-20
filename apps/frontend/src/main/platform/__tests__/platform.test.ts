@@ -145,18 +145,18 @@ describe('Platform Module', () => {
   describe('withExecutableExtension', () => {
     it('adds .exe on Windows when no extension present', () => {
       mockPlatform('win32');
-      expect(withExecutableExtension('claude')).toBe('claude.exe');
+      expect(withExecutableExtension('opencode')).toBe('opencode.exe');
     });
 
     it('does not add extension if already present on Windows', () => {
       mockPlatform('win32');
-      expect(withExecutableExtension('claude.exe')).toBe('claude.exe');
+      expect(withExecutableExtension('opencode.exe')).toBe('opencode.exe');
       expect(withExecutableExtension('npm.cmd')).toBe('npm.cmd');
     });
 
     it('returns original name on Unix', () => {
       mockPlatform('darwin');
-      expect(withExecutableExtension('claude')).toBe('claude');
+      expect(withExecutableExtension('opencode')).toBe('opencode');
     });
   });
 
@@ -296,7 +296,7 @@ describe('Platform Module', () => {
 
     it('validates Windows executable names', () => {
       mockPlatform('win32');
-      expect(isSecurePath('claude.exe')).toBe(true);
+      expect(isSecurePath('opencode.exe')).toBe(true);
       expect(isSecurePath('my-script.cmd')).toBe(true);
       expect(isSecurePath('valid_name-123.exe')).toBe(true);
       expect(isSecurePath('dangerous;command.exe')).toBe(false);

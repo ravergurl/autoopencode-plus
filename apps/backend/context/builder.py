@@ -34,8 +34,8 @@ class ContextBuilder:
         self.pattern_discoverer = PatternDiscoverer(self.project_dir)
 
     def _load_project_index(self) -> dict:
-        """Load project index from file or create new one (.auto-claude is the installed instance)."""
-        index_file = self.project_dir / ".auto-claude" / "project_index.json"
+        """Load project index from file or create new one (.AutoOpenCode is the installed instance)."""
+        index_file = self.project_dir / ".AutoOpenCode" / "project_index.json"
         if index_file.exists():
             try:
                 with open(index_file, encoding="utf-8") as f:

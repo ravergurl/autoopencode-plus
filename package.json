@@ -1,9 +1,9 @@
 {
-  "name": "auto-claude",
+  "name": "autoopencode",
   "version": "2.7.5",
-  "description": "Autonomous multi-agent coding framework powered by Claude AI",
+  "description": "Autonomous multi-agent coding framework powered by opencode CLI",
   "license": "AGPL-3.0",
-  "author": "Auto Claude Team",
+  "author": "AutoOpenCode Team",
   "workspaces": [
     "apps/*",
     "libs/*"
@@ -31,11 +31,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/AndyMik90/Auto-Claude.git"
+    "url": "https://github.com/AndyMik90/AutoOpenCode.git"
   },
   "keywords": [
     "ai",
-    "claude",
+    "opencode",
     "autonomous",
     "coding",
     "agents",

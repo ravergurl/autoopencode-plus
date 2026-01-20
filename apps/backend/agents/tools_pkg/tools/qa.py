@@ -15,7 +15,7 @@ from core.file_utils import write_json_atomic
 from spec.validate_pkg.auto_fix import auto_fix_plan
 
 try:
-    from claude_agent_sdk import tool
+    from opencode_agent_sdk import tool
 
     SDK_TOOLS_AVAILABLE = True
 except ImportError:

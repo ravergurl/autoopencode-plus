@@ -4,7 +4,7 @@ import pytest
 from pathlib import Path
 from unittest.mock import patch, MagicMock
 
-# Add auto-claude to path
+# Add AutoOpenCode to path
 import sys
 sys.path.insert(0, str(Path(__file__).parent.parent / "Apps" / "backend"))
 
@@ -27,7 +27,7 @@ class TestIsGraphitiEnabled:
     def test_returns_true_without_openai_key(self):
         """Returns True when enabled even without OPENAI_API_KEY.
 
-        Since LLM provider is no longer required (Claude SDK handles RAG) and
+        Since LLM provider is no longer required (OpenCode SDK handles RAG) and
         embedder is optional (keyword search fallback works), Graphiti is
         available whenever GRAPHITI_ENABLED=true.
         """
@@ -77,8 +77,8 @@ class TestGraphitiConfig:
         with patch.dict(os.environ, {}, clear=True):
             config = GraphitiConfig.from_env()
             assert config.enabled is False
-            assert config.database == "auto_claude_memory"
-            assert "auto-claude" in config.db_path.lower()  # Default path in ~/.auto-claude/
+            assert config.database == "auto_opencode_memory"
+            assert "AutoOpenCode" in config.db_path.lower()  # Default path in ~/.AutoOpenCode/
 
     def test_from_env_custom_values(self):
         """Config reads custom environment values."""
@@ -96,7 +96,7 @@ class TestGraphitiConfig:
     def test_is_valid_requires_only_enabled(self):
         """is_valid() requires only GRAPHITI_ENABLED.
 
-        LLM provider is no longer required (Claude SDK handles RAG) and
+        LLM provider is no longer required (OpenCode SDK handles RAG) and
         embedder is optional (keyword search fallback works).
         """
         # Not enabled
@@ -257,10 +257,10 @@ class TestValidationErrors:
             assert any("OPENAI_API_KEY" in e for e in errors)
 
     def test_no_llm_validation_errors(self):
-        """LLM provider validation removed (Claude SDK handles RAG).
+        """LLM provider validation removed (OpenCode SDK handles RAG).
 
         Setting an LLM provider without credentials should not generate errors,
-        as the Claude Agent SDK handles all graph operations.
+        as the OpenCode Agent SDK handles all graph operations.
         """
         with patch.dict(os.environ, {
             "GRAPHITI_ENABLED": "true",
@@ -270,7 +270,7 @@ class TestValidationErrors:
         }, clear=True):
             config = GraphitiConfig.from_env()
             errors = config.get_validation_errors()
-            # No LLM validation errors since Claude SDK handles RAG
+            # No LLM validation errors since OpenCode SDK handles RAG
             assert not any("ANTHROPIC_API_KEY" in e for e in errors)
 
     def test_validation_errors_missing_azure_config(self):

@@ -3,7 +3,7 @@
 AI-Enhanced Project Analyzer - CLI Entry Point
 
 Runs AI analysis to extract deep insights after programmatic analysis.
-Uses Claude Agent SDK for intelligent codebase understanding.
+Uses opencode Agent SDK for intelligent codebase understanding.
 
 Example:
     # Run full analysis

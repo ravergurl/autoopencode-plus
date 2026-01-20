@@ -29,7 +29,7 @@ export function RateLimitIndicator() {
 
   // Get source info for SDK rate limits
   const source = pendingRateLimitType === 'sdk' ? sdkRateLimitInfo?.source : null;
-  const sourceLabel = source ? getSourceLabel(source, t) : t('rateLimit.sources.claude');
+  const sourceLabel = source ? getSourceLabel(source, t) : t('rateLimit.sources.opencode');
 
   return (
     <div className="mx-3 mb-3">
@@ -85,6 +85,6 @@ function getSourceLabel(source: string, t: (key: string) => string): string {
     case 'roadmap': return t('rateLimit.sources.roadmap');
     case 'ideation': return t('rateLimit.sources.ideation');
     case 'title-generator': return t('rateLimit.sources.titleGenerator');
-    default: return t('rateLimit.sources.claude');
+    default: return t('rateLimit.sources.opencode');
   }
 }

@@ -34,16 +34,16 @@ except (ImportError, ValueError, SystemError):
     from phase_config import resolve_model_id
 
 
-class ClaudeBatchAnalyzer:
+class opencodeBatchAnalyzer:
     """
-    Claude-based batch analyzer for GitHub issues.
+    opencode-based batch analyzer for GitHub issues.
 
-    Instead of doing O(n²) pairwise comparisons, this uses a single Claude call
+    Instead of doing O(n²) pairwise comparisons, this uses a single opencode call
     to analyze a group of issues and suggest optimal batching.
     """
 
     def __init__(self, project_dir: Path | None = None):
-        """Initialize Claude batch analyzer."""
+        """Initialize opencode batch analyzer."""
         self.project_dir = project_dir or Path.cwd()
         logger.info(
             f"[BATCH_ANALYZER] Initialized with project_dir: {self.project_dir}"
@@ -57,7 +57,7 @@ class ClaudeBatchAnalyzer:
         """
         Analyze a group of issues and suggest optimal batches.
 
-        Uses a SINGLE Claude call to analyze all issues and group them intelligently.
+        Uses a SINGLE opencode call to analyze all issues and group them intelligently.
 
         Args:
             issues: List of issues to analyze
@@ -87,19 +87,19 @@ class ClaudeBatchAnalyzer:
         try:
             import sys
 
-            import claude_agent_sdk  # noqa: F401 - check availability
+            import opencode_agent_sdk  # noqa: F401 - check availability
 
             backend_path = Path(__file__).parent.parent.parent
             sys.path.insert(0, str(backend_path))
-            from core.auth import ensure_claude_code_oauth_token
+            from core.auth import ensure_OPENCODE_AUTH_TOKEN
         except ImportError as e:
-            logger.error(f"claude-agent-sdk not available: {e}")
+            logger.error(f"opencode-agent-sdk not available: {e}")
             # Fallback: each issue is its own batch
             return [
                 {
                     "issue_numbers": [issue["number"]],
                     "theme": issue.get("title", ""),
-                    "reasoning": "Claude SDK not available",
+                    "reasoning": "opencode SDK not available",
                     "confidence": 0.5,
                 }
                 for issue in issues
@@ -145,7 +145,7 @@ Respond with JSON only:
 }}"""
 
         try:
-            ensure_claude_code_oauth_token()
+            ensure_OPENCODE_AUTH_TOKEN()
 
             logger.info(
                 f"[BATCH_ANALYZER] Analyzing {len(issues)} issues in single call"
@@ -190,7 +190,7 @@ Respond with JSON only:
             return self._fallback_batches(issues)
 
     def _parse_json_response(self, response_text: str) -> dict[str, Any]:
-        """Parse JSON from Claude response, handling various formats."""
+        """Parse JSON from opencode response, handling various formats."""
         content = response_text.strip()
 
         if not content:
@@ -230,7 +230,7 @@ Respond with JSON only:
         ]
 
     async def _collect_response(self, client: Any) -> str:
-        """Collect text response from Claude client."""
+        """Collect text response from opencode client."""
         response_text = ""
 
         async for msg in client.receive_response():
@@ -390,7 +390,7 @@ class IssueBatcher:
 
     Usage:
         batcher = IssueBatcher(
-            github_dir=Path(".auto-claude/github"),
+            github_dir=Path(".AutoOpenCode/github"),
             repo="owner/repo",
         )
 
@@ -426,10 +426,10 @@ class IssueBatcher:
         self.max_batch_size = max_batch_size
         self.validate_batches_enabled = validate_batches
 
-        # Initialize Claude batch analyzer
-        self.analyzer = ClaudeBatchAnalyzer(project_dir=self.project_dir)
+        # Initialize opencode batch analyzer
+        self.analyzer = opencodeBatchAnalyzer(project_dir=self.project_dir)
 
-        # Initialize batch validator (uses Claude SDK with OAuth token)
+        # Initialize batch validator (uses opencode SDK with OAuth token)
         self.validator = (
             BatchValidator(
                 project_dir=self.project_dir,
@@ -482,7 +482,7 @@ class IssueBatcher:
         """
         Fast O(n) pre-grouping by labels and title keywords.
 
-        This dramatically reduces the number of Claude API calls needed
+        This dramatically reduces the number of opencode API calls needed
         by only comparing issues within the same pre-group.
 
         Returns list of pre-groups (each group is a list of issues).
@@ -635,13 +635,13 @@ class IssueBatcher:
         issues: list[dict[str, Any]],
     ) -> list[list[int]]:
         """
-        Analyze issues using Claude agents to suggest batches.
+        Analyze issues using opencode agents to suggest batches.
 
         Uses a two-phase approach:
         1. Fast O(n) pre-grouping by labels and keywords (no AI calls)
-        2. One Claude call PER PRE-GROUP to analyze and suggest sub-batches
+        2. One opencode call PER PRE-GROUP to analyze and suggest sub-batches
 
-        For 51 issues, this might result in ~5-10 Claude calls instead of 1275.
+        For 51 issues, this might result in ~5-10 opencode calls instead of 1275.
 
         Returns list of clusters (each cluster is a list of issue numbers).
         """
@@ -655,11 +655,11 @@ class IssueBatcher:
         total_api_calls_new = len([g for g in pre_groups if len(g) > 1])
 
         logger.info(
-            f"Agent-based batching: {total_api_calls_new} Claude calls "
+            f"Agent-based batching: {total_api_calls_new} opencode calls "
             f"(was {total_api_calls_naive} with pairwise, saved {total_api_calls_naive - total_api_calls_new})"
         )
 
-        # Phase 2: Use Claude agent to analyze each pre-group
+        # Phase 2: Use opencode agent to analyze each pre-group
         all_batches: list[list[int]] = []
 
         for group in pre_groups:
@@ -668,8 +668,8 @@ class IssueBatcher:
                 all_batches.append([group[0]["number"]])
                 continue
 
-            # Use Claude to analyze this group and suggest batches
-            logger.info(f"Analyzing pre-group of {len(group)} issues with Claude agent")
+            # Use opencode to analyze this group and suggest batches
+            logger.info(f"Analyzing pre-group of {len(group)} issues with opencode agent")
 
             batch_suggestions = await self.analyzer.analyze_and_batch_issues(
                 issues=group,
@@ -719,8 +719,8 @@ class IssueBatcher:
                     # Mark as similar (high score)
                     matrix[(issue_a, issue_b)] = 0.85
                     matrix[(issue_b, issue_a)] = 0.85
-                    reasoning[issue_a][issue_b] = "Grouped by Claude agent analysis"
-                    reasoning[issue_b][issue_a] = "Grouped by Claude agent analysis"
+                    reasoning[issue_a][issue_b] = "Grouped by opencode agent analysis"
+                    reasoning[issue_b][issue_a] = "Grouped by opencode agent analysis"
 
         return matrix, reasoning
 

@@ -2,7 +2,7 @@ import { ipcRenderer } from 'electron';
 import { IPC_CHANNELS } from '../../shared/constants';
 
 // Increase max listeners to accommodate 12 terminals with multiple event types
-// Each terminal can have listeners for: output, exit, titleChange, claudeSession, etc.
+// Each terminal can have listeners for: output, exit, titleChange, opencodeSession, etc.
 // Default is 10, but with 12 terminals we need more headroom
 ipcRenderer.setMaxListeners(50);
 
@@ -10,9 +10,9 @@ import type {
   IPCResult,
   TerminalCreateOptions,
   RateLimitInfo,
-  ClaudeProfile,
-  ClaudeProfileSettings,
-  ClaudeUsageSnapshot,
+  OpenCodeProfile,
+  OpenCodeProfileSettings,
+  OpenCodeUsageSnapshot,
   CreateTerminalWorktreeRequest,
   TerminalWorktreeConfig,
   TerminalWorktreeResult,
@@ -25,7 +25,7 @@ interface ProactiveSwapNotification {
   fromProfile: { id: string; name: string };
   toProfile: { id: string; name: string };
   reason: string;
-  usageSnapshot: ClaudeUsageSnapshot;
+  usageSnapshot: OpenCodeUsageSnapshot;
 }
 
 export interface TerminalAPI {
@@ -34,7 +34,7 @@ export interface TerminalAPI {
   destroyTerminal: (id: string) => Promise<IPCResult>;
   sendTerminalInput: (id: string, data: string) => void;
   resizeTerminal: (id: string, cols: number, rows: number) => void;
-  invokeClaudeInTerminal: (id: string, cwd?: string) => void;
+  invokeOpenCodeInTerminal: (id: string, cwd?: string) => void;
   generateTerminalName: (command: string, cwd?: string) => Promise<IPCResult<string>>;
   setTerminalTitle: (id: string, title: string) => void;
   setTerminalWorktreeConfig: (id: string, config: TerminalWorktreeConfig | undefined) => void;
@@ -47,8 +47,8 @@ export interface TerminalAPI {
     rows?: number
   ) => Promise<IPCResult<import('../../shared/types').TerminalRestoreResult>>;
   clearTerminalSessions: (projectPath: string) => Promise<IPCResult>;
-  resumeClaudeInTerminal: (id: string, sessionId?: string) => void;
-  activateDeferredClaudeResume: (id: string) => void;
+  resumeOpenCodeInTerminal: (id: string, sessionId?: string) => void;
+  activateDeferredOpenCodeResume: (id: string) => void;
   getTerminalSessionDates: (projectPath?: string) => Promise<IPCResult<import('../../shared/types').SessionDateInfo[]>>;
   getTerminalSessionsForDate: (
     date: string,
@@ -77,7 +77,7 @@ export interface TerminalAPI {
   onTerminalExit: (callback: (id: string, exitCode: number) => void) => () => void;
   onTerminalTitleChange: (callback: (id: string, title: string) => void) => () => void;
   onTerminalWorktreeConfigChange: (callback: (id: string, config: TerminalWorktreeConfig | undefined) => void) => () => void;
-  onTerminalClaudeSession: (callback: (id: string, sessionId: string) => void) => () => void;
+  onTerminalOpenCodeSession: (callback: (id: string, sessionId: string) => void) => () => void;
   onTerminalRateLimit: (callback: (info: RateLimitInfo) => void) => () => void;
   onTerminalOAuthToken: (
     callback: (info: { terminalId: string; profileId?: string; email?: string; success: boolean; message?: string; detectedAt: string; needsOnboarding?: boolean }) => void
@@ -89,35 +89,35 @@ export interface TerminalAPI {
     callback: (info: { terminalId: string; profileId: string; profileName: string }) => void
   ) => () => void;
   submitOAuthCode: (terminalId: string, code: string) => Promise<IPCResult>;
-  onTerminalClaudeBusy: (callback: (id: string, isBusy: boolean) => void) => () => void;
-  onTerminalClaudeExit: (callback: (id: string) => void) => () => void;
+  onTerminalOpenCodeBusy: (callback: (id: string, isBusy: boolean) => void) => () => void;
+  onTerminalOpenCodeExit: (callback: (id: string) => void) => () => void;
   onTerminalOnboardingComplete: (
     callback: (info: { terminalId: string; profileId?: string; detectedAt: string }) => void
   ) => () => void;
   onTerminalPendingResume: (callback: (id: string, sessionId?: string) => void) => () => void;
   onTerminalProfileChanged: (callback: (event: TerminalProfileChangedEvent) => void) => () => void;
 
-  // Claude Profile Management
-  getClaudeProfiles: () => Promise<IPCResult<ClaudeProfileSettings>>;
-  saveClaudeProfile: (profile: ClaudeProfile) => Promise<IPCResult<ClaudeProfile>>;
-  deleteClaudeProfile: (profileId: string) => Promise<IPCResult>;
-  renameClaudeProfile: (profileId: string, newName: string) => Promise<IPCResult>;
-  setActiveClaudeProfile: (profileId: string) => Promise<IPCResult>;
-  switchClaudeProfile: (terminalId: string, profileId: string) => Promise<IPCResult>;
-  initializeClaudeProfile: (profileId: string) => Promise<IPCResult>;
-  setClaudeProfileToken: (profileId: string, token: string, email?: string) => Promise<IPCResult>;
-  authenticateClaudeProfile: (profileId: string) => Promise<IPCResult<{ terminalId: string; configDir: string }>>;
-  verifyClaudeProfileAuth: (profileId: string) => Promise<IPCResult<{ authenticated: boolean; email?: string }>>;
-  getAutoSwitchSettings: () => Promise<IPCResult<import('../../shared/types').ClaudeAutoSwitchSettings>>;
-  updateAutoSwitchSettings: (settings: Partial<import('../../shared/types').ClaudeAutoSwitchSettings>) => Promise<IPCResult>;
-  fetchClaudeUsage: (terminalId: string) => Promise<IPCResult>;
-  getBestAvailableProfile: (excludeProfileId?: string) => Promise<IPCResult<import('../../shared/types').ClaudeProfile | null>>;
+  // OpenCode Profile Management
+  getOpenCodeProfiles: () => Promise<IPCResult<OpenCodeProfileSettings>>;
+  saveOpenCodeProfile: (profile: OpenCodeProfile) => Promise<IPCResult<OpenCodeProfile>>;
+  deleteOpenCodeProfile: (profileId: string) => Promise<IPCResult>;
+  renameOpenCodeProfile: (profileId: string, newName: string) => Promise<IPCResult>;
+  setActiveOpenCodeProfile: (profileId: string) => Promise<IPCResult>;
+  switchOpenCodeProfile: (terminalId: string, profileId: string) => Promise<IPCResult>;
+  initializeOpenCodeProfile: (profileId: string) => Promise<IPCResult>;
+  setOpenCodeProfileToken: (profileId: string, token: string, email?: string) => Promise<IPCResult>;
+  authenticateOpenCodeProfile: (profileId: string) => Promise<IPCResult<{ terminalId: string; configDir: string }>>;
+  verifyOpenCodeProfileAuth: (profileId: string) => Promise<IPCResult<{ authenticated: boolean; email?: string }>>;
+  getAutoSwitchSettings: () => Promise<IPCResult<import('../../shared/types').OpenCodeAutoSwitchSettings>>;
+  updateAutoSwitchSettings: (settings: Partial<import('../../shared/types').OpenCodeAutoSwitchSettings>) => Promise<IPCResult>;
+  fetchOpenCodeUsage: (terminalId: string) => Promise<IPCResult>;
+  getBestAvailableProfile: (excludeProfileId?: string) => Promise<IPCResult<import('../../shared/types').OpenCodeProfile | null>>;
   onSDKRateLimit: (callback: (info: import('../../shared/types').SDKRateLimitInfo) => void) => () => void;
   retryWithProfile: (request: import('../../shared/types').RetryWithProfileRequest) => Promise<IPCResult>;
 
   // Usage Monitoring (Proactive Account Switching)
-  requestUsageUpdate: () => Promise<IPCResult<import('../../shared/types').ClaudeUsageSnapshot | null>>;
-  onUsageUpdated: (callback: (usage: import('../../shared/types').ClaudeUsageSnapshot) => void) => () => void;
+  requestUsageUpdate: () => Promise<IPCResult<import('../../shared/types').OpenCodeUsageSnapshot | null>>;
+  onUsageUpdated: (callback: (usage: import('../../shared/types').OpenCodeUsageSnapshot) => void) => () => void;
   onProactiveSwapNotification: (callback: (notification: ProactiveSwapNotification) => void) => () => void;
 }
 
@@ -135,8 +135,8 @@ export const createTerminalAPI = (): TerminalAPI => ({
   resizeTerminal: (id: string, cols: number, rows: number): void =>
     ipcRenderer.send(IPC_CHANNELS.TERMINAL_RESIZE, id, cols, rows),
 
-  invokeClaudeInTerminal: (id: string, cwd?: string): void =>
-    ipcRenderer.send(IPC_CHANNELS.TERMINAL_INVOKE_CLAUDE, id, cwd),
+  invokeOpenCodeInTerminal: (id: string, cwd?: string): void =>
+    ipcRenderer.send(IPC_CHANNELS.TERMINAL_INVOKE_OPENCODE, id, cwd),
 
   generateTerminalName: (command: string, cwd?: string): Promise<IPCResult<string>> =>
     ipcRenderer.invoke(IPC_CHANNELS.TERMINAL_GENERATE_NAME, command, cwd),
@@ -161,10 +161,10 @@ export const createTerminalAPI = (): TerminalAPI => ({
   clearTerminalSessions: (projectPath: string): Promise<IPCResult> =>
     ipcRenderer.invoke(IPC_CHANNELS.TERMINAL_CLEAR_SESSIONS, projectPath),
 
-  resumeClaudeInTerminal: (id: string, sessionId?: string): void =>
-    ipcRenderer.send(IPC_CHANNELS.TERMINAL_RESUME_CLAUDE, id, sessionId),
+  resumeOpenCodeInTerminal: (id: string, sessionId?: string): void =>
+    ipcRenderer.send(IPC_CHANNELS.TERMINAL_RESUME_OPENCODE, id, sessionId),
 
-  activateDeferredClaudeResume: (id: string): void =>
+  activateDeferredOpenCodeResume: (id: string): void =>
     ipcRenderer.send(IPC_CHANNELS.TERMINAL_ACTIVATE_DEFERRED_RESUME, id),
 
   getTerminalSessionDates: (projectPath?: string): Promise<IPCResult<import('../../shared/types').SessionDateInfo[]>> =>
@@ -271,7 +271,7 @@ export const createTerminalAPI = (): TerminalAPI => ({
     };
   },
 
-  onTerminalClaudeSession: (
+  onTerminalOpenCodeSession: (
     callback: (id: string, sessionId: string) => void
   ): (() => void) => {
     const handler = (
@@ -281,9 +281,9 @@ export const createTerminalAPI = (): TerminalAPI => ({
     ): void => {
       callback(id, sessionId);
     };
-    ipcRenderer.on(IPC_CHANNELS.TERMINAL_CLAUDE_SESSION, handler);
+    ipcRenderer.on(IPC_CHANNELS.TERMINAL_OPENCODE_SESSION, handler);
     return () => {
-      ipcRenderer.removeListener(IPC_CHANNELS.TERMINAL_CLAUDE_SESSION, handler);
+      ipcRenderer.removeListener(IPC_CHANNELS.TERMINAL_OPENCODE_SESSION, handler);
     };
   },
 
@@ -350,7 +350,7 @@ export const createTerminalAPI = (): TerminalAPI => ({
   submitOAuthCode: (terminalId: string, code: string): Promise<IPCResult> =>
     ipcRenderer.invoke(IPC_CHANNELS.TERMINAL_OAUTH_CODE_SUBMIT, terminalId, code),
 
-  onTerminalClaudeBusy: (
+  onTerminalOpenCodeBusy: (
     callback: (id: string, isBusy: boolean) => void
   ): (() => void) => {
     const handler = (
@@ -360,13 +360,13 @@ export const createTerminalAPI = (): TerminalAPI => ({
     ): void => {
       callback(id, isBusy);
     };
-    ipcRenderer.on(IPC_CHANNELS.TERMINAL_CLAUDE_BUSY, handler);
+    ipcRenderer.on(IPC_CHANNELS.TERMINAL_OPENCODE_BUSY, handler);
     return () => {
-      ipcRenderer.removeListener(IPC_CHANNELS.TERMINAL_CLAUDE_BUSY, handler);
+      ipcRenderer.removeListener(IPC_CHANNELS.TERMINAL_OPENCODE_BUSY, handler);
     };
   },
 
-  onTerminalClaudeExit: (
+  onTerminalOpenCodeExit: (
     callback: (id: string) => void
   ): (() => void) => {
     const handler = (
@@ -375,9 +375,9 @@ export const createTerminalAPI = (): TerminalAPI => ({
     ): void => {
       callback(id);
     };
-    ipcRenderer.on(IPC_CHANNELS.TERMINAL_CLAUDE_EXIT, handler);
+    ipcRenderer.on(IPC_CHANNELS.TERMINAL_OPENCODE_EXIT, handler);
     return () => {
-      ipcRenderer.removeListener(IPC_CHANNELS.TERMINAL_CLAUDE_EXIT, handler);
+      ipcRenderer.removeListener(IPC_CHANNELS.TERMINAL_OPENCODE_EXIT, handler);
     };
   },
 
@@ -427,48 +427,48 @@ export const createTerminalAPI = (): TerminalAPI => ({
     };
   },
 
-  // Claude Profile Management
-  getClaudeProfiles: (): Promise<IPCResult<ClaudeProfileSettings>> =>
-    ipcRenderer.invoke(IPC_CHANNELS.CLAUDE_PROFILES_GET),
+  // OpenCode Profile Management
+  getOpenCodeProfiles: (): Promise<IPCResult<OpenCodeProfileSettings>> =>
+    ipcRenderer.invoke(IPC_CHANNELS.OPENCODE_PROFILES_GET),
 
-  saveClaudeProfile: (profile: ClaudeProfile): Promise<IPCResult<ClaudeProfile>> =>
-    ipcRenderer.invoke(IPC_CHANNELS.CLAUDE_PROFILE_SAVE, profile),
+  saveOpenCodeProfile: (profile: OpenCodeProfile): Promise<IPCResult<OpenCodeProfile>> =>
+    ipcRenderer.invoke(IPC_CHANNELS.OPENCODE_PROFILE_SAVE, profile),
 
-  deleteClaudeProfile: (profileId: string): Promise<IPCResult> =>
-    ipcRenderer.invoke(IPC_CHANNELS.CLAUDE_PROFILE_DELETE, profileId),
+  deleteOpenCodeProfile: (profileId: string): Promise<IPCResult> =>
+    ipcRenderer.invoke(IPC_CHANNELS.OPENCODE_PROFILE_DELETE, profileId),
 
-  renameClaudeProfile: (profileId: string, newName: string): Promise<IPCResult> =>
-    ipcRenderer.invoke(IPC_CHANNELS.CLAUDE_PROFILE_RENAME, profileId, newName),
+  renameOpenCodeProfile: (profileId: string, newName: string): Promise<IPCResult> =>
+    ipcRenderer.invoke(IPC_CHANNELS.OPENCODE_PROFILE_RENAME, profileId, newName),
 
-  setActiveClaudeProfile: (profileId: string): Promise<IPCResult> =>
-    ipcRenderer.invoke(IPC_CHANNELS.CLAUDE_PROFILE_SET_ACTIVE, profileId),
+  setActiveOpenCodeProfile: (profileId: string): Promise<IPCResult> =>
+    ipcRenderer.invoke(IPC_CHANNELS.OPENCODE_PROFILE_SET_ACTIVE, profileId),
 
-  switchClaudeProfile: (terminalId: string, profileId: string): Promise<IPCResult> =>
-    ipcRenderer.invoke(IPC_CHANNELS.CLAUDE_PROFILE_SWITCH, terminalId, profileId),
+  switchOpenCodeProfile: (terminalId: string, profileId: string): Promise<IPCResult> =>
+    ipcRenderer.invoke(IPC_CHANNELS.OPENCODE_PROFILE_SWITCH, terminalId, profileId),
 
-  initializeClaudeProfile: (profileId: string): Promise<IPCResult> =>
-    ipcRenderer.invoke(IPC_CHANNELS.CLAUDE_PROFILE_INITIALIZE, profileId),
+  initializeOpenCodeProfile: (profileId: string): Promise<IPCResult> =>
+    ipcRenderer.invoke(IPC_CHANNELS.OPENCODE_PROFILE_INITIALIZE, profileId),
 
-  setClaudeProfileToken: (profileId: string, token: string, email?: string): Promise<IPCResult> =>
-    ipcRenderer.invoke(IPC_CHANNELS.CLAUDE_PROFILE_SET_TOKEN, profileId, token, email),
+  setOpenCodeProfileToken: (profileId: string, token: string, email?: string): Promise<IPCResult> =>
+    ipcRenderer.invoke(IPC_CHANNELS.OPENCODE_PROFILE_SET_TOKEN, profileId, token, email),
 
-  authenticateClaudeProfile: (profileId: string): Promise<IPCResult<{ terminalId: string; configDir: string }>> =>
-    ipcRenderer.invoke(IPC_CHANNELS.CLAUDE_PROFILE_AUTHENTICATE, profileId),
+  authenticateOpenCodeProfile: (profileId: string): Promise<IPCResult<{ terminalId: string; configDir: string }>> =>
+    ipcRenderer.invoke(IPC_CHANNELS.OPENCODE_PROFILE_AUTHENTICATE, profileId),
 
-  verifyClaudeProfileAuth: (profileId: string): Promise<IPCResult<{ authenticated: boolean; email?: string }>> =>
-    ipcRenderer.invoke(IPC_CHANNELS.CLAUDE_PROFILE_VERIFY_AUTH, profileId),
+  verifyOpenCodeProfileAuth: (profileId: string): Promise<IPCResult<{ authenticated: boolean; email?: string }>> =>
+    ipcRenderer.invoke(IPC_CHANNELS.OPENCODE_PROFILE_VERIFY_AUTH, profileId),
 
-  getAutoSwitchSettings: (): Promise<IPCResult<import('../../shared/types').ClaudeAutoSwitchSettings>> =>
-    ipcRenderer.invoke(IPC_CHANNELS.CLAUDE_PROFILE_AUTO_SWITCH_SETTINGS),
+  getAutoSwitchSettings: (): Promise<IPCResult<import('../../shared/types').OpenCodeAutoSwitchSettings>> =>
+    ipcRenderer.invoke(IPC_CHANNELS.OPENCODE_PROFILE_AUTO_SWITCH_SETTINGS),
 
-  updateAutoSwitchSettings: (settings: Partial<import('../../shared/types').ClaudeAutoSwitchSettings>): Promise<IPCResult> =>
-    ipcRenderer.invoke(IPC_CHANNELS.CLAUDE_PROFILE_UPDATE_AUTO_SWITCH, settings),
+  updateAutoSwitchSettings: (settings: Partial<import('../../shared/types').OpenCodeAutoSwitchSettings>): Promise<IPCResult> =>
+    ipcRenderer.invoke(IPC_CHANNELS.OPENCODE_PROFILE_UPDATE_AUTO_SWITCH, settings),
 
-  fetchClaudeUsage: (terminalId: string): Promise<IPCResult> =>
-    ipcRenderer.invoke(IPC_CHANNELS.CLAUDE_PROFILE_FETCH_USAGE, terminalId),
+  fetchOpenCodeUsage: (terminalId: string): Promise<IPCResult> =>
+    ipcRenderer.invoke(IPC_CHANNELS.OPENCODE_PROFILE_FETCH_USAGE, terminalId),
 
-  getBestAvailableProfile: (excludeProfileId?: string): Promise<IPCResult<import('../../shared/types').ClaudeProfile | null>> =>
-    ipcRenderer.invoke(IPC_CHANNELS.CLAUDE_PROFILE_GET_BEST_PROFILE, excludeProfileId),
+  getBestAvailableProfile: (excludeProfileId?: string): Promise<IPCResult<import('../../shared/types').OpenCodeProfile | null>> =>
+    ipcRenderer.invoke(IPC_CHANNELS.OPENCODE_PROFILE_GET_BEST_PROFILE, excludeProfileId),
 
   onSDKRateLimit: (
     callback: (info: import('../../shared/types').SDKRateLimitInfo) => void
@@ -479,25 +479,25 @@ export const createTerminalAPI = (): TerminalAPI => ({
     ): void => {
       callback(info);
     };
-    ipcRenderer.on(IPC_CHANNELS.CLAUDE_SDK_RATE_LIMIT, handler);
+    ipcRenderer.on(IPC_CHANNELS.OPENCODE_SDK_RATE_LIMIT, handler);
     return () => {
-      ipcRenderer.removeListener(IPC_CHANNELS.CLAUDE_SDK_RATE_LIMIT, handler);
+      ipcRenderer.removeListener(IPC_CHANNELS.OPENCODE_SDK_RATE_LIMIT, handler);
     };
   },
 
   retryWithProfile: (request: import('../../shared/types').RetryWithProfileRequest): Promise<IPCResult> =>
-    ipcRenderer.invoke(IPC_CHANNELS.CLAUDE_RETRY_WITH_PROFILE, request),
+    ipcRenderer.invoke(IPC_CHANNELS.OPENCODE_RETRY_WITH_PROFILE, request),
 
   // Usage Monitoring (Proactive Account Switching)
-  requestUsageUpdate: (): Promise<IPCResult<import('../../shared/types').ClaudeUsageSnapshot | null>> =>
+  requestUsageUpdate: (): Promise<IPCResult<import('../../shared/types').OpenCodeUsageSnapshot | null>> =>
     ipcRenderer.invoke(IPC_CHANNELS.USAGE_REQUEST),
 
   onUsageUpdated: (
-    callback: (usage: import('../../shared/types').ClaudeUsageSnapshot) => void
+    callback: (usage: import('../../shared/types').OpenCodeUsageSnapshot) => void
   ): (() => void) => {
     const handler = (
       _event: Electron.IpcRendererEvent,
-      usage: import('../../shared/types').ClaudeUsageSnapshot
+      usage: import('../../shared/types').OpenCodeUsageSnapshot
     ): void => {
       callback(usage);
     };

@@ -161,7 +161,7 @@ function validatePythonVersion(pythonCmd: string): {
     return {
       valid: false,
       version: versionStr,
-      message: `Python ${versionStr} is too old. Requires Python ${MINIMUM_VERSION}+ (claude-agent-sdk requirement)`
+      message: `Python ${versionStr} is too old. Requires Python ${MINIMUM_VERSION}+ (opencode-agent-sdk requirement)`
     };
   }
 

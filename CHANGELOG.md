@@ -2,11 +2,11 @@
 
 ### ✨ New Features
 
-- Added task worktrees section in terminal with ability to invoke Claude with YOLO mode (--dangerously-skip-permissions)
+- Added task worktrees section in terminal with ability to invoke OpenCode with YOLO mode (--dangerously-skip-permissions)
 
 - Added searchable branch combobox to worktree creation dialog for easier branch selection
 
-- Added Claude Code version rollback feature to switch between installed versions
+- Added OpenCode CLI version rollback feature to switch between installed versions
 
 - Embedded Sentry DSN at build time for better error tracking in packaged apps
 
@@ -18,7 +18,7 @@
 
 - Improved worktree name input UX for better user experience
 
-- Improved Claude CLI detection with installation selector when multiple versions found
+- Improved OpenCode CLI detection with installation selector when multiple versions found
 
 - Enhanced terminal drag and drop reordering with collision detection
 
@@ -26,11 +26,11 @@
 
 ### 🐛 Bug Fixes
 
-- Fixed Windows claude.cmd validation in GUI to work reliably across different setups
+- Fixed Windows opencode.cmd validation in GUI to work reliably across different setups
 
 - Fixed profile manager initialization timing issue before auth checks
 
-- Fixed terminal recreation and label reset when user closes Claude
+- Fixed terminal recreation and label reset when user closes OpenCode
 
 - Fixed duplicate Kanban task creation that occurred on rapid button clicks
 
@@ -38,7 +38,7 @@
 
 - Fixed UI to display actual base branch name instead of hardcoded "main"
 
-- Fixed Claude CLI detection to properly identify available installations
+- Fixed OpenCode CLI detection to properly identify available installations
 
 - Fixed broken pipe errors in backend with Sentry integration
 
@@ -58,29 +58,29 @@
 
 ## What's Changed
 
-- fix: validate Windows claude.cmd reliably in GUI by @Umaru in 1ae3359b
+- fix: validate Windows opencode.cmd reliably in GUI by @Umaru in 1ae3359b
 - fix: await profile manager initialization before auth check by @StillKnotKnown in c8374bc1
 - feat: add file/screenshot upload to QA feedback interface by @Andy in 88277f84
 - feat(terminal): add task worktrees section and remove terminal limit by @Andy in 17118b07
 - fix(terminal): enhance terminal recreation logic with retry mechanism by @Andy in df1b8a3f
 - fix(terminal): improve worktree name input UX by @Andy in 54e9f228
 - feat(ui): make worktree isolation prominent in UI by @Andy in 4dbb7ee4
-- feat(terminal): add YOLO mode to invoke Claude with --dangerously-skip-permissions by @Andy in d48e5f68
+- feat(terminal): add YOLO mode to invoke OpenCode with --dangerously-skip-permissions by @Andy in d48e5f68
 - fix(ui): prevent duplicate Kanban task creation on rapid button clicks by @Andy in 2d1d3ef1
 - feat(sentry): embed Sentry DSN at build time for packaged apps by @Andy in aed28c5f
 - fix(github): resolve circular import issues in context_gatherer and services by @Andy in 0307a4a9
 - fix(github-prs): prevent preloading of PRs currently under review by @Andy in 1babcc86
 - fix(ui): display actual base branch name instead of hardcoded main by @Andy in 5d07d5f1
 - ci(release): move VirusTotal scan to separate post-release workflow by @Andy in 553d1e8d
-- fix: improve Claude CLI detection and add installation selector by @Andy in e07a0dbd
+- fix: improve OpenCode CLI detection and add installation selector by @Andy in e07a0dbd
 - fix(backend): add Sentry integration and fix broken pipe errors by @Andy in aa9fbe9d
 - fix(app-update): persist downloaded update state for Install button visibility by @Andy in 6f059bb5
-- fix(terminal): detect Claude exit and reset label when user closes Claude by @Andy in 14982e66
+- fix(terminal): detect OpenCode exit and reset label when user closes OpenCode by @Andy in 14982e66
 - fix(merge): include files with content changes even when semantic analysis is empty by @Andy in 4736b6b6
 - fix(frontend): sync worktree config to renderer on terminal restoration by @Andy in 68fe0860
 - feat(frontend): add searchable branch combobox to worktree creation dialog by @Andy in 2a2dc3b8
 - fix(security): inherit security profiles in worktrees and validate shell -c commands by @Andy in 750ea8d1
-- feat(frontend): add Claude Code version rollback feature by @Andy in 8d21978f
+- feat(frontend): add OpenCode CLI version rollback feature by @Andy in 8d21978f
 - fix(ACS-181): enable auto-switch on 401 auth errors & OAuth-only profiles by @Michael Ludlow in e7427321
 - fix(terminal): add collision detection for terminal drag and drop reordering by @Andy in 1701160b
 - fix(worktree): handle "already up to date" case correctly by @StillKnotKnown in 74ed4320
@@ -97,7 +97,7 @@
 
 - Add Sentry environment variables to CI build workflows for error monitoring
 
-- Add Claude Code changelog link to version notifiers
+- Add OpenCode CLI changelog link to version notifiers
 
 - Enhance PR merge readiness checks with branch state validation
 
@@ -151,7 +151,7 @@
 
 - Add path-aware AI merge resolution and device code streaming
 
-- Increase Claude SDK JSON buffer size to 10MB
+- Increase OpenCode SDK JSON buffer size to 10MB
 
 - Improve performance by removing projectTabs from useEffect dependencies
 
@@ -161,11 +161,11 @@
 
 - Detect and clear cross-platform CLI paths in settings
 
-- Improve CLI tool detection and add Claude CLI path settings
+- Improve CLI tool detection and add OpenCode CLI path settings
 
 - Multiple bug fixes including binary file handling and semantic tracking
 
-- Centralize Claude CLI invocation across the application
+- Centralize OpenCode CLI invocation across the application
 
 - Improve PR review with structured outputs and fork support
 
@@ -201,7 +201,7 @@
 
 - Properly quote Windows .cmd/.bat paths in spawn() calls
 
-- Improve Claude CLI detection on Windows with space-containing paths
+- Improve OpenCode CLI detection on Windows with space-containing paths
 
 - Display subtask titles instead of UUIDs in UI
 
@@ -235,11 +235,11 @@
 
 - Add helpful error message when Python dependencies are missing
 
-- Prevent app freeze by making Claude CLI detection non-blocking
+- Prevent app freeze by making OpenCode CLI detection non-blocking
 
 - Use Homebrew for Ollama installation on macOS
 
-- Use --continue instead of --resume for Claude session restoration
+- Use --continue instead of --resume for OpenCode session restoration
 
 - Add context menu for keyboard-accessible task status changes
 
@@ -251,7 +251,7 @@
 
 - Show OAuth terminal during profile authentication
 
-- Pass augmented env to Claude CLI validation on macOS
+- Pass augmented env to OpenCode CLI validation on macOS
 
 - Fix Git bash path detection on Windows
 
@@ -259,7 +259,7 @@
 
 - Window size adjustment on Hi-DPI displays
 
-- Centralize Claude CLI invocation
+- Centralize OpenCode CLI invocation
 
 - Pass OAuth token to Python runner subprocesses for GitHub operations
 
@@ -267,13 +267,13 @@
 
 - Detect @lydell/node-pty prebuilts in postinstall
 
-- Detect Claude CLI installed via NVM on Linux/macOS
+- Detect OpenCode CLI installed via NVM on Linux/macOS
 
 - Allow toggle deselection and improve embedding model name matching
 
 - Sanitize environment to prevent PYTHONHOME contamination
 
-- Check .claude.json for OAuth auth in profile scorer
+- Check .opencode.json for OAuth auth in profile scorer
 
 - Use shell mode for Windows command spawning in MCP
 
@@ -417,7 +417,7 @@
 
 - Stop running process when task status changes away from in_progress
 
-- Remove legacy path from auto-claude source detection
+- Remove legacy path from AutoOpenCode source detection
 
 - Resolve Python environment race condition
 
@@ -452,7 +452,7 @@
 - Fix/worktree branch selection (#854) by @Andy in a6bd8842
 - refactor(ui): extract shared task form components for consistent modals (#765) by @Andy in df540ec5
 - fix(ui): persist staged task state across app restarts (#800) by @Andy in 91bd2401
-- fix: improve Claude CLI detection on Windows with space-containing paths (#827) by @Umaru in 11710c55
+- fix: improve OpenCode CLI detection on Windows with space-containing paths (#827) by @Umaru in 11710c55
 - fix(ui): display subtask titles instead of UUIDs (#844) (#849) by @Andy in 660e1ada
 - fix(ci): use HTTP for Azure Trusted Signing timestamp URL (#843) by @Andy in 152678bd
 - fix(ACS-51, ACS-55, ACS-71): Fix Kanban state transitions and status flip-flop bug (#824) by @Adam Slaker in dc29794e
@@ -460,11 +460,11 @@
 - ci(release): add Azure Trusted Signing for Windows builds (#805) by @Andy in 20458849
 - feat: Add Sentry environment variables to CI build workflows (#803) by @Andy in 63e142ae
 - Fix pydantic_core missing module error during packaging (#806) by @Maxim Kosterin in 07ae1ef7
-- feat: add Claude Code changelog link to version notifiers (#820) by @StillKnotKnown in ada91fb1
+- feat: add OpenCode CLI changelog link to version notifiers (#820) by @StillKnotKnown in ada91fb1
 - feat(github): enhance PR merge readiness checks with branch state validation (#751) by @Andy in cbb1cb81
 - fix: automate auto labeling based on comments (#812) by @Alex in 32e8fee3
 - feat: add PR creation workflow for task worktrees (#677) by @ThrownLemon in a74bd865
-- fix: increase Claude SDK JSON buffer size to 10MB (#815) by @StillKnotKnown in e310d56f
+- fix: increase OpenCode SDK JSON buffer size to 10MB (#815) by @StillKnotKnown in e310d56f
 - fix(a11y): restore missing aria-label attributes on icon buttons (#808) by @Orinks in ab3149fc
 - feat: Add terminal copy/paste keyboard shortcuts for Windows/Linux (#786) by @StillKnotKnown in a6ffd0e1
 - fix(ui): enable scrolling in Project Files list in Task Creation Wizard (#757) (#785) by @Ashwinhegde19 in 05c652e4
@@ -482,21 +482,21 @@
 - ACS-103 Windows can finish a task (#739) by @Alex in 96b7eb4a
 - fix(roadmap): normalize feature status values for Kanban display [ACS-115] (#763) by @Michael Ludlow in 5e783908
 - fix: add helpful error message when Python dependencies are missing (ACS-145) (#755) by @StillKnotKnown in 31519c2a
-- fix(startup): prevent app freeze by making Claude CLI detection non-blocking (#680 regression) (#720) by @Adam Slaker in f4069590
+- fix(startup): prevent app freeze by making OpenCode CLI detection non-blocking (#680 regression) (#720) by @Adam Slaker in f4069590
 - refactor: simplify task description handling and improve modal layout (#750) by @Andy in e3d72d64
 - fix(memory): use Homebrew for Ollama installation on macOS (#742) by @Michael Ludlow in e9c859cc
-- fix: use --continue instead of --resume for Claude session restoration (#699) by @Andy in 7fda36ad
+- fix: use --continue instead of --resume for OpenCode session restoration (#699) by @Andy in 7fda36ad
 - fix: Multiple bug fixes including binary file handling and semantic tracking (#732) by @Andy in 78b80bca
 - fix(a11y): Add context menu for keyboard-accessible task status changes (#710) by @Orinks in 724ad827
 - Fix: Security allowlist not working in worktree mode (#646) by @arcker in 2f321fb2
 - fix: InvestigationDialog overflow issue (#669) by @Masanori Uehara in df57fbf8
 - fix(setup): auto-create .env from .env.example during backend install (#713) by @Crimson341 in 84bc5226
 - fix: show OAuth terminal during profile authentication (#671) by @Bogdan Dragomir in 8a4b5066
-- fix: pass augmented env to Claude CLI validation on macOS (#640) by @tallinn102 in 574cd117
+- fix: pass augmented env to OpenCode CLI validation on macOS (#640) by @tallinn102 in 574cd117
 - fix: WIndows not finding the gith bash path (#724) by @Alex in 09aa4f4f
 - fix(profiles): support API profiles in auth check and model resolution (#608) by @Ginanjar Noviawan in 78aceaed
 - Fix Window Size on Hi-DPI Displays (#696) by @aaronson2012 in 5005e56e
-- fix: centralize Claude CLI invocation (#680) by @StillKnotKnown in ec4441c1
+- fix: centralize OpenCode CLI invocation (#680) by @StillKnotKnown in ec4441c1
 - fix(github): pass OAuth token to Python runner subprocesses (fixes #563) (#698) by @Michael Ludlow in 97f34496
 - chore: Update Linux app icon to use multiple resolution sizes and fix .deb icon (#672) by @Rooki in 2c9fcbf4
 - fix(a11y): Add missing ARIA attributes for screen reader accessibility (#634) by @Orinks in 3930b12c
@@ -505,13 +505,13 @@
 - sentry dev support + sessions handling in terminals by @AndyMik90 in 63f46173
 - fix(frontend): detect @lydell/node-pty prebuilts in postinstall (#673) by @Vinícius Santos in 35573fd5
 - Fix/small fixes all around (#645) by @Andy in 7b4993e9
-- fix: detect Claude CLI installed via NVM on Linux/macOS (#623) by @StillKnotKnown in c2713543
+- fix: detect OpenCode CLI installed via NVM on Linux/macOS (#623) by @StillKnotKnown in c2713543
 - fix: improve GLM presets, ideation auth, and Insights env (#648) by @StillKnotKnown in 6fb2d484
 - Fix/update app (#594) by @Andy in 1e3e8bda
 - feat(sentry): add anonymous error reporting with privacy controls (#636) by @Andy in 8be0e6ff
 - fix(settings): allow toggle deselection and improve embedding model name matching (#661) by @Michael Ludlow in 234d44f6
 - fix(python): sanitize environment to prevent PYTHONHOME contamination (#664) by @Michael Ludlow in 65f60898
-- fix: check .claude.json for OAuth auth in profile scorer (#652) by @Michael Ludlow in eeef8a3d
+- fix: check .opencode.json for OAuth auth in profile scorer (#652) by @Michael Ludlow in eeef8a3d
 - fix(mcp): use shell mode for Windows command spawning (#572) by @Andy in e1e89430
 - fix(ui): update TaskCard description truncation for improved display (#637) by @Andy in b7203124
 - fix: change hardcoded Opus defaults to Sonnet (fix #433) (#633) by @Michael Ludlow in 46c41f8f
@@ -574,7 +574,7 @@
 - fix: 2.7.2 bug fixes and improvements (#388) by @Andy in 05131217
 - fix(analyzer): move Swift detection before Ruby detection (#401) by @Michael Ludlow in 321c9712
 - fix(ui): prevent TaskEditDialog from unmounting when opened (#395) by @Michael Ludlow in 98b12ed8
-- fix: improve CLI tool detection and add Claude CLI path settings (#393) by @Joe in aaa83131
+- fix: improve CLI tool detection and add OpenCode CLI path settings (#393) by @Joe in aaa83131
 - feat(analyzer): add iOS/Swift project detection (#389) by @Michael Ludlow in 68548e33
 - fix(github): improve PR review with structured outputs and fork support (#363) by @Andy in 7751588e
 - fix(ideation): update progress calculation to include just-completed ideation type (#381) by @Illia Filippov in 8b4ce58c
@@ -653,7 +653,7 @@
 - feat: Add UI scale feature with 75-200% range (#125) by @Enes Cingöz in 6951251b
 - fix(task): stop running process when task status changes away from in_progress by @AndyMik90 in 30e7536b
 - Fix/linear 400 error by @Andy in 220faf0f
-- fix: remove legacy path from auto-claude source detection (#148) by @Joris Slagter in f96c6301
+- fix: remove legacy path from AutoOpenCode source detection (#148) by @Joris Slagter in f96c6301
 - fix: resolve Python environment race condition (#142) by @Joris Slagter in ebd8340d
 - Feat: Ollama download progress tracking with new apps structure (#141) by @rayBlock in df779530
 - Feature/apps restructure v2.7.2 (#138) by @Andy in 0adaddac
@@ -807,7 +807,7 @@
 
 - Stopped running process when task status changes away from in_progress
 
-- Removed legacy path from auto-claude source detection
+- Removed legacy path from AutoOpenCode source detection
 
 - Resolved Python environment race condition
 
@@ -854,7 +854,7 @@
 - fix: 2.7.2 bug fixes and improvements (#388) by @Andy in 05131217
 - fix(analyzer): move Swift detection before Ruby detection (#401) by @Michael Ludlow in 321c9712
 - fix(ui): prevent TaskEditDialog from unmounting when opened (#395) by @Michael Ludlow in 98b12ed8
-- fix: improve CLI tool detection and add Claude CLI path settings (#393) by @Joe in aaa83131
+- fix: improve CLI tool detection and add OpenCode CLI path settings (#393) by @Joe in aaa83131
 - feat(analyzer): add iOS/Swift project detection (#389) by @Michael Ludlow in 68548e33
 - fix(github): improve PR review with structured outputs and fork support (#363) by @Andy in 7751588e
 - fix(ideation): update progress calculation to include just-completed ideation type (#381) by @Illia Filippov in 8b4ce58c
@@ -933,7 +933,7 @@
 - feat: Add UI scale feature with 75-200% range (#125) by @Enes Cingöz in 6951251b
 - fix(task): stop running process when task status changes away from in_progress by @AndyMik90 in 30e7536b
 - Fix/linear 400 error by @Andy in 220faf0f
-- fix: remove legacy path from auto-claude source detection (#148) by @Joris Slagter in f96c6301
+- fix: remove legacy path from AutoOpenCode source detection (#148) by @Joris Slagter in f96c6301
 - fix: resolve Python environment race condition (#142) by @Joris Slagter in ebd8340d
 - Feat: Ollama download progress tracking with new apps structure (#141) by @rayBlock in df779530
 - Feature/apps restructure v2.7.2 (#138) by @Andy in 0adaddac
@@ -1029,7 +1029,7 @@
 
 - Preview panel now receives projectPath prop correctly for image component functionality
 
-- Default database path unified to ~/.auto-claude/memories for consistency
+- Default database path unified to ~/.AutoOpenCode/memories for consistency
 
 - @lydell/node-pty build scripts compatibility improved for pnpm v10
 
@@ -1067,7 +1067,7 @@
 
 - fix(merge): use stored baseBranch from task metadata for merge operations by @AndyMik90 in 8d56474
 
-- fix: unify default database path to ~/.auto-claude/memories by @AndyMik90 in 684e3f9
+- fix: unify default database path to ~/.AutoOpenCode/memories by @AndyMik90 in 684e3f9
 
 - fix(ui): fix tab persistence and scope terminal shortcuts by @AndyMik90 in 2d1168b
 
@@ -1145,7 +1145,7 @@
 
 - fix(ui): improve Ollama UX in memory settings by @AndyMik90 in dea1711
 
-- auto-claude: subtask-1-1 - Add projectPath prop to PreviewPanel and implement custom img component by @AndyMik90 in e6529e0
+- AutoOpenCode: subtask-1-1 - Add projectPath prop to PreviewPanel and implement custom img component by @AndyMik90 in e6529e0
 
 - Project tab persistence and github org init on project creation by @AndyMik90 in ae1dac9
 
@@ -1320,11 +1320,11 @@
 
 ### ✨ New Features
 
-- Required GitHub setup flow after Auto Claude initialization to ensure proper configuration
+- Required GitHub setup flow after AutoOpenCode initialization to ensure proper configuration
 - Atomic log saving mechanism to prevent log file corruption during concurrent operations
 - Per-session model and thinking level selection in insights management
 - Multi-auth token support and ANTHROPIC_BASE_URL passthrough for flexible authentication
-- Comprehensive DEBUG logging at Claude SDK invocation points for improved troubleshooting
+- Comprehensive DEBUG logging at OpenCode SDK invocation points for improved troubleshooting
 - Auto-download of prebuilt node-pty binaries for Windows environments
 - Enhanced merge workflow with current branch detection for accurate change previews
 - Phase configuration module and enhanced agent profiles for improved flexibility
@@ -1344,7 +1344,7 @@
 - Resolved CI test failures and improved merge preview reliability
 - Fixed CI failures related to linting, formatting, and tests
 - Prevented dialog skip during project initialization flow
-- Updated model IDs for Sonnet and Haiku to match current Claude versions
+- Updated model IDs for Sonnet and Haiku to match current OpenCode versions
 - Fixed branch namespace conflict detection to prevent worktree creation failures
 - Removed duplicate LINEAR_API_KEY checks and consolidated imports
 - Python 3.10+ version requirement enforced with proper version checking
@@ -1353,8 +1353,8 @@
 ### 🔧 Other Changes
 
 - Code cleanup and test fixture updates
-- Removed redundant auto-claude/specs directory structure
-- Untracked .auto-claude directory to respect gitignore rules
+- Removed redundant AutoOpenCode/specs directory structure
+- Untracked .AutoOpenCode directory to respect gitignore rules
 
 ---
 
@@ -1369,16 +1369,16 @@
 - feat: enhance stage-only merge handling with verification checks by @AndyMik90 in 7153558
 - feat: introduce phase configuration module and enhance agent profiles by @AndyMik90 in 2672528
 - fix: preserve roadmap generation state when switching projects by @AndyMik90 in 569e921
-- feat: add required GitHub setup flow after Auto Claude initialization by @AndyMik90 in 03ccce5
-- chore: remove redundant auto-claude/specs directory by @AndyMik90 in 64d5170
-- chore: untrack .auto-claude directory (should be gitignored) by @AndyMik90 in 0710c13
+- feat: add required GitHub setup flow after AutoOpenCode initialization by @AndyMik90 in 03ccce5
+- chore: remove redundant AutoOpenCode/specs directory by @AndyMik90 in 64d5170
+- chore: untrack .AutoOpenCode directory (should be gitignored) by @AndyMik90 in 0710c13
 - fix: prevent dialog skip during project initialization by @AndyMik90 in 56cedec
 - feat: enhance merge workflow by detecting current branch by @AndyMik90 in c0c8067
 - fix: update model IDs for Sonnet and Haiku by @AndyMik90 in 059315d
 - feat: add comprehensive DEBUG logging and fix lint errors by @AndyMik90 in 99cf21e
 - feat: implement atomic log saving to prevent corruption by @AndyMik90 in da5e26b
 - feat: add better github issue tracking and UX by @AndyMik90 in c957eaa
-- feat: add comprehensive DEBUG logging to Claude SDK invocation points by @AndyMik90 in 73d01c0
+- feat: add comprehensive DEBUG logging to OpenCode SDK invocation points by @AndyMik90 in 73d01c0
 - feat: auto-download prebuilt node-pty binaries for Windows by @AndyMik90 in 41a507f
 - feat(insights): add per-session model and thinking level selection by @AndyMik90 in e02aa59
 - fix: require Python 3.10+ and add version check by @AndyMik90 in 9a5ca8c
@@ -1472,21 +1472,21 @@
 
 - Update TaskReview component to refine conditional rendering for staged tasks, ensuring proper display when staging is unsuccessful by @AndyMik90 in 1a2b7a1
 
-- auto-claude: subtask-2-3 - Refine visual drop zone feedback to be more subtle by @AndyMik90 in 6cff442
+- AutoOpenCode: subtask-2-3 - Refine visual drop zone feedback to be more subtle by @AndyMik90 in 6cff442
 
-- auto-claude: subtask-2-1 - Remove showFiles auto-expand on draft restore by @AndyMik90 in 12bf69d
+- AutoOpenCode: subtask-2-1 - Remove showFiles auto-expand on draft restore by @AndyMik90 in 12bf69d
 
-- auto-claude: subtask-1-3 - Create an always-visible referenced files section by @AndyMik90 in 3818b46
+- AutoOpenCode: subtask-1-3 - Create an always-visible referenced files section by @AndyMik90 in 3818b46
 
-- auto-claude: subtask-1-2 - Add drop zone wrapper around main modal content area by @AndyMik90 in 219b66d
+- AutoOpenCode: subtask-1-2 - Add drop zone wrapper around main modal content area by @AndyMik90 in 219b66d
 
-- auto-claude: subtask-1-1 - Remove Reference Files toggle button by @AndyMik90 in 4e63e85
+- AutoOpenCode: subtask-1-1 - Remove Reference Files toggle button by @AndyMik90 in 4e63e85
 
 ## 2.4.0 - Enhanced Cross-Platform Experience with OAuth & Auto-Updates
 
 ### ✨ New Features
 
-- Claude account OAuth implementation on onboarding for seamless token setup
+- OpenCode account OAuth implementation on onboarding for seamless token setup
 
 - Integrated release workflow with AI-powered version suggestion capabilities
 
@@ -1539,7 +1539,7 @@
 - refactor: Update TaskReview component to refine conditional rendering for staged tasks by @AndyMik90 in 1a2b7a1
 - feat: Enhance task status handling to allow 'done' status in limbo state by @AndyMik90 in a20b8cf
 - improvement: Worktree needs to be manually deleted for early access safety by @AndyMik90 in 0ed6afb
-- feat: Claude account OAuth implementation on onboarding by @AndyMik90 in 914a09d
+- feat: OpenCode account OAuth implementation on onboarding by @AndyMik90 in 914a09d
 - fix: Better handling of lock files from worktrees upon merging by @AndyMik90 in e44202a
 - feat: GitHub OAuth integration upon onboarding by @AndyMik90 in 4249644
 - chore: lock update by @AndyMik90 in b0fc497
@@ -1575,7 +1575,7 @@ Bug Fixes:
 
 - fix: fix to spec runner paths by @AndyMik90 in 9babdc2
 
-- feat: auto-claude: subtask-1-1 - Restructure SortableFeatureCard badge layout by @AndyMik90 in dc886dc
+- feat: AutoOpenCode: subtask-1-1 - Restructure SortableFeatureCard badge layout by @AndyMik90 in dc886dc
 
 ## 2.3.1 - Linux Compatibility Fix
 
@@ -1701,7 +1701,7 @@ Bug Fixes:
 
 - Optimized merge conflict resolution performance and context sending
 
-- Refactored AI resolver to use async context manager and Claude SDK patterns
+- Refactored AI resolver to use async context manager and OpenCode SDK patterns
 
 - Enhanced merge orchestrator logic and frontend UX for conflict handling
 
@@ -1711,7 +1711,7 @@ Bug Fixes:
 
 - Enhanced onboarding wizard completion logic and step progression
 
-- Updated README to clarify Auto Claude's role as an AI coding companion
+- Updated README to clarify AutoOpenCode's role as an AI coding companion
 
 ### 🐛 Bug Fixes
 
@@ -1723,7 +1723,7 @@ Bug Fixes:
 
 ### 🔧 Other Changes
 
-- Removed .auto-claude and _bmad-output from git tracking (already in .gitignore)
+- Removed .AutoOpenCode and _bmad-output from git tracking (already in .gitignore)
 
 - Updated Python versions in CI workflows
 
@@ -1746,8 +1746,8 @@ Bug Fixes:
 - refactor: Refactor Roadmap component to utilize RoadmapGenerationProgress for better status display by @AndyMik90 in d8e5784
 - refactor: refactoring components for better future maintence and more rapid coding by @AndyMik90 in 131ec4c
 - refactor: Enhance RouteDetector to exclude specific directories from route detection by @AndyMik90 in 08dc24c
-- refactor: Update AI resolver to use Claude Opus model and improve error logging by @AndyMik90 in 1d830ba
-- refactor: Use claude sdk pattern for ai resolver by @AndyMik90 in 4bba9d1
+- refactor: Update AI resolver to use OpenCode Opus model and improve error logging by @AndyMik90 in 1d830ba
+- refactor: Use opencode sdk pattern for ai resolver by @AndyMik90 in 4bba9d1
 - refactor: Refactor AI resolver to use async context manager for client connection by @AndyMik90 in 579ea40
 - refactor: Update changelog formatter for GitHub Release compatibility by @AndyMik90 in 3b832db
 - refactor: Enhance onboarding wizard completion logic by @AndyMik90 in 7c01638
@@ -1762,11 +1762,11 @@ Bug Fixes:
 - improve: improvement to speed of merge conflict resolution by @AndyMik90 in 56ff586
 - improve: improve context sending to merge agent by @AndyMik90 in e409ae8
 - improve: better conflict handling in the frontend app for merge contlicts (better UX) by @AndyMik90 in 65937e1
-- improve: resolve claude agent sdk by @AndyMik90 in 901e83a
+- improve: resolve opencode agent sdk by @AndyMik90 in 901e83a
 - improve: Getting ready for BMAD integration by @AndyMik90 in b94eb65
 - improve: Enhance AI resolver and debugging output by @AndyMik90 in bf787ad
 - improve: Integrate profile environment for OAuth token in task handlers by @AndyMik90 in 01e801a
-- chore: Remove .auto-claude from tracking (already in .gitignore) by @AndyMik90 in 87f353c
+- chore: Remove .AutoOpenCode from tracking (already in .gitignore) by @AndyMik90 in 87f353c
 - chore: Update Python versions in CI workflows by @AndyMik90 in 43a338c
 - chore: Linting gods pleased now? by @AndyMik90 in 6aea4bb
 - chore: Linting and test fixes by @AndyMik90 in 140f11f
@@ -1784,7 +1784,7 @@ Bug Fixes:
 - chore: merge orcehstrator logic by @AndyMik90 in e8b6669
 - chore: Electron UI fix for merge orcehstrator by @AndyMik90 in e08ab62
 - chore: Frontend lints by @AndyMik90 in 488bbfa
-- docs: Revise README.md to enhance clarity and focus on Auto Claude's capabilities by @AndyMik90 in f9ef7ea
+- docs: Revise README.md to enhance clarity and focus on AutoOpenCode's capabilities by @AndyMik90 in f9ef7ea
 - qa: Sign off - all verification passed by @AndyMik90 in b3f4803
 - qa: Rejected - fixes required by @AndyMik90 in 5e56890
 - qa: subtask-6-2 - Run existing tests to verify no regressions by @AndyMik90 in 5f989a4
@@ -1797,7 +1797,7 @@ Bug Fixes:
 - qa: subtask-2-6 - Create CompletionStep component - success message by @AndyMik90 in aa0f608
 - qa: subtask-2-5 - Create FirstSpecStep component - guided first spec by @AndyMik90 in 32f17a1
 - qa: subtask-2-4 - Create GraphitiStep component - optional Graphiti/FalkorDB configuration by @AndyMik90 in 61184b0
-- qa: subtask-2-3 - Create OAuthStep component - Claude OAuth token configuration step by @AndyMik90 in 79d622e
+- qa: subtask-2-3 - Create OAuthStep component - OpenCode OAuth token configuration step by @AndyMik90 in 79d622e
 - qa: subtask-2-2 - Create WelcomeStep component by @AndyMik90 in a97f697
 - qa: subtask-2-1 - Create WizardProgress component - step progress indicator by @AndyMik90 in b6e604c
 - qa: subtask-1-2 - Add onboardingCompleted to DEFAULT_APP_SETTINGS by @AndyMik90 in c5a0331
@@ -1836,7 +1836,7 @@ Bug Fixes:
 
 ### Improvements
 - **File Tree Virtualization**: Refactored FileTree component to use efficient virtualization for improved performance with large file structures
-- **Agent Parallelization**: Improved Claude Code agent decision-making for parallel task execution
+- **Agent Parallelization**: Improved OpenCode CLI agent decision-making for parallel task execution
 - **Terminal Experience**: Enhanced terminal with task features and visual feedback for better user experience
 - **Python Environment Detection**: Auto-detect Python environment readiness before task execution
 - **Version System**: Cleaner version management system
@@ -1850,8 +1850,8 @@ Bug Fixes:
 ### Changed
 - Updated project-store.ts to use proper Dirent type for specDirs variable
 - Refactored codebase for better code quality
-- Removed worktree-worker logic in favor of Claude Code's internal agent system
-- Removed obsolete security configuration file (.auto-claude-security.json)
+- Removed worktree-worker logic in favor of OpenCode CLI's internal agent system
+- Removed obsolete security configuration file (.AutoOpenCode-security.json)
 
 ### Documentation
 - Added CONTRIBUTING.md with development guidelines

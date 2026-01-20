@@ -41,7 +41,7 @@ const LLM_PROVIDERS: Array<{
   requiresApiKey: boolean;
 }> = [
   { id: 'openai', name: 'OpenAI', description: 'GPT models (recommended)', requiresApiKey: true },
-  { id: 'anthropic', name: 'Anthropic', description: 'Claude models', requiresApiKey: true },
+  { id: 'anthropic', name: 'Anthropic', description: 'OpenCode models', requiresApiKey: true },
   { id: 'google', name: 'Google AI', description: 'Gemini models', requiresApiKey: true },
   { id: 'groq', name: 'Groq', description: 'Llama models (fast inference)', requiresApiKey: true },
   { id: 'openrouter', name: 'OpenRouter', description: 'Multi-provider aggregator', requiresApiKey: true },
@@ -112,7 +112,7 @@ export function GraphitiStep({ onNext, onBack, onSkip }: GraphitiStepProps) {
   const { settings, updateSettings } = useSettingsStore();
   const [config, setConfig] = useState<GraphitiConfig>({
     enabled: true,  // Enabled by default for better first-time experience
-    database: 'auto_claude_memory',
+    database: 'auto_opencode_memory',
     dbPath: '',
     llmProvider: 'openai',
     embeddingProvider: 'openai',
@@ -127,7 +127,7 @@ export function GraphitiStep({ onNext, onBack, onSkip }: GraphitiStepProps) {
     groqApiKey: settings.globalGroqApiKey || '',
     openrouterApiKey: settings.globalOpenRouterApiKey || '',
     openrouterBaseUrl: 'https://openrouter.ai/api/v1',
-    openrouterLlmModel: 'anthropic/claude-sonnet-4',
+    openrouterLlmModel: 'anthropic/opencode-sonnet-4',
     openrouterEmbeddingModel: 'openai/text-embedding-3-small',
     huggingfaceApiKey: '',
     ollamaBaseUrl: settings.ollamaBaseUrl || 'http://localhost:11434',
@@ -243,7 +243,7 @@ export function GraphitiStep({ onNext, onBack, onSkip }: GraphitiStepProps) {
 
       const result = await window.electronAPI.testGraphitiConnection({
         dbPath: config.dbPath || undefined,
-        database: config.database || 'auto_claude_memory',
+        database: config.database || 'auto_opencode_memory',
         llmProvider: config.llmProvider,
         apiKey: apiKey.trim()
       });
@@ -769,7 +769,7 @@ export function GraphitiStep({ onNext, onBack, onSkip }: GraphitiStepProps) {
                         Graphiti configured successfully
                       </h3>
                       <p className="mt-1 text-sm text-success/80">
-                        Memory features are enabled. Auto Claude will maintain context
+                        Memory features are enabled. AutoOpenCode will maintain context
                         across sessions for improved code understanding.
                       </p>
                     </div>
@@ -835,7 +835,7 @@ export function GraphitiStep({ onNext, onBack, onSkip }: GraphitiStepProps) {
                           What is Graphiti?
                         </p>
                         <p className="text-sm text-muted-foreground">
-                          Graphiti is an intelligent memory layer that helps Auto Claude remember
+                          Graphiti is an intelligent memory layer that helps AutoOpenCode remember
                           context across sessions. It uses a knowledge graph to store discoveries,
                           patterns, and insights about your codebase.
                         </p>
@@ -914,12 +914,12 @@ export function GraphitiStep({ onNext, onBack, onSkip }: GraphitiStepProps) {
                           setConfig(prev => ({ ...prev, database: e.target.value }));
                           setValidationStatus(prev => ({ ...prev, database: null }));
                         }}
-                        placeholder="auto_claude_memory"
+                        placeholder="auto_opencode_memory"
                         className="font-mono text-sm"
                         disabled={isSaving || isValidating}
                       />
                       <p className="text-xs text-muted-foreground">
-                        Stored in ~/.auto-claude/graphs/
+                        Stored in ~/.AutoOpenCode/graphs/
                       </p>
                     </div>
 

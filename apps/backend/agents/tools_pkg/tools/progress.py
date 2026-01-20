@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 try:
-    from claude_agent_sdk import tool
+    from opencode_agent_sdk import tool
 
     SDK_TOOLS_AVAILABLE = True
 except ImportError:

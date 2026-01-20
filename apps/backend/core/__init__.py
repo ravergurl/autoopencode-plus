@@ -2,7 +2,7 @@
 Core Framework Module
 =====================
 
-Core components for the Auto Claude autonomous coding framework.
+Core components for the AutoOpenCode autonomous coding framework.
 """
 
 # Note: We use lazy imports here because the full agent module has many dependencies
@@ -35,7 +35,7 @@ def __getattr__(name):
         from .progress import ProgressTracker
 
         return ProgressTracker
-    elif name in ("create_claude_client", "ClaudeClient"):
+    elif name in ("create_opencode_client", "opencodeClient"):
         from . import client as _client
 
         return getattr(_client, name)

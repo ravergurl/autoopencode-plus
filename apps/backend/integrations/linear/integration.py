@@ -68,7 +68,7 @@ class LinearManager:
 
     def _check_mcp_availability(self) -> None:
         """Check if Linear MCP tools are available in the environment."""
-        # In agent context, MCP tools are available via claude-code
+        # In agent context, MCP tools are available via opencode
         # We'll assume they're available if LINEAR_API_KEY is set
         self._mcp_available = self.config.is_valid()
 
@@ -473,7 +473,7 @@ Use mcp__linear-server__create_issue with:
 - title: "[subtask-id] Description"
 - description: Formatted subtask details
 - priority: Based on phase (1=urgent for early phases, 4=low for polish)
-- labels: ["auto-claude", "phase-N", "service-NAME"]
+- labels: ["AutoOpenCode", "phase-N", "service-NAME"]
 ```
 Save the subtask_id -> issue_id mapping to .linear_project.json
 

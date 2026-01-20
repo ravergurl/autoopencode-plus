@@ -241,7 +241,7 @@ export async function updateProfile(input: UpdateProfileInput): Promise<APIProfi
  *
  * Maps the active API profile to SDK environment variables for injection
  * into Python subprocess. Returns empty object when no profile is active
- * (OAuth mode), allowing CLAUDE_CODE_OAUTH_TOKEN to be used instead.
+ * (OAuth mode), allowing OPENCODE_AUTH_TOKEN to be used instead.
  *
  * Environment Variable Mapping:
  * - profile.baseUrl → ANTHROPIC_BASE_URL

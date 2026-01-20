@@ -10,7 +10,7 @@ Tests the qa/criteria.py module functionality including:
 - Status display functions
 
 Note: This test module mocks all dependencies to avoid importing
-the Claude SDK which is not available in the test environment.
+the OpenCode SDK which is not available in the test environment.
 """
 
 import json
@@ -23,13 +23,13 @@ from unittest.mock import MagicMock
 import pytest
 
 # =============================================================================
-# MOCK SETUP - Must happen before ANY imports from auto-claude
+# MOCK SETUP - Must happen before ANY imports from AutoOpenCode
 # =============================================================================
 
 # Store original modules for cleanup
 _original_modules = {}
 _mocked_module_names = [
-    'claude_agent_sdk',
+    'opencode_agent_sdk',
     'ui',
     'progress',
     'task_logger',
@@ -41,12 +41,12 @@ for name in _mocked_module_names:
     if name in sys.modules:
         _original_modules[name] = sys.modules[name]
 
-# Mock claude_agent_sdk FIRST (before any other imports)
+# Mock opencode_agent_sdk FIRST (before any other imports)
 mock_sdk = MagicMock()
-mock_sdk.ClaudeSDKClient = MagicMock()
-mock_sdk.ClaudeAgentOptions = MagicMock()
-mock_sdk.ClaudeCodeOptions = MagicMock()
-sys.modules['claude_agent_sdk'] = mock_sdk
+mock_sdk.OpenCodeSDKClient = MagicMock()
+mock_sdk.OpenCodeAgentOptions = MagicMock()
+mock_sdk.OpenCodeCodeOptions = MagicMock()
+sys.modules['opencode_agent_sdk'] = mock_sdk
 
 # Mock UI module (used by progress)
 mock_ui = MagicMock()
@@ -99,7 +99,7 @@ mock_client = MagicMock()
 mock_client.create_client = MagicMock()
 sys.modules['client'] = mock_client
 
-# Now we can safely add the auto-claude path and import
+# Now we can safely add the AutoOpenCode path and import
 sys.path.insert(0, str(Path(__file__).parent.parent / "Apps" / "backend"))
 
 # Import criteria functions directly to avoid going through qa/__init__.py

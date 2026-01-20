@@ -29,7 +29,7 @@ import { registerInsightsHandlers } from './insights-handlers';
 import { registerMemoryHandlers } from './memory-handlers';
 import { registerAppUpdateHandlers } from './app-update-handlers';
 import { registerDebugHandlers } from './debug-handlers';
-import { registerClaudeCodeHandlers } from './claude-code-handlers';
+import { registerOpenCodeCodeHandlers } from './opencode-handlers';
 import { registerMcpHandlers } from './mcp-handlers';
 import { registerProfileHandlers } from './profile-handlers';
 import { registerTerminalWorktreeIpcHandlers } from './terminal';
@@ -58,7 +58,7 @@ export function setupIpcHandlers(
   // Task handlers
   registerTaskHandlers(agentManager, pythonEnvManager, getMainWindow);
 
-  // Terminal and Claude profile handlers
+  // Terminal and OpenCode profile handlers
   registerTerminalHandlers(terminalManager, getMainWindow);
 
   // Terminal worktree handlers (isolated development in worktrees)
@@ -109,8 +109,8 @@ export function setupIpcHandlers(
   // Debug handlers (logs, debug info, etc.)
   registerDebugHandlers();
 
-  // Claude Code CLI handlers (version checking, installation)
-  registerClaudeCodeHandlers();
+  // OpenCode CLI CLI handlers (version checking, installation)
+  registerOpenCodeCodeHandlers();
 
   // MCP server health check handlers
   registerMcpHandlers();
@@ -142,7 +142,7 @@ export {
   registerMemoryHandlers,
   registerAppUpdateHandlers,
   registerDebugHandlers,
-  registerClaudeCodeHandlers,
+  registerOpenCodeCodeHandlers,
   registerMcpHandlers,
   registerProfileHandlers
 };

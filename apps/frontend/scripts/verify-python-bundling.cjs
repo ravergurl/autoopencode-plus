@@ -82,11 +82,11 @@ const requirementsPath = path.join(backendDir, 'requirements.txt');
 if (fs.existsSync(requirementsPath)) {
   const content = fs.readFileSync(requirementsPath, 'utf8');
   const hasDotenv = content.includes('python-dotenv');
-  const hasSDK = content.includes('claude-agent-sdk');
+  const hasSDK = content.includes('opencode-agent-sdk');
 
   console.log(`   ✓ requirements.txt found`);
   console.log(`   ${hasDotenv ? '✓' : '✗'} python-dotenv: ${hasDotenv ? 'present' : 'MISSING!'}`);
-  console.log(`   ${hasSDK ? '✓' : '✗'} claude-agent-sdk: ${hasSDK ? 'present' : 'MISSING!'}`);
+  console.log(`   ${hasSDK ? '✓' : '✗'} opencode-agent-sdk: ${hasSDK ? 'present' : 'MISSING!'}`);
 } else {
   console.log(`   ✗ requirements.txt not found at: ${requirementsPath}`);
 }

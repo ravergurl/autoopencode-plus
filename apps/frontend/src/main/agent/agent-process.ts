@@ -15,7 +15,7 @@ import type { CompletablePhase } from '../../shared/constants/phase-protocol';
 import { detectRateLimit, createSDKRateLimitInfo, getProfileEnv, detectAuthFailure } from '../rate-limit-detector';
 import { getAPIProfileEnv } from '../services/profile';
 import { projectStore } from '../project-store';
-import { getClaudeProfileManager } from '../claude-profile-manager';
+import { getOpenCodeProfileManager } from '../opencode-profile-manager';
 import { parsePythonCommand, validatePythonPath } from '../python-detector';
 import { pythonEnvManager, getConfiguredPythonPath } from '../python-env-manager';
 import { buildMemoryEnvVars } from '../memory-env-builder';
@@ -29,14 +29,14 @@ import { killProcessGracefully } from '../platform';
 /**
  * Type for supported CLI tools
  */
-type CliTool = 'claude' | 'gh';
+type CliTool = 'opencode' | 'gh';
 
 /**
  * Mapping of CLI tools to their environment variable names
  * This ensures type safety - tools cannot be mismatched with env vars.
  */
 const CLI_TOOL_ENV_MAP: Readonly<Record<CliTool, string>> = {
-  claude: 'CLAUDE_CLI_PATH',
+  opencode: 'OPENCODE_CLI_PATH',
   gh: 'GITHUB_CLI_PATH'
 } as const;
 
@@ -134,7 +134,7 @@ export class AgentProcessManager {
    * Common issue: CLI tools installed via Homebrew or other non-standard locations
    * are not in subprocess PATH when app launches from Finder/Dock.
    *
-   * @param toolName - Name of the CLI tool (e.g., 'claude', 'gh')
+   * @param toolName - Name of the CLI tool (e.g., 'opencode', 'gh')
    * @returns Record with env var set if tool was detected
    */
   private detectAndSetCliPath(toolName: CliTool): Record<string, string> {
@@ -162,17 +162,17 @@ export class AgentProcessManager {
     // are available even when app is launched from Finder/Dock
     const augmentedEnv = getAugmentedEnv();
 
-    // On Windows, detect and pass git-bash path for Claude Code CLI
+    // On Windows, detect and pass git-bash path for OpenCode CLI CLI
     // Electron can detect git via where.exe, but Python subprocess may not have the same PATH
     const gitBashEnv: Record<string, string> = {};
-    if (process.platform === 'win32' && !process.env.CLAUDE_CODE_GIT_BASH_PATH) {
+    if (process.platform === 'win32' && !process.env.OPENCODE_GIT_BASH_PATH) {
       try {
         const gitInfo = getToolInfo('git');
         if (gitInfo.found && gitInfo.path) {
           const bashPath = deriveGitBashPath(gitInfo.path);
           if (bashPath) {
-            gitBashEnv['CLAUDE_CODE_GIT_BASH_PATH'] = bashPath;
-            console.log('[AgentProcess] Setting CLAUDE_CODE_GIT_BASH_PATH:', bashPath);
+            gitBashEnv['OPENCODE_GIT_BASH_PATH'] = bashPath;
+            console.log('[AgentProcess] Setting OPENCODE_GIT_BASH_PATH:', bashPath);
           }
         }
       } catch (error) {
@@ -181,13 +181,13 @@ export class AgentProcessManager {
     }
 
     // Detect and pass CLI tool paths to Python backend
-    const claudeCliEnv = this.detectAndSetCliPath('claude');
+    const opencodeCliEnv = this.detectAndSetCliPath('opencode');
     const ghCliEnv = this.detectAndSetCliPath('gh');
 
     return {
       ...augmentedEnv,
       ...gitBashEnv,
-      ...claudeCliEnv,
+      ...opencodeCliEnv,
       ...ghCliEnv,
       ...extraEnv,
       ...profileEnv,
@@ -236,7 +236,7 @@ export class AgentProcessManager {
     rateLimitDetection: ReturnType<typeof detectRateLimit>,
     processType: ProcessType
   ): boolean {
-    const profileManager = getClaudeProfileManager();
+    const profileManager = getOpenCodeProfileManager();
     const autoSwitchSettings = profileManager.getAutoSwitchSettings();
 
     console.log('[AgentProcess] Auto-switch settings:', {
@@ -314,7 +314,7 @@ export class AgentProcessManager {
   }
 
   /**
-   * Get the auto-claude source path (detects automatically if not configured)
+   * Get the AutoOpenCode source path (detects automatically if not configured)
    */
   getAutoBuildSourcePath(): string | null {
     // Use runners/spec_runner.py as the validation marker - this is the file actually needed
@@ -396,9 +396,9 @@ export class AgentProcessManager {
         env['GRAPHITI_MCP_URL'] = graphitiUrl;
       }
 
-      // CLAUDE.md integration (enabled by default)
-      if (project.settings.useClaudeMd !== false) {
-        env['USE_CLAUDE_MD'] = 'true';
+      // OPENCODE.md integration (enabled by default)
+      if (project.settings.useOpenCodeMd !== false) {
+        env['USE_OPENCODE_MD'] = 'true';
       }
     }
 
@@ -451,7 +451,7 @@ export class AgentProcessManager {
   }
 
   /**
-   * Load environment variables from project's .auto-claude/.env file
+   * Load environment variables from project's .AutoOpenCode/.env file
    * This contains frontend-configured settings like memory/Graphiti configuration
    */
   private loadProjectEnv(projectPath: string): Record<string, string> {
@@ -468,7 +468,7 @@ export class AgentProcessManager {
   }
 
   /**
-   * Load environment variables from auto-claude .env file
+   * Load environment variables from AutoOpenCode .env file
    */
   loadAutoBuildEnv(): Record<string, string> {
     const autoBuildSource = this.getAutoBuildSourcePath();
@@ -778,8 +778,8 @@ export class AgentProcessManager {
    * Priority (later sources override earlier):
    * 1. App-wide memory settings from settings.json (NEW - enables memory from onboarding)
    * 2. Backend source .env (apps/backend/.env) - CLI defaults
-   * 3. Project's .auto-claude/.env - Frontend-configured settings (memory, integrations)
-   * 4. Project settings (graphitiMcpUrl, useClaudeMd) - Runtime overrides
+   * 3. Project's .AutoOpenCode/.env - Frontend-configured settings (memory, integrations)
+   * 4. Project settings (graphitiMcpUrl, useOpenCodeMd) - Runtime overrides
    */
   getCombinedEnv(projectPath: string): Record<string, string> {
     // Load app-wide memory settings from settings.json

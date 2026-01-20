@@ -21,12 +21,12 @@ import { Switch } from './ui/switch';
 import { Label } from './ui/label';
 import { Input } from './ui/input';
 import { useRateLimitStore } from '../stores/rate-limit-store';
-import { useClaudeProfileStore, loadClaudeProfiles } from '../stores/claude-profile-store';
+import { useOpenCodeProfileStore, loadOpenCodeProfiles } from '../stores/opencode-profile-store';
 import { useToast } from '../hooks/use-toast';
 import { debugError } from '../../shared/utils/debug-logger';
 import type { SDKRateLimitInfo } from '../../shared/types';
 
-const CLAUDE_UPGRADE_URL = 'https://claude.ai/upgrade';
+const OPENCODE_UPGRADE_URL = 'https://opencode.ai/upgrade';
 
 /**
  * Get a human-readable name for the source
@@ -38,7 +38,7 @@ function getSourceName(source: SDKRateLimitInfo['source']): string {
     case 'roadmap': return 'Roadmap Generation';
     case 'ideation': return 'Ideation';
     case 'title-generator': return 'Title Generation';
-    default: return 'Claude Operation';
+    default: return 'OpenCode Operation';
   }
 }
 
@@ -57,7 +57,7 @@ function getSourceIcon(source: SDKRateLimitInfo['source']) {
 
 export function SDKRateLimitModal() {
   const { isSDKModalOpen, sdkRateLimitInfo, hideSDKRateLimitModal, clearPendingRateLimit } = useRateLimitStore();
-  const { profiles, isSwitching, setSwitching } = useClaudeProfileStore();
+  const { profiles, isSwitching, setSwitching } = useOpenCodeProfileStore();
   const { toast } = useToast();
   const { t } = useTranslation('common');
   const [selectedProfileId, setSelectedProfileId] = useState<string | null>(null);
@@ -76,7 +76,7 @@ export function SDKRateLimitModal() {
   // Load profiles and auto-switch settings when modal opens
   useEffect(() => {
     if (isSDKModalOpen) {
-      loadClaudeProfiles();
+      loadOpenCodeProfiles();
       loadAutoSwitchSettings();
 
       // Pre-select the suggested profile if available
@@ -133,7 +133,7 @@ export function SDKRateLimitModal() {
   };
 
   const handleUpgrade = () => {
-    window.open(CLAUDE_UPGRADE_URL, '_blank');
+    window.open(OPENCODE_UPGRADE_URL, '_blank');
   };
 
   const handleAddProfile = async () => {
@@ -145,18 +145,18 @@ export function SDKRateLimitModal() {
       const profileName = newProfileName.trim();
       const profileSlug = profileName.toLowerCase().replace(/\s+/g, '-');
 
-      const result = await window.electronAPI.saveClaudeProfile({
+      const result = await window.electronAPI.saveOpenCodeProfile({
         id: `profile-${Date.now()}`,
         name: profileName,
         // Use a placeholder - the backend will resolve the actual path
-        configDir: `~/.claude-profiles/${profileSlug}`,
+        configDir: `~/.opencode-profiles/${profileSlug}`,
         isDefault: false,
         createdAt: new Date()
       });
 
       if (result.success && result.data) {
         // Reload profiles
-        loadClaudeProfiles();
+        loadOpenCodeProfiles();
         setNewProfileName('');
         // Close the modal
         hideSDKRateLimitModal();
@@ -191,7 +191,7 @@ export function SDKRateLimitModal() {
 
     try {
       // First, set the active profile
-      await window.electronAPI.setActiveClaudeProfile(selectedProfileId);
+      await window.electronAPI.setActiveOpenCodeProfile(selectedProfileId);
 
       // Then retry the operation
       const result = await window.electronAPI.retryWithProfile({
@@ -285,7 +285,7 @@ export function SDKRateLimitModal() {
             variant="default"
             size="sm"
             className="gap-2 w-full"
-            onClick={() => window.open(CLAUDE_UPGRADE_URL, '_blank')}
+            onClick={() => window.open(OPENCODE_UPGRADE_URL, '_blank')}
           >
             <Zap className="h-4 w-4" />
             {t('rateLimit.sdk.upgradeToProButton')}
@@ -321,7 +321,7 @@ export function SDKRateLimitModal() {
                   {suggestedProfile ? (
                     <>Recommended: <strong>{suggestedProfile.name}</strong> has more capacity available.</>
                   ) : (
-                    'Switch to another Claude account and retry the operation:'
+                    'Switch to another OpenCode account and retry the operation:'
                   )}
                 </p>
 
@@ -415,14 +415,14 @@ export function SDKRateLimitModal() {
               </>
             ) : (
               <p className="text-sm text-muted-foreground mb-3">
-                Add another Claude subscription to automatically switch when you hit rate limits.
+                Add another OpenCode subscription to automatically switch when you hit rate limits.
               </p>
             )}
 
             {/* Add new account section */}
             <div className={hasMultipleProfiles ? "mt-4 pt-3 border-t border-border/50" : ""}>
               <p className="text-xs text-muted-foreground mb-2">
-                {hasMultipleProfiles ? 'Add another account:' : 'Connect a Claude account:'}
+                {hasMultipleProfiles ? 'Add another account:' : 'Connect a OpenCode account:'}
               </p>
               <div className="flex items-center gap-2">
                 <Input
@@ -452,7 +452,7 @@ export function SDKRateLimitModal() {
                 </Button>
               </div>
               <p className="text-xs text-muted-foreground mt-2">
-                This will open Claude login to authenticate the new account.
+                This will open OpenCode login to authenticate the new account.
               </p>
             </div>
           </div>
@@ -463,7 +463,7 @@ export function SDKRateLimitModal() {
               Upgrade for more usage
             </h4>
             <p className="text-sm text-muted-foreground mb-3">
-              Upgrade your Claude subscription for higher usage limits.
+              Upgrade your OpenCode subscription for higher usage limits.
             </p>
             <Button
               variant="outline"

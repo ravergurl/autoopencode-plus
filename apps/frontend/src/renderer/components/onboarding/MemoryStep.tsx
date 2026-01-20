@@ -58,7 +58,7 @@ interface MemoryConfig {
  * - Embedding Provider selection (Ollama default)
  * - Provider-specific configuration
  *
- * Note: LLM provider is not configurable - Claude SDK is used throughout.
+ * Note: LLM provider is not configurable - OpenCode SDK is used throughout.
  */
 export function MemoryStep({ onNext, onBack }: MemoryStepProps) {
   const { t } = useTranslation('onboarding');
@@ -497,7 +497,7 @@ export function MemoryStep({ onNext, onBack }: MemoryStepProps) {
                         {t('memory.memoryInfo')}
                       </p>
                       <a
-                        href="https://docs.auto-claude.dev/memory"
+                        href="https://docs.AutoOpenCode.dev/memory"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 text-sm text-primary hover:text-primary/80 mt-2"

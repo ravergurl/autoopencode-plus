@@ -1,8 +1,8 @@
 """
-Auto Claude CLI Package
+AutoOpenCode CLI Package
 =======================
 
-Command-line interface for the Auto Claude autonomous coding framework.
+Command-line interface for the AutoOpenCode autonomous coding framework.
 
 This package provides a modular CLI structure:
 - main.py: Argument parsing and command routing

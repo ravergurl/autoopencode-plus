@@ -2,7 +2,7 @@
 Parallel Follow-up PR Reviewer
 ===============================
 
-PR follow-up reviewer using Claude Agent SDK subagents for parallel specialist analysis.
+PR follow-up reviewer using opencode Agent SDK subagents for parallel specialist analysis.
 
 The orchestrator analyzes incremental changes and delegates to specialized agents:
 - resolution-verifier: Verifies previous findings are addressed
@@ -27,7 +27,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ..models import FollowupReviewContext
 
-from claude_agent_sdk import AgentDefinition
+from opencode_agent_sdk import AgentDefinition
 
 try:
     from ...core.client import create_client
@@ -75,7 +75,7 @@ logger = logging.getLogger(__name__)
 DEBUG_MODE = os.environ.get("DEBUG", "").lower() in ("true", "1", "yes")
 
 # Directory for PR review worktrees (shared with initial reviewer)
-PR_WORKTREE_DIR = ".auto-claude/github/pr/worktrees"
+PR_WORKTREE_DIR = ".AutoOpenCode/github/pr/worktrees"
 
 # Severity mapping for AI responses
 _SEVERITY_MAPPING = {

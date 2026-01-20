@@ -2,7 +2,7 @@
 CLI Utilities
 ==============
 
-Shared utility functions for the Auto Claude CLI.
+Shared utility functions for the AutoOpenCode CLI.
 """
 
 import os
@@ -79,15 +79,15 @@ def setup_environment() -> Path:
     Set up the environment and return the script directory.
 
     Returns:
-        Path to the auto-claude directory
+        Path to the AutoOpenCode directory
     """
-    # Add auto-claude directory to path for imports
+    # Add AutoOpenCode directory to path for imports
     script_dir = Path(__file__).parent.parent.resolve()
     sys.path.insert(0, str(script_dir))
 
-    # Load .env file - check both auto-claude/ and dev/auto-claude/ locations
+    # Load .env file - check both AutoOpenCode/ and dev/AutoOpenCode/ locations
     env_file = script_dir / ".env"
-    dev_env_file = script_dir.parent / "dev" / "auto-claude" / ".env"
+    dev_env_file = script_dir.parent / "dev" / "AutoOpenCode" / ".env"
     if env_file.exists():
         load_dotenv(env_file)
     elif dev_env_file.exists():
@@ -124,11 +124,11 @@ def find_spec(project_dir: Path, spec_identifier: str) -> Path | None:
                     return spec_folder
 
     # Check worktree specs (for merge-preview, merge, review, discard operations)
-    worktree_base = project_dir / ".auto-claude" / "worktrees" / "tasks"
+    worktree_base = project_dir / ".AutoOpenCode" / "worktrees" / "tasks"
     if worktree_base.exists():
         # Try exact match in worktree
         worktree_spec = (
-            worktree_base / spec_identifier / ".auto-claude" / "specs" / spec_identifier
+            worktree_base / spec_identifier / ".AutoOpenCode" / "specs" / spec_identifier
         )
         if worktree_spec.exists() and (worktree_spec / "spec.md").exists():
             return worktree_spec
@@ -139,7 +139,7 @@ def find_spec(project_dir: Path, spec_identifier: str) -> Path | None:
                 spec_identifier + "-"
             ):
                 spec_in_worktree = (
-                    worktree_dir / ".auto-claude" / "specs" / worktree_dir.name
+                    worktree_dir / ".AutoOpenCode" / "specs" / worktree_dir.name
                 )
                 if (
                     spec_in_worktree.exists()
@@ -165,10 +165,10 @@ def validate_environment(spec_dir: Path) -> bool:
     # Check for OAuth token (API keys are not supported)
     if not get_auth_token():
         print("Error: No OAuth token found")
-        print("\nAuto Claude requires Claude Code OAuth authentication.")
+        print("\nAutoOpenCode requires OpenCode CLI OAuth authentication.")
         print("Direct API keys (ANTHROPIC_API_KEY) are not supported.")
         print("\nTo authenticate, run:")
-        print("  claude setup-token")
+        print("  opencode setup-token")
         valid = False
     else:
         # Show which auth source is being used
@@ -193,7 +193,7 @@ def validate_environment(spec_dir: Path) -> bool:
         # Show Linear project status if initialized
         project_dir = (
             spec_dir.parent.parent
-        )  # auto-claude/specs/001-name -> project root
+        )  # AutoOpenCode/specs/001-name -> project root
         linear_manager = LinearManager(spec_dir, project_dir)
         if linear_manager.is_initialized:
             summary = linear_manager.get_progress_summary()
@@ -266,8 +266,8 @@ def find_specs_dir(project_dir: Path) -> Path:
     """
     Find the specs directory for a project.
 
-    Returns the '.auto-claude/specs' directory path.
-    The directory is guaranteed to exist (get_specs_dir calls init_auto_claude_dir).
+    Returns the '.AutoOpenCode/specs' directory path.
+    The directory is guaranteed to exist (get_specs_dir calls init_auto_opencode_dir).
 
     Args:
         project_dir: Project root directory

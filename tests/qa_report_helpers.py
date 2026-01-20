@@ -6,7 +6,7 @@ QA Report Test Helpers
 Shared mocking setup and utilities for qa/report.py tests.
 
 This module provides the mock setup required to test the qa/report.py module
-without importing the Claude SDK which is not available in the test environment.
+without importing the OpenCode SDK which is not available in the test environment.
 """
 
 import sys
@@ -15,13 +15,13 @@ from typing import Any, Dict, List
 from unittest.mock import MagicMock
 
 # =============================================================================
-# MOCK SETUP - Must happen before ANY imports from auto-claude
+# MOCK SETUP - Must happen before ANY imports from AutoOpenCode
 # =============================================================================
 
 # Store original modules for cleanup
 _original_modules: Dict[str, Any] = {}
 _mocked_module_names: List[str] = [
-    'claude_agent_sdk',
+    'opencode_agent_sdk',
     'ui',
     'progress',
     'task_logger',
@@ -33,7 +33,7 @@ _mocked_module_names: List[str] = [
 def setup_qa_report_mocks() -> None:
     """Set up all required mocks for qa/report.py testing.
 
-    This function must be called before importing any auto-claude modules.
+    This function must be called before importing any AutoOpenCode modules.
     """
     global _original_modules
 
@@ -42,12 +42,12 @@ def setup_qa_report_mocks() -> None:
         if name in sys.modules:
             _original_modules[name] = sys.modules[name]
 
-    # Mock claude_agent_sdk FIRST (before any other imports)
+    # Mock opencode_agent_sdk FIRST (before any other imports)
     mock_sdk = MagicMock()
-    mock_sdk.ClaudeSDKClient = MagicMock()
-    mock_sdk.ClaudeAgentOptions = MagicMock()
-    mock_sdk.ClaudeCodeOptions = MagicMock()
-    sys.modules['claude_agent_sdk'] = mock_sdk
+    mock_sdk.OpenCodeSDKClient = MagicMock()
+    mock_sdk.OpenCodeAgentOptions = MagicMock()
+    mock_sdk.OpenCodeCodeOptions = MagicMock()
+    sys.modules['opencode_agent_sdk'] = mock_sdk
 
     # Mock UI module (used by progress)
     mock_ui = MagicMock()
@@ -100,7 +100,7 @@ def setup_qa_report_mocks() -> None:
     mock_client.create_client = MagicMock()
     sys.modules['client'] = mock_client
 
-    # Add auto-claude path for imports
+    # Add AutoOpenCode path for imports
     sys.path.insert(0, str(Path(__file__).parent.parent / "Apps" / "backend"))
 
 

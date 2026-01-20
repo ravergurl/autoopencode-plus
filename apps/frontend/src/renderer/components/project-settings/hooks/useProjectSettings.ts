@@ -38,8 +38,8 @@ export interface UseProjectSettingsReturn {
   updateEnvConfig: (updates: Partial<ProjectEnvConfig>) => Promise<void>;
 
   // Password visibility toggles
-  showClaudeToken: boolean;
-  setShowClaudeToken: React.Dispatch<React.SetStateAction<boolean>>;
+  showOpenCodeToken: boolean;
+  setShowOpenCodeToken: React.Dispatch<React.SetStateAction<boolean>>;
   showLinearKey: boolean;
   setShowLinearKey: React.Dispatch<React.SetStateAction<boolean>>;
   showOpenAIKey: boolean;
@@ -61,10 +61,10 @@ export interface UseProjectSettingsReturn {
   gitLabConnectionStatus: GitLabSyncStatus | null;
   isCheckingGitLab: boolean;
 
-  // Claude auth state
-  isCheckingClaudeAuth: boolean;
-  claudeAuthStatus: 'checking' | 'authenticated' | 'not_authenticated' | 'error';
-  setClaudeAuthStatus: React.Dispatch<React.SetStateAction<'checking' | 'authenticated' | 'not_authenticated' | 'error'>>;
+  // OpenCode auth state
+  isCheckingOpenCodeAuth: boolean;
+  opencodeAuthStatus: 'checking' | 'authenticated' | 'not_authenticated' | 'error';
+  setOpenCodeAuthStatus: React.Dispatch<React.SetStateAction<'checking' | 'authenticated' | 'not_authenticated' | 'error'>>;
 
   // Linear state
   showLinearImportModal: boolean;
@@ -75,7 +75,7 @@ export interface UseProjectSettingsReturn {
   // Actions
   handleInitialize: () => Promise<void>;
   handleSaveEnv: () => Promise<void>;
-  handleClaudeSetup: () => Promise<void>;
+  handleOpenCodeSetup: () => Promise<void>;
   handleSave: (onClose: () => void) => Promise<void>;
 }
 
@@ -97,13 +97,13 @@ export function useProjectSettings(
   const [isSavingEnv, setIsSavingEnv] = useState(false);
 
   // Password visibility toggles
-  const [showClaudeToken, setShowClaudeToken] = useState(false);
+  const [showOpenCodeToken, setShowOpenCodeToken] = useState(false);
   const [showLinearKey, setShowLinearKey] = useState(false);
   const [showOpenAIKey, setShowOpenAIKey] = useState(false);
 
   // Collapsible sections
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
-    claude: true,
+    opencode: true,
     linear: false,
     github: false,
     graphiti: false
@@ -119,9 +119,9 @@ export function useProjectSettings(
   const [gitLabConnectionStatus, setGitLabConnectionStatus] = useState<GitLabSyncStatus | null>(null);
   const [isCheckingGitLab, setIsCheckingGitLab] = useState(false);
 
-  // Claude auth state
-  const [isCheckingClaudeAuth, setIsCheckingClaudeAuth] = useState(false);
-  const [claudeAuthStatus, setClaudeAuthStatus] = useState<'checking' | 'authenticated' | 'not_authenticated' | 'error'>('checking');
+  // OpenCode auth state
+  const [isCheckingOpenCodeAuth, setIsCheckingOpenCodeAuth] = useState(false);
+  const [opencodeAuthStatus, setOpenCodeAuthStatus] = useState<'checking' | 'authenticated' | 'not_authenticated' | 'error'>('checking');
 
   // Linear import state
   const [showLinearImportModal, setShowLinearImportModal] = useState(false);
@@ -169,22 +169,22 @@ export function useProjectSettings(
     loadEnvConfig();
   }, [open, project.id, project.autoBuildPath]);
 
-  // Check Claude authentication status
+  // Check OpenCode authentication status
   useEffect(() => {
     const checkAuth = async () => {
       if (open && project.autoBuildPath) {
-        setIsCheckingClaudeAuth(true);
+        setIsCheckingOpenCodeAuth(true);
         try {
-          const result = await window.electronAPI.checkClaudeAuth(project.id);
+          const result = await window.electronAPI.checkOpenCodeAuth(project.id);
           if (result.success && result.data) {
-            setClaudeAuthStatus(result.data.authenticated ? 'authenticated' : 'not_authenticated');
+            setOpenCodeAuthStatus(result.data.authenticated ? 'authenticated' : 'not_authenticated');
           } else {
-            setClaudeAuthStatus('error');
+            setOpenCodeAuthStatus('error');
           }
         } catch {
-          setClaudeAuthStatus('error');
+          setOpenCodeAuthStatus('error');
         } finally {
-          setIsCheckingClaudeAuth(false);
+          setIsCheckingOpenCodeAuth(false);
         }
       }
     };
@@ -315,21 +315,21 @@ export function useProjectSettings(
     }
   };
 
-  const handleClaudeSetup = async () => {
-    setIsCheckingClaudeAuth(true);
+  const handleOpenCodeSetup = async () => {
+    setIsCheckingOpenCodeAuth(true);
     try {
-      const result = await window.electronAPI.invokeClaudeSetup(project.id);
+      const result = await window.electronAPI.invokeOpenCodeSetup(project.id);
       if (result.success && result.data?.authenticated) {
-        setClaudeAuthStatus('authenticated');
+        setOpenCodeAuthStatus('authenticated');
         const envResult = await window.electronAPI.getProjectEnv(project.id);
         if (envResult.success && envResult.data) {
           setEnvConfig(envResult.data);
         }
       }
     } catch {
-      setClaudeAuthStatus('error');
+      setOpenCodeAuthStatus('error');
     } finally {
-      setIsCheckingClaudeAuth(false);
+      setIsCheckingOpenCodeAuth(false);
     }
   };
 
@@ -395,8 +395,8 @@ export function useProjectSettings(
     setEnvError,
     isSavingEnv,
     updateEnvConfig,
-    showClaudeToken,
-    setShowClaudeToken,
+    showOpenCodeToken,
+    setShowOpenCodeToken,
     showLinearKey,
     setShowLinearKey,
     showOpenAIKey,
@@ -411,16 +411,16 @@ export function useProjectSettings(
     setShowGitLabToken,
     gitLabConnectionStatus,
     isCheckingGitLab,
-    isCheckingClaudeAuth,
-    claudeAuthStatus,
-    setClaudeAuthStatus,
+    isCheckingOpenCodeAuth,
+    opencodeAuthStatus,
+    setOpenCodeAuthStatus,
     showLinearImportModal,
     setShowLinearImportModal,
     linearConnectionStatus,
     isCheckingLinear,
     handleInitialize,
     handleSaveEnv,
-    handleClaudeSetup,
+    handleOpenCodeSetup,
     handleSave
   };
 }

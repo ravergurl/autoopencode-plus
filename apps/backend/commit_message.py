@@ -2,7 +2,7 @@
 Commit Message Generator
 ========================
 
-Generates high-quality commit messages using Claude Haiku.
+Generates high-quality commit messages using opencode Haiku.
 
 Features:
 - Conventional commits format (feat/fix/refactor/etc)
@@ -141,7 +141,7 @@ def _build_prompt(
     diff_summary: str,
     files_changed: list[str],
 ) -> str:
-    """Build the prompt for Claude."""
+    """Build the prompt for opencode."""
     commit_type = CATEGORY_TO_COMMIT_TYPE.get(
         spec_context.get("category", "").lower(), "chore"
     )
@@ -186,21 +186,21 @@ Fixes #N (if applicable)"""
     return prompt
 
 
-async def _call_claude(prompt: str) -> str:
-    """Call Claude for commit message generation.
+async def _call_opencode(prompt: str) -> str:
+    """Call opencode for commit message generation.
 
     Reads model/thinking settings from environment variables:
-    - UTILITY_MODEL_ID: Full model ID (e.g., "claude-haiku-4-5-20251001")
+    - UTILITY_MODEL_ID: Full model ID (e.g., "opencode-haiku-4-5-20251001")
     - UTILITY_THINKING_BUDGET: Thinking budget tokens (e.g., "1024")
     """
-    from core.auth import ensure_claude_code_oauth_token, get_auth_token
+    from core.auth import ensure_OPENCODE_AUTH_TOKEN, get_auth_token
     from core.model_config import get_utility_model_config
 
     if not get_auth_token():
         logger.warning("No authentication token found")
         return ""
 
-    ensure_claude_code_oauth_token()
+    ensure_OPENCODE_AUTH_TOKEN()
 
     try:
         from core.simple_client import create_simple_client
@@ -240,7 +240,7 @@ async def _call_claude(prompt: str) -> str:
             return response_text.strip()
 
     except Exception as e:
-        logger.error(f"Claude SDK call failed: {e}")
+        logger.error(f"opencode SDK call failed: {e}")
         print(f"    [WARN] Commit message generation failed: {e}", file=sys.stderr)
         return ""
 
@@ -266,10 +266,10 @@ def generate_commit_message_sync(
         Generated commit message or fallback message
     """
     # Find spec directory
-    spec_dir = project_dir / ".auto-claude" / "specs" / spec_name
+    spec_dir = project_dir / ".AutoOpenCode" / "specs" / spec_name
     if not spec_dir.exists():
         # Try alternative location
-        spec_dir = project_dir / "auto-claude" / "specs" / spec_name
+        spec_dir = project_dir / "AutoOpenCode" / "specs" / spec_name
 
     # Get context from spec files
     spec_context = _get_spec_context(spec_dir) if spec_dir.exists() else {}
@@ -285,7 +285,7 @@ def generate_commit_message_sync(
         files_changed or [],
     )
 
-    # Call Claude
+    # Call opencode
     try:
         # Check if we're already in an async context
         try:
@@ -299,9 +299,9 @@ def generate_commit_message_sync(
             import concurrent.futures
 
             with concurrent.futures.ThreadPoolExecutor() as pool:
-                result = pool.submit(lambda: asyncio.run(_call_claude(prompt))).result()
+                result = pool.submit(lambda: asyncio.run(_call_opencode(prompt))).result()
         else:
-            result = asyncio.run(_call_claude(prompt))
+            result = asyncio.run(_call_opencode(prompt))
 
         if result:
             return result
@@ -343,9 +343,9 @@ async def generate_commit_message(
         Generated commit message or fallback message
     """
     # Find spec directory
-    spec_dir = project_dir / ".auto-claude" / "specs" / spec_name
+    spec_dir = project_dir / ".AutoOpenCode" / "specs" / spec_name
     if not spec_dir.exists():
-        spec_dir = project_dir / "auto-claude" / "specs" / spec_name
+        spec_dir = project_dir / "AutoOpenCode" / "specs" / spec_name
 
     # Get context from spec files
     spec_context = _get_spec_context(spec_dir) if spec_dir.exists() else {}
@@ -361,9 +361,9 @@ async def generate_commit_message(
         files_changed or [],
     )
 
-    # Call Claude
+    # Call opencode
     try:
-        result = await _call_claude(prompt)
+        result = await _call_opencode(prompt)
         if result:
             return result
     except Exception as e:

@@ -41,7 +41,7 @@ from bot_detection import BotDetector
 @pytest.fixture
 def temp_github_dir(tmp_path):
     """Create a temporary GitHub directory structure."""
-    github_dir = tmp_path / ".auto-claude" / "github"
+    github_dir = tmp_path / ".AutoOpenCode" / "github"
     pr_dir = github_dir / "pr"
     pr_dir.mkdir(parents=True)
     return github_dir
@@ -53,7 +53,7 @@ def mock_github_config():
     return GitHubRunnerConfig(
         repo="test-owner/test-repo",
         token="ghp_test_token_12345",
-        model="claude-sonnet-4-5-20250929",
+        model="opencode-sonnet-4-5-20250929",
         thinking_level="medium",
     )
 
@@ -249,7 +249,7 @@ class TestBotDetectionE2E:
         state_dir = tmp_path / "github"
         state_dir.mkdir(parents=True)
 
-        with patch.object(BotDetector, "_get_bot_username", return_value="auto-claude[bot]"):
+        with patch.object(BotDetector, "_get_bot_username", return_value="AutoOpenCode[bot]"):
             detector = BotDetector(
                 state_dir=state_dir,
                 bot_token="ghp_bot_token",
@@ -293,8 +293,8 @@ class TestBotDetectionE2E:
         assert should_skip is False  # New commit allows review
 
         # Scenario 4: Bot-authored PR
-        bot_pr = {"author": {"login": "auto-claude[bot]"}}
-        bot_commits = [{"author": {"login": "auto-claude[bot]"}, "oid": "bot_commit"}]
+        bot_pr = {"author": {"login": "AutoOpenCode[bot]"}}
+        bot_commits = [{"author": {"login": "AutoOpenCode[bot]"}, "oid": "bot_commit"}]
 
         should_skip, reason = detector.should_skip_pr_review(
             pr_number=200,

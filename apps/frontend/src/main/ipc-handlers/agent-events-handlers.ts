@@ -125,12 +125,12 @@ export function registerAgenteventsHandlers(
 
   // Handle SDK rate limit events from agent manager
   agentManager.on("sdk-rate-limit", (rateLimitInfo: SDKRateLimitInfo) => {
-    safeSendToRenderer(getMainWindow, IPC_CHANNELS.CLAUDE_SDK_RATE_LIMIT, rateLimitInfo);
+    safeSendToRenderer(getMainWindow, IPC_CHANNELS.OPENCODE_SDK_RATE_LIMIT, rateLimitInfo);
   });
 
   // Handle SDK rate limit events from title generator
   titleGenerator.on("sdk-rate-limit", (rateLimitInfo: SDKRateLimitInfo) => {
-    safeSendToRenderer(getMainWindow, IPC_CHANNELS.CLAUDE_SDK_RATE_LIMIT, rateLimitInfo);
+    safeSendToRenderer(getMainWindow, IPC_CHANNELS.OPENCODE_SDK_RATE_LIMIT, rateLimitInfo);
   });
 
   agentManager.on("exit", (taskId: string, code: number | null, processType: ProcessType) => {

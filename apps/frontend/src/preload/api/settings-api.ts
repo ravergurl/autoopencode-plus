@@ -18,7 +18,7 @@ export interface SettingsAPI {
     python: ToolDetectionResult;
     git: ToolDetectionResult;
     gh: ToolDetectionResult;
-    claude: ToolDetectionResult;
+    opencode: ToolDetectionResult;
   }>>;
 
   // App Info
@@ -26,7 +26,7 @@ export interface SettingsAPI {
 
   // Auto-Build Source Environment
   getSourceEnv: () => Promise<IPCResult<SourceEnvConfig>>;
-  updateSourceEnv: (config: { claudeOAuthToken?: string }) => Promise<IPCResult>;
+  updateSourceEnv: (config: { opencodeOAuthToken?: string }) => Promise<IPCResult>;
   checkSourceToken: () => Promise<IPCResult<SourceEnvCheckResult>>;
 
   // Sentry error reporting
@@ -48,7 +48,7 @@ export const createSettingsAPI = (): SettingsAPI => ({
     python: ToolDetectionResult;
     git: ToolDetectionResult;
     gh: ToolDetectionResult;
-    claude: ToolDetectionResult;
+    opencode: ToolDetectionResult;
   }>> =>
     ipcRenderer.invoke(IPC_CHANNELS.SETTINGS_GET_CLI_TOOLS_INFO),
 
@@ -60,7 +60,7 @@ export const createSettingsAPI = (): SettingsAPI => ({
   getSourceEnv: (): Promise<IPCResult<SourceEnvConfig>> =>
     ipcRenderer.invoke(IPC_CHANNELS.AUTOBUILD_SOURCE_ENV_GET),
 
-  updateSourceEnv: (config: { claudeOAuthToken?: string }): Promise<IPCResult> =>
+  updateSourceEnv: (config: { opencodeOAuthToken?: string }): Promise<IPCResult> =>
     ipcRenderer.invoke(IPC_CHANNELS.AUTOBUILD_SOURCE_ENV_UPDATE, config),
 
   checkSourceToken: (): Promise<IPCResult<SourceEnvCheckResult>> =>

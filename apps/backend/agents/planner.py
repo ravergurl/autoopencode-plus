@@ -56,7 +56,7 @@ async def run_followup_planner(
     Args:
         project_dir: Root directory for the project
         spec_dir: Directory containing the completed spec
-        model: Claude model to use
+        model: opencode model to use
         verbose: Whether to show detailed output
 
     Returns:
@@ -151,7 +151,7 @@ async def run_followup_planner(
                     f"Total subtasks: {len(all_subtasks)}",
                     "",
                     muted("Next steps:"),
-                    f"  Run: {highlight(f'python auto-claude/run.py --spec {spec_dir.name}')}",
+                    f"  Run: {highlight(f'python AutoOpenCode/run.py --spec {spec_dir.name}')}",
                 ]
                 print(box(content, width=70, style="heavy"))
                 print()

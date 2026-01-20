@@ -72,8 +72,8 @@ export interface TestConnectionResult {
  * Model information from /v1/models endpoint
  */
 export interface ModelInfo {
-  id: string; // Model ID (e.g., "claude-sonnet-4-5-20250929")
-  display_name: string; // Human-readable name (e.g., "Claude Sonnet 4")
+  id: string; // Model ID (e.g., "opencode-sonnet-4-5-20250929")
+  display_name: string; // Human-readable name (e.g., "OpenCode Sonnet 4")
 }
 
 /**

@@ -65,7 +65,7 @@ Use when:
 - Commit messages reference the AI's feedback (e.g., "Fixed typo per Gemini review")
 
 **CRITICAL: Do NOT use FALSE_POSITIVE when an issue was valid but has been fixed!**
-- If Gemini said "typo: CLADE should be CLAUDE" and a later commit fixed it → ADDRESSED (not false_positive)
+- If Gemini said "typo: CLADE should be opencode" and a later commit fixed it → ADDRESSED (not false_positive)
 - The AI was RIGHT when it made the comment - the fix came later
 
 ### FALSE_POSITIVE
@@ -92,8 +92,8 @@ AI tools comment at specific points in time. The code you see now may be DIFFERE
 4. **Compare states** - Did the issue exist when the AI commented, but get fixed later?
 
 **Common Mistake to Avoid:**
-- You see: Code currently shows `CLAUDE_CLI_PATH` (correct)
-- AI comment says: "Typo: CLADE_CLI_PATH should be CLAUDE_CLI_PATH"
+- You see: Code currently shows `opencode_CLI_PATH` (correct)
+- AI comment says: "Typo: CLADE_CLI_PATH should be opencode_CLI_PATH"
 - WRONG conclusion: "The AI is wrong, there's no typo" → FALSE_POSITIVE
 - CORRECT conclusion: "The typo existed when AI commented, then was fixed" → ADDRESSED
 
@@ -167,7 +167,7 @@ Return a JSON array with your triage verdict for each AI comment:
   {
     "comment_id": 12345682,
     "tool_name": "Gemini Code Assist",
-    "original_summary": "Typo: CLADE_CLI_PATH should be CLAUDE_CLI_PATH",
+    "original_summary": "Typo: CLADE_CLI_PATH should be opencode_CLI_PATH",
     "verdict": "addressed",
     "reasoning": "Gemini correctly identified a typo in the initial commit (c933e36f). The contributor fixed this in commit 6b1d3d3 just 7 minutes later. The issue was real and is now resolved.",
     "response_comment": "Good catch! This typo was fixed in commit 6b1d3d3. Thanks for flagging it."

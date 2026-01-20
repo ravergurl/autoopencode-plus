@@ -1,6 +1,6 @@
-# Auto Claude UI - Frontend
+# AutoOpenCode UI - Frontend
 
-A modern Electron + React desktop application for the Auto Claude autonomous coding framework.
+A modern Electron + React desktop application for the AutoOpenCode autonomous coding framework.
 
 ## Prerequisites
 
@@ -76,7 +76,7 @@ src/
 ├── main/                    # Electron main process
 │   ├── agent/               # Agent management
 │   ├── changelog/           # Changelog generation
-│   ├── claude-profile/      # Claude profile management
+│   ├── opencode-profile/      # OpenCode profile management
 │   ├── insights/            # Code analysis
 │   ├── ipc-handlers/        # IPC communication handlers
 │   ├── terminal/            # PTY and terminal management
@@ -96,7 +96,7 @@ src/
 │   │   ├── insights/        # Code analysis
 │   │   ├── changelog/       # Release management
 │   │   ├── github/          # GitHub integration
-│   │   ├── agents/          # Claude profile management
+│   │   ├── agents/          # OpenCode profile management
 │   │   ├── worktrees/       # Git worktree management
 │   │   └── onboarding/      # First-time setup wizard
 │   │

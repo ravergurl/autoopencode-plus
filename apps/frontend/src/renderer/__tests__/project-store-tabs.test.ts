@@ -13,7 +13,7 @@ import type { Project, ProjectSettings } from '../../shared/types';
 // Helper to create test projects
 function createTestProject(overrides: Partial<Project> = {}): Project {
   const defaultSettings: ProjectSettings = {
-    model: 'claude-3-opus',
+    model: 'opencode-3-opus',
     memoryBackend: 'graphiti',
     linearSync: false,
     notifications: {
@@ -29,7 +29,7 @@ function createTestProject(overrides: Partial<Project> = {}): Project {
     id: `project-${Date.now()}-${Math.random().toString(36).substring(7)}`,
     name: 'Test Project',
     path: '/path/to/test-project',
-    autoBuildPath: '.auto-claude',
+    autoBuildPath: '.AutoOpenCode',
     settings: defaultSettings,
     createdAt: new Date(),
     updatedAt: new Date(),

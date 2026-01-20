@@ -38,7 +38,7 @@ export function getTitleMaxWidthClass(terminalCount: number): string {
 export const STATUS_COLORS: Record<TerminalStatus, string> = {
   idle: 'bg-warning',
   running: 'bg-success',
-  'claude-active': 'bg-primary',
+  'opencode-active': 'bg-primary',
   exited: 'bg-destructive',
 };
 

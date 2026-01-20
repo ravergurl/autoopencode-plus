@@ -55,12 +55,12 @@ Thumbs.db
 # Git worktrees (used by parallel mode)
 .worktrees/
 
-# Claude Code settings (project-specific)
-.claude_settings.json
+# OpenCode CLI settings (project-specific)
+.opencode_settings.json
 .auto-build-security.json
 
 # Tests (development only)
 tests/
 
-# Auto Claude data directory
-.auto-claude/
+# AutoOpenCode data directory
+.AutoOpenCode/

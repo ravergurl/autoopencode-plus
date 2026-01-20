@@ -13,13 +13,13 @@ from typing import Literal, TypedDict
 
 # Model shorthand to full model ID mapping
 MODEL_ID_MAP: dict[str, str] = {
-    "opus": "claude-opus-4-5-20251101",
-    "sonnet": "claude-sonnet-4-5-20250929",
-    "haiku": "claude-haiku-4-5-20251001",
+    "opus": "opencode-opus-4-5-20251101",
+    "sonnet": "opencode-sonnet-4-5-20250929",
+    "haiku": "opencode-haiku-4-5-20251001",
 }
 
 # Thinking level to budget tokens mapping (None = no extended thinking)
-# Values must match auto-claude-ui/src/shared/constants/models.ts THINKING_BUDGET_MAP
+# Values must match AutoOpenCode-ui/src/shared/constants/models.ts THINKING_BUDGET_MAP
 THINKING_BUDGET_MAP: dict[str, int | None] = {
     "none": None,
     "low": 1024,
@@ -104,7 +104,7 @@ def resolve_model_id(model: str) -> str:
         model: Model shorthand or full ID
 
     Returns:
-        Full Claude model ID
+        Full opencode model ID
     """
     # Check for environment variable override (from API Profile custom model mappings)
     if model in MODEL_ID_MAP:

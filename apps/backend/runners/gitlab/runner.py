@@ -87,8 +87,8 @@ def get_config(args) -> GitLabRunnerConfig:
                     break
 
     if not project:
-        # Try to detect from .auto-claude/gitlab/config.json
-        config_path = Path(args.project_dir) / ".auto-claude" / "gitlab" / "config.json"
+        # Try to detect from .AutoOpenCode/gitlab/config.json
+        config_path = Path(args.project_dir) / ".AutoOpenCode" / "gitlab" / "config.json"
         if config_path.exists():
             try:
                 with open(config_path, encoding="utf-8") as f:
@@ -270,7 +270,7 @@ def main():
     parser.add_argument(
         "--model",
         type=str,
-        default="claude-sonnet-4-5-20250929",
+        default="opencode-sonnet-4-5-20250929",
         help="AI model to use",
     )
     parser.add_argument(

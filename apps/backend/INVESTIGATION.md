@@ -2,40 +2,40 @@
 
 ## Issue Summary
 
-Auto-Claude users are experiencing API 401 errors ("Invalid bearer token") because the Python backend is passing encrypted tokens (with `enc:` prefix) directly to the Claude Agent SDK without decryption. Standalone Claude Code terminals work correctly because they decrypt these tokens before use.
+AutoOpenCode users are experiencing API 401 errors ("Invalid bearer token") because the Python backend is passing encrypted tokens (with `enc:` prefix) directly to the opencode Agent SDK without decryption. Standalone OpenCode CLI terminals work correctly because they decrypt these tokens before use.
 
-**Key insight from user thehaffk:** "python cant unencrypt claude token and it launches session with CLAUDE_CODE_OAUTH_TOKEN=enc:djEwtxMGISt3tQ..."
+**Key insight from user thehaffk:** "python cant unencrypt opencode token and it launches session with OPENCODE_AUTH_TOKEN=enc:djEwtxMGISt3tQ..."
 
 ## Token Storage Format
 
 ### Encrypted Token Format
 
-Claude Code CLI stores OAuth tokens in an encrypted format with the prefix `enc:`:
+OpenCode CLI CLI stores OAuth tokens in an encrypted format with the prefix `enc:`:
 
 ```text
 enc:djEwtxMGISt3tQ...
 ```
 
 This format is used when tokens are stored in:
-- **macOS**: Keychain (service: "Claude Code-credentials")
+- **macOS**: Keychain (service: "OpenCode CLI-credentials")
 - **Linux**: Secret Service API (DBus, via secretstorage library)
 - **Windows**: Credential Manager / .credentials.json files
 
 ### Decrypted Token Format
 
-Valid Claude OAuth tokens have the format:
+Valid opencode OAuth tokens have the format:
 ```text
 sk-ant-oat01-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 ```
 
 ## Current Token Flow (BROKEN)
 
-1. **Token Storage**: Claude Code CLI stores encrypted token with `enc:` prefix in system keychain
+1. **Token Storage**: OpenCode CLI CLI stores encrypted token with `enc:` prefix in system keychain
 2. **Token Retrieval**: `apps/backend/core/auth.py::get_auth_token()` retrieves token from:
-   - Environment variable `CLAUDE_CODE_OAUTH_TOKEN`
+   - Environment variable `OPENCODE_AUTH_TOKEN`
    - OR system keychain via `get_token_from_keychain()`
 3. **❌ NO DECRYPTION**: Token is returned as-is with `enc:` prefix intact
-4. **SDK Initialization**: Encrypted token passed to Claude Agent SDK
+4. **SDK Initialization**: Encrypted token passed to opencode Agent SDK
 5. **API Call Fails**: SDK sends encrypted token to API → 401 error
 
 ### Proof of Broken Flow
@@ -43,7 +43,7 @@ sk-ant-oat01-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 Test in `apps/backend`:
 ```python
 import os
-os.environ['CLAUDE_CODE_OAUTH_TOKEN'] = 'enc:test123'
+os.environ['OPENCODE_AUTH_TOKEN'] = 'enc:test123'
 
 from core.auth import get_auth_token
 token = get_auth_token()
@@ -51,7 +51,7 @@ print(f"Token: {token}")  # Output: "enc:test123"
 print(f"Encrypted: {token.startswith('enc:')}")  # Output: True
 ```
 
-## How Standalone Claude Code CLI Handles Tokens
+## How Standalone OpenCode CLI CLI Handles Tokens
 
 ### Current Understanding
 
@@ -61,25 +61,25 @@ print(f"Encrypted: {token.startswith('enc:')}")  # Output: True
 
 ### Missing Documentation
 
-Web search for "Claude Code CLI encrypted token enc: prefix decryption" found:
+Web search for "OpenCode CLI CLI encrypted token enc: prefix decryption" found:
 - Token storage formats (JSON with accessToken, refreshToken, expiresAt)
 - Security issues (tokens exposed in debug logs before v2.1.0)
 - Keychain access patterns for macOS/Linux/Windows
 
-**❌ NOT FOUND**: Specific documentation on how Claude Code CLI decrypts `enc:` tokens
+**❌ NOT FOUND**: Specific documentation on how OpenCode CLI CLI decrypts `enc:` tokens
 
 Sources:
-- [Claude Code CLI over SSH on macOS: Fixing Keychain Access](https://phoenixtrap.com/2025/10/26/claude-code-cli-over-ssh-on-macos-fixing-keychain-access/)
-- [Identity and Access Management - Claude Code Docs](https://code.claude.com/docs/en/iam)
-- [Claude Code sessions should be encrypted | yoav.blog](https://yoav.blog/2026/01/09/claude-code-sessions-should-be-encrypted/)
+- [OpenCode CLI CLI over SSH on macOS: Fixing Keychain Access](https://phoenixtrap.com/2025/10/26/opencode-cli-over-ssh-on-macos-fixing-keychain-access/)
+- [Identity and Access Management - OpenCode CLI Docs](https://code.opencode.com/docs/en/iam)
+- [OpenCode CLI sessions should be encrypted | yoav.blog](https://yoav.blog/2026/01/09/opencode-sessions-should-be-encrypted/)
 
 ## Decryption Approach Options
 
-### Option 1: Claude Agent SDK Built-in Decryption
+### Option 1: opencode Agent SDK Built-in Decryption
 
 **Status**: NEEDS VERIFICATION
 
-The Claude Agent SDK (`claude-agent-sdk>=0.1.19`) may handle decryption internally if:
+The opencode Agent SDK (`opencode-agent-sdk>=0.1.19`) may handle decryption internally if:
 - Token is passed to SDK still encrypted
 - SDK detects `enc:` prefix
 - SDK has access to system keyring for decryption
@@ -107,7 +107,7 @@ def get_auth_token() -> str | None:
 
 def decrypt_token(encrypted_token: str) -> str:
     """
-    Decrypt Claude Code encrypted token.
+    Decrypt OpenCode CLI encrypted token.
 
     Args:
         encrypted_token: Token with 'enc:' prefix
@@ -120,28 +120,28 @@ def decrypt_token(encrypted_token: str) -> str:
 
     # TODO: Implement decryption logic
     # Questions to answer:
-    # 1. What encryption algorithm does Claude Code use?
+    # 1. What encryption algorithm does OpenCode CLI use?
     # 2. Where is the decryption key stored?
     # 3. Is the decryption key platform-specific (per-user)?
-    # 4. Can we reuse Claude Code's decryption mechanism?
+    # 4. Can we reuse OpenCode CLI's decryption mechanism?
 
     raise NotImplementedError("Token decryption not yet implemented")
 ```
 
-### Option 3: Call Claude Code CLI for Decryption
+### Option 3: Call OpenCode CLI CLI for Decryption
 
-**Approach**: Use the Claude Code CLI binary to decrypt tokens
+**Approach**: Use the OpenCode CLI CLI binary to decrypt tokens
 
 ```python
 def decrypt_token(encrypted_token: str) -> str:
-    """Decrypt token by invoking Claude Code CLI."""
-    # Find claude binary
-    claude_path = shutil.which("claude") or "~/.local/bin/claude"
+    """Decrypt token by invoking OpenCode CLI CLI."""
+    # Find opencode binary
+    opencode_path = shutil.which("opencode") or "~/.local/bin/opencode"
 
     # Use CLI command to get decrypted token
     # (if such a command exists - needs research)
     result = subprocess.run(
-        [claude_path, "auth", "decrypt", encrypted_token],
+        [opencode_path, "auth", "decrypt", encrypted_token],
         capture_output=True,
         text=True
     )
@@ -150,7 +150,7 @@ def decrypt_token(encrypted_token: str) -> str:
 ```
 
 **Issues**:
-- Requires Claude Code CLI to be installed
+- Requires OpenCode CLI CLI to be installed
 - No documented CLI command for token decryption
 - Adds external dependency
 
@@ -158,28 +158,28 @@ def decrypt_token(encrypted_token: str) -> str:
 
 ### 1. Verify SDK Decryption Capabilities
 
-**Task**: Check if `claude-agent-sdk` handles `enc:` tokens automatically
+**Task**: Check if `opencode-agent-sdk` handles `enc:` tokens automatically
 
 **Method**:
 ```bash
 # In environment with SDK installed
 python3 << 'EOF'
 import os
-os.environ['CLAUDE_CODE_OAUTH_TOKEN'] = 'enc:...'  # Real encrypted token
+os.environ['OPENCODE_AUTH_TOKEN'] = 'enc:...'  # Real encrypted token
 
-from claude_agent_sdk import Client
+from opencode_agent_sdk import Client
 # Try creating client - does it decrypt internally?
 client = Client()
 # Check if authentication works
 EOF
 ```
 
-### 2. Reverse Engineer Claude Code CLI Decryption
+### 2. Reverse Engineer OpenCode CLI CLI Decryption
 
-**Task**: Understand how Claude CLI decrypts tokens
+**Task**: Understand how opencode CLI decrypts tokens
 
 **Method**:
-- Examine Claude CLI binary (if possible)
+- Examine opencode CLI binary (if possible)
 - Trace system calls when CLI runs (strace on Linux, dtruss on macOS)
 - Check if CLI accesses specific keychain entries for decryption keys
 - Look for encryption/decryption libraries used by CLI
@@ -196,7 +196,7 @@ EOF
 **Verification**:
 ```bash
 # macOS: List all keychain entries
-security find-generic-password -a "$(whoami)" | grep -i claude
+security find-generic-password -a "$(whoami)" | grep -i opencode
 
 # Linux: Use secretstorage to list all items
 python3 -c "import secretstorage; ..."
@@ -222,25 +222,25 @@ Based on investigation so far, the recommended approach is:
 **File**: `apps/frontend/src/main/services/profile-service.ts`
 
 The frontend retrieves the OAuth token from the system keychain but **does not decrypt it**. When no API profile is active (OAuth mode), the frontend returns an empty environment object, which means it relies on:
-- The token already being in the environment as `CLAUDE_CODE_OAUTH_TOKEN`
+- The token already being in the environment as `OPENCODE_AUTH_TOKEN`
 - OR the Python backend retrieving it from the keychain
 
 **Key Code**:
 ```typescript
 // Line 223: Returns empty object in OAuth mode, allowing
-// CLAUDE_CODE_OAUTH_TOKEN to be used from system keychain
+// OPENCODE_AUTH_TOKEN to be used from system keychain
 ```
 
 ### 2. Environment Variable Passing (Frontend → PTY)
 
 **File**: `apps/frontend/src/main/terminal/pty-manager.ts`
 
-The PTY manager spawns the terminal shell with environment variables, including `CLAUDE_CODE_OAUTH_TOKEN`:
+The PTY manager spawns the terminal shell with environment variables, including `OPENCODE_AUTH_TOKEN`:
 
 **Key Code** (Lines 149-152):
 ```typescript
-// Remove ANTHROPIC_API_KEY to ensure Claude Code uses OAuth tokens
-// (CLAUDE_CODE_OAUTH_TOKEN from profileEnv) instead of API keys
+// Remove ANTHROPIC_API_KEY to ensure OpenCode CLI uses OAuth tokens
+// (OPENCODE_AUTH_TOKEN from profileEnv) instead of API keys
 const { DEBUG: _DEBUG, ANTHROPIC_API_KEY: _ANTHROPIC_API_KEY, ...cleanEnv } = process.env;
 ```
 
@@ -257,7 +257,7 @@ This function retrieves the token from multiple sources:
 ```python
 def get_auth_token() -> str | None:
     # First check environment variables
-    for var in AUTH_TOKEN_ENV_VARS:  # CLAUDE_CODE_OAUTH_TOKEN, ANTHROPIC_AUTH_TOKEN
+    for var in AUTH_TOKEN_ENV_VARS:  # OPENCODE_AUTH_TOKEN, ANTHROPIC_AUTH_TOKEN
         token = os.environ.get(var)
         if token:
             return token  # ❌ Returns immediately without checking for enc: prefix
@@ -282,18 +282,18 @@ def require_auth_token() -> str:
 
 **Issue**: No decryption step between retrieval and return.
 
-#### 3.3. ensure_claude_code_oauth_token()
+#### 3.3. ensure_OPENCODE_AUTH_TOKEN()
 
 This function ensures the environment variable is set:
 
 ```python
-def ensure_claude_code_oauth_token() -> None:
-    if os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"):
+def ensure_OPENCODE_AUTH_TOKEN() -> None:
+    if os.environ.get("OPENCODE_AUTH_TOKEN"):
         return
 
     token = get_auth_token()  # ❌ Gets encrypted token
     if token:
-        os.environ["CLAUDE_CODE_OAUTH_TOKEN"] = token  # ❌ Sets encrypted token
+        os.environ["OPENCODE_AUTH_TOKEN"] = token  # ❌ Sets encrypted token
 ```
 
 **Issue**: Propagates encrypted token to environment variable.
@@ -308,10 +308,10 @@ def ensure_claude_code_oauth_token() -> None:
 def create_client(...):
     oauth_token = require_auth_token()  # ❌ Gets encrypted token
     # Ensure SDK can access it via its expected env var
-    os.environ["CLAUDE_CODE_OAUTH_TOKEN"] = oauth_token  # ❌ Sets encrypted token
+    os.environ["OPENCODE_AUTH_TOKEN"] = oauth_token  # ❌ Sets encrypted token
 ```
 
-**Issue**: Encrypted token is passed to the Claude Agent SDK, which expects a decrypted `sk-ant-oat01-` token.
+**Issue**: Encrypted token is passed to the opencode Agent SDK, which expects a decrypted `sk-ant-oat01-` token.
 
 #### 4.2. Simple Client Creation
 
@@ -322,7 +322,7 @@ def create_simple_client(...):
     # Get authentication
     oauth_token = require_auth_token()  # ❌ Gets encrypted token
     import os
-    os.environ["CLAUDE_CODE_OAUTH_TOKEN"] = oauth_token  # ❌ Sets encrypted token
+    os.environ["OPENCODE_AUTH_TOKEN"] = oauth_token  # ❌ Sets encrypted token
 ```
 
 **Issue**: Same problem - encrypted token passed to SDK.
@@ -336,9 +336,9 @@ def create_simple_client(...):
 - `apps/backend/integrations/linear/updater.py` - Linear integration
 - `apps/backend/commit_message.py` - Commit message generation
 - `apps/backend/analysis/insight_extractor.py` - Code insights
-- `apps/backend/merge/ai_resolver/claude_client.py` - Merge resolution
+- `apps/backend/merge/ai_resolver/opencode_client.py` - Merge resolution
 
-**All follow the same pattern**: Call `ensure_claude_code_oauth_token()` → encrypted token in environment → SDK receives encrypted token → API 401 error.
+**All follow the same pattern**: Call `ensure_OPENCODE_AUTH_TOKEN()` → encrypted token in environment → SDK receives encrypted token → API 401 error.
 
 ### 5. Where Decryption Should Be Inserted
 
@@ -374,15 +374,15 @@ def get_auth_token() -> str | None:
 **Alternative insertion points** (NOT recommended):
 - `require_auth_token()` - Would need similar logic in `get_auth_token()` for non-required usage
 - `create_client()` - Would need duplication in `create_simple_client()` and all other clients
-- `ensure_claude_code_oauth_token()` - Would miss direct `get_auth_token()` calls
+- `ensure_OPENCODE_AUTH_TOKEN()` - Would miss direct `get_auth_token()` calls
 
 ## Next Steps
 
 1. ✅ Document current token flow and identify issue (THIS FILE - COMPLETED)
 2. ✅ Trace token flow from frontend to backend (THIS FILE - COMPLETED)
 3. ✅ Identify where decryption should be inserted (THIS FILE - COMPLETED)
-4. ⏳ Verify if Claude Agent SDK handles decryption internally
-5. ⏳ Reverse engineer or document Claude Code CLI decryption mechanism
+4. ⏳ Verify if opencode Agent SDK handles decryption internally
+5. ⏳ Reverse engineer or document OpenCode CLI CLI decryption mechanism
 6. ⏳ Implement `decrypt_token()` function in `apps/backend/core/auth.py`
 7. ⏳ Add encryption detection and auto-decryption to `get_auth_token()`
 8. ⏳ Test with real encrypted tokens on macOS and Linux
@@ -390,7 +390,7 @@ def get_auth_token() -> str | None:
 
 ## Open Questions
 
-1. **What encryption algorithm does Claude Code use for `enc:` tokens?**
+1. **What encryption algorithm does OpenCode CLI use for `enc:` tokens?**
    - Possible: AES-256, ChaCha20, or similar
    - Key derivation method?
 
@@ -399,23 +399,23 @@ def get_auth_token() -> str | None:
    - Separate keychain entry?
    - Derived from system/user credentials?
 
-3. **Does Claude Agent SDK expect encrypted or decrypted tokens?**
+3. **Does opencode Agent SDK expect encrypted or decrypted tokens?**
    - If it expects decrypted: we must decrypt before passing
    - If it handles encryption: we may be missing SDK configuration
 
-4. **Is there a Claude Code CLI command to decrypt tokens?**
-   - `claude auth decrypt <token>`?
-   - `claude auth get-token`?
+4. **Is there a OpenCode CLI CLI command to decrypt tokens?**
+   - `opencode auth decrypt <token>`?
+   - `opencode auth get-token`?
    - No documented command found in research
 
-5. **Can we reuse Claude Code's decryption mechanism?**
+5. **Can we reuse OpenCode CLI's decryption mechanism?**
    - Import decryption functions from CLI?
    - Call CLI as subprocess?
    - Implement decryption ourselves?
 
 ## References
 
-- Issue: [GitHub #1223: API Error 401](https://github.com/AndyMik90/Auto-Claude/issues/1223)
+- Issue: [GitHub #1223: API Error 401](https://github.com/AndyMik90/AutoOpenCode/issues/1223)
 - Current auth implementation: `apps/backend/core/auth.py`
 - SDK client initialization: `apps/backend/core/client.py`
 - Requirements: `apps/backend/requirements.txt` (includes `secretstorage>=3.3.3` for Linux)

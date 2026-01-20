@@ -141,7 +141,7 @@ export function registerInvestigateIssue(
         }
 
         // Use agent manager to investigate
-        // Note: This is a simplified version - full implementation would use Claude SDK
+        // Note: This is a simplified version - full implementation would use OpenCode SDK
         sendProgress(getMainWindow, project.id, {
           phase: 'analyzing',
           issueIid,

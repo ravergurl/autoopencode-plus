@@ -80,12 +80,12 @@ describe('Rate Limit Auto-Recovery Integration', () => {
 
   describe('Rate Limit Detection Patterns', () => {
     beforeEach(() => {
-      vi.doMock('../claude-profile-manager', () => ({
-        getClaudeProfileManager: vi.fn(() => mockProfileManager)
+      vi.doMock('../opencode-profile-manager', () => ({
+        getOpenCodeProfileManager: vi.fn(() => mockProfileManager)
       }));
     });
 
-    it('should detect standard Claude rate limit message', async () => {
+    it('should detect standard OpenCode rate limit message', async () => {
       const { detectRateLimit } = await import('../rate-limit-detector');
 
       const output = 'Limit reached · resets Dec 17 at 6am (Europe/Oslo)';
@@ -149,8 +149,8 @@ Stack trace follows`;
         autoSwitchSettings: { ...mockAutoSwitchSettings, enabled: false }
       });
 
-      vi.doMock('../claude-profile-manager', () => ({
-        getClaudeProfileManager: vi.fn(() => disabledManager)
+      vi.doMock('../opencode-profile-manager', () => ({
+        getOpenCodeProfileManager: vi.fn(() => disabledManager)
       }));
 
       const settings = disabledManager.getAutoSwitchSettings();
@@ -456,8 +456,8 @@ describe('Rate Limit Edge Cases', () => {
     const mockManager = createMockProfileManager();
 
     beforeEach(() => {
-      vi.doMock('../claude-profile-manager', () => ({
-        getClaudeProfileManager: vi.fn(() => mockManager)
+      vi.doMock('../opencode-profile-manager', () => ({
+        getOpenCodeProfileManager: vi.fn(() => mockManager)
       }));
     });
 

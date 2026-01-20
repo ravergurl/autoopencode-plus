@@ -52,7 +52,7 @@ describe('getOAuthModeClearVars', () => {
       const apiProfileEnv = {
         ANTHROPIC_AUTH_TOKEN: 'sk-test',
         ANTHROPIC_BASE_URL: 'https://test.com',
-        ANTHROPIC_MODEL: 'claude-3-opus'
+        ANTHROPIC_MODEL: 'opencode-3-opus'
       };
 
       const result = getOAuthModeClearVars(apiProfileEnv);

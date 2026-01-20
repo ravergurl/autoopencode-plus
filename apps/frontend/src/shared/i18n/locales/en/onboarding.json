@@ -1,22 +1,22 @@
 {
   "wizard": {
     "title": "Setup Wizard",
-    "description": "Configure your Auto Claude environment in a few simple steps",
-    "helpText": "This wizard will help you set up your environment in just a few steps. You can configure your Claude OAuth token, set up memory features, and create your first task."
+    "description": "Configure your autoopencode environment in a few simple steps",
+    "helpText": "This wizard will help you set up your environment in just a few steps. You can configure your OpenCode OAuth token, set up memory features, and create your first task."
   },
   "welcome": {
-    "title": "Welcome to Auto Claude",
+    "title": "Welcome to autoopencode",
     "subtitle": "Build software autonomously with AI-powered agents",
     "getStarted": "Get Started",
     "skip": "Skip Setup",
     "features": {
       "aiPowered": {
         "title": "AI-Powered Development",
-        "description": "Generate code and build features using Claude Code agents"
+        "description": "Generate code and build features using OpenCode CLI agents"
       },
       "specDriven": {
         "title": "Spec-Driven Workflow",
-        "description": "Define tasks with clear specifications and let Auto Claude handle the implementation"
+        "description": "Define tasks with clear specifications and let autoopencode handle the implementation"
       },
       "memory": {
         "title": "Memory & Context",
@@ -29,11 +29,11 @@
     }
   },
   "oauth": {
-    "title": "Claude Authentication",
-    "description": "Connect your Claude account to enable AI features",
-    "configureTitle": "Configure Claude Authentication",
-    "addAccountsDesc": "Add your Claude accounts to enable AI features",
-    "multiAccountInfo": "Add multiple Claude subscriptions to automatically switch between them when you hit rate limits.",
+    "title": "OpenCode Authentication",
+    "description": "Connect your OpenCode account to enable AI features",
+    "configureTitle": "Configure OpenCode Authentication",
+    "addAccountsDesc": "Add your OpenCode accounts to enable AI features",
+    "multiAccountInfo": "Add multiple OpenCode subscriptions to automatically switch between them when you hit rate limits.",
     "noAccountsYet": "No accounts configured yet",
     "badges": {
       "default": "Default",
@@ -84,7 +84,7 @@
   "memory": {
     "title": "Memory",
     "description": "Configure persistent cross-session memory for agents",
-    "contextDescription": "Auto Claude Memory helps remember context across your coding sessions",
+    "contextDescription": "autoopencode Memory helps remember context across your coding sessions",
     "enableMemory": "Enable Memory",
     "enableMemoryDescription": "Persistent cross-session memory using LadybugDB (embedded database)",
     "memoryDisabledInfo": "Memory is disabled. Session insights will be stored in local files only. Enable Memory for persistent cross-session context with semantic search.",
@@ -122,13 +122,13 @@
   },
   "completion": {
     "title": "You're All Set!",
-    "subtitle": "Auto Claude is ready to help you build amazing software",
+    "subtitle": "autoopencode is ready to help you build amazing software",
     "setupComplete": "Setup Complete",
     "setupCompleteDescription": "Your environment is configured and ready. You can start creating tasks immediately or explore the application at your own pace.",
     "whatsNext": "What's Next?",
     "createTask": {
       "title": "Create a Task",
-      "description": "Start by creating your first task to see Auto Claude in action.",
+      "description": "Start by creating your first task to see autoopencode in action.",
       "action": "Open Task Creator"
     },
     "customizeSettings": {
@@ -147,14 +147,14 @@
     "welcome": "Welcome",
     "authChoice": "Auth Method",
     "auth": "Auth",
-    "claudeCode": "CLI",
+    "opencodeCode": "CLI",
     "devtools": "Dev Tools",
     "privacy": "Privacy",
     "memory": "Memory",
     "done": "Done"
   },
   "privacy": {
-    "title": "Help Improve Auto Claude",
+    "title": "Help Improve autoopencode",
     "subtitle": "Anonymous error reporting helps us fix bugs faster",
     "whatWeCollect": {
       "title": "What we collect",
@@ -174,13 +174,13 @@
       "description": "Help us identify and fix issues"
     }
   },
-  "claudeCode": {
-    "title": "Claude Code CLI",
-    "description": "Install or update the Claude Code CLI to enable AI-powered features",
-    "detecting": "Checking Claude Code installation...",
+  "opencodeCode": {
+    "title": "OpenCode CLI CLI",
+    "description": "Install or update the OpenCode CLI CLI to enable AI-powered features",
+    "detecting": "Checking OpenCode CLI installation...",
     "info": {
-      "title": "What is Claude Code?",
-      "description": "Claude Code is Anthropic's official CLI that powers Auto Claude's AI features. It provides secure authentication and direct access to Claude models."
+      "title": "What is OpenCode CLI?",
+      "description": "OpenCode CLI is Anthropic's official CLI that powers autoopencode's AI features. It provides secure authentication and direct access to OpenCode models."
     },
     "status": {
       "installed": "Installed",
@@ -192,29 +192,29 @@
       "latest": "Latest Version"
     },
     "install": {
-      "button": "Install Claude Code",
-      "updating": "Update Claude Code",
+      "button": "Install OpenCode CLI",
+      "updating": "Update OpenCode CLI",
       "inProgress": "Installing...",
       "success": "Installation command sent to terminal. Please complete the installation there.",
       "instructions": "The installer will open in your terminal. Follow the prompts to complete installation."
     },
-    "learnMore": "Learn more about Claude Code"
+    "learnMore": "Learn more about OpenCode CLI"
   },
   "devtools": {
     "title": "Developer Tools",
-    "description": "Choose your preferred IDE and terminal for working with Auto Claude worktrees",
+    "description": "Choose your preferred IDE and terminal for working with autoopencode worktrees",
     "detecting": "Detecting installed tools...",
     "detectAgain": "Detect Again",
     "whyConfigure": "Why configure these?",
-    "whyConfigureDescription": "When Auto Claude builds features in isolated worktrees, you can open them directly in your preferred IDE or terminal to test and review changes.",
+    "whyConfigureDescription": "When autoopencode builds features in isolated worktrees, you can open them directly in your preferred IDE or terminal to test and review changes.",
     "ide": {
       "label": "Preferred IDE",
-      "description": "Auto Claude will open worktrees in this editor",
+      "description": "autoopencode will open worktrees in this editor",
       "customPath": "Custom IDE Path"
     },
     "terminal": {
       "label": "Preferred Terminal",
-      "description": "Auto Claude will open terminal sessions here",
+      "description": "autoopencode will open terminal sessions here",
       "customPath": "Custom Terminal Path"
     },
     "detectedSummary": "Detected on your system:",

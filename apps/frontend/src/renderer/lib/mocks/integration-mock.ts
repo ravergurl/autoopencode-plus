@@ -7,7 +7,7 @@ export const integrationMock = {
   getProjectEnv: async () => ({
     success: true,
     data: {
-      claudeAuthStatus: 'not_configured' as const,
+      opencodeAuthStatus: 'not_configured' as const,
       linearEnabled: false,
       githubEnabled: false,
       gitlabEnabled: false,
@@ -24,9 +24,9 @@ export const integrationMock = {
   getSourceEnv: async () => ({
     success: true,
     data: {
-      hasClaudeToken: true,
+      hasOpenCodeToken: true,
       envExists: true,
-      sourcePath: '/mock/auto-claude'
+      sourcePath: '/mock/AutoOpenCode'
     }
   }),
 
@@ -38,12 +38,12 @@ export const integrationMock = {
     success: true,
     data: {
       hasToken: true,
-      sourcePath: '/mock/auto-claude'
+      sourcePath: '/mock/AutoOpenCode'
     }
   }),
 
-  // Claude Authentication
-  checkClaudeAuth: async () => ({
+  // OpenCode Authentication
+  checkOpenCodeAuth: async () => ({
     success: true,
     data: {
       success: false,
@@ -52,7 +52,7 @@ export const integrationMock = {
     }
   }),
 
-  invokeClaudeSetup: async () => ({
+  invokeOpenCodeSetup: async () => ({
     success: true,
     data: {
       success: false,

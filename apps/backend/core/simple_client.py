@@ -1,8 +1,8 @@
 """
-Simple Claude SDK Client Factory
+Simple opencode SDK Client Factory
 ================================
 
-Factory for creating minimal Claude SDK clients for single-turn utility operations
+Factory for creating minimal opencode SDK clients for single-turn utility operations
 like commit message generation, merge conflict resolution, and batch analysis.
 
 These clients don't need full security configurations, MCP servers, or hooks.
@@ -24,26 +24,26 @@ Example usage:
 from pathlib import Path
 
 from agents.tools_pkg import get_agent_config, get_default_thinking_level
-from claude_agent_sdk import ClaudeAgentOptions, ClaudeSDKClient
+from opencode_agent_sdk import OpenCodeAgentOptions, OpenCodeSDKClient
 from core.auth import (
     get_sdk_env_vars,
     require_auth_token,
     validate_token_not_encrypted,
 )
-from core.client import find_claude_cli
+from core.client import find_opencode_cli
 from phase_config import get_thinking_budget
 
 
 def create_simple_client(
     agent_type: str = "merge_resolver",
-    model: str = "claude-haiku-4-5-20251001",
+    model: str = "opencode-haiku-4-5-20251001",
     system_prompt: str | None = None,
     cwd: Path | None = None,
     max_turns: int = 1,
     max_thinking_tokens: int | None = None,
-) -> ClaudeSDKClient:
+) -> OpenCodeSDKClient:
     """
-    Create a minimal Claude SDK client for single-turn utility operations.
+    Create a minimal opencode SDK client for single-turn utility operations.
 
     This factory creates lightweight clients without MCP servers, security hooks,
     or full permission configurations. Use for text-only analysis tasks.
@@ -56,7 +56,7 @@ def create_simple_client(
                    - "insights" - Read-only code insight extraction
                    - "batch_analysis" - Read-only batch issue analysis
                    - "batch_validation" - Read-only validation
-        model: Claude model to use (defaults to Haiku for fast/cheap operations)
+        model: opencode model to use (defaults to Haiku for fast/cheap operations)
         system_prompt: Optional custom system prompt (for specialized tasks)
         cwd: Working directory for file operations (optional)
         max_turns: Maximum conversation turns (default: 1 for single-turn)
@@ -64,7 +64,7 @@ def create_simple_client(
                             AGENT_CONFIGS, converted using phase_config.THINKING_BUDGET_MAP)
 
     Returns:
-        Configured ClaudeSDKClient for single-turn operations
+        Configured OpenCodeSDKClient for single-turn operations
 
     Raises:
         ValueError: If agent_type is not found in AGENT_CONFIGS
@@ -79,7 +79,7 @@ def create_simple_client(
 
     import os
 
-    os.environ["CLAUDE_CODE_OAUTH_TOKEN"] = oauth_token
+    os.environ["OPENCODE_AUTH_TOKEN"] = oauth_token
 
     # Get environment variables for SDK
     sdk_env = get_sdk_env_vars()
@@ -95,8 +95,8 @@ def create_simple_client(
         thinking_level = get_default_thinking_level(agent_type)
         max_thinking_tokens = get_thinking_budget(thinking_level)
 
-    # Find Claude CLI path (handles non-standard installations)
-    cli_path = find_claude_cli()
+    # Find opencode CLI path (handles non-standard installations)
+    cli_path = find_opencode_cli()
 
     # Build options dict
     options_kwargs = {
@@ -116,4 +116,4 @@ def create_simple_client(
     if cli_path:
         options_kwargs["cli_path"] = cli_path
 
-    return ClaudeSDKClient(options=ClaudeAgentOptions(**options_kwargs))
+    return OpenCodeSDKClient(options=OpenCodeAgentOptions(**options_kwargs))

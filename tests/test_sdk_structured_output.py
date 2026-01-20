@@ -1,5 +1,5 @@
 """
-Test Claude Agent SDK Structured Output functionality.
+Test OpenCode Agent SDK Structured Output functionality.
 
 This test verifies how structured outputs work with the SDK.
 """
@@ -40,12 +40,12 @@ class SimpleReviewResponse(BaseModel):
 async def test_structured_output():
     """Test the SDK's structured output functionality."""
 
-    # OAuth token must be set in environment (CLAUDE_CODE_OAUTH_TOKEN)
-    if not os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"):
-        print("ERROR: CLAUDE_CODE_OAUTH_TOKEN environment variable not set")
+    # OAuth token must be set in environment (OPENCODE_AUTH_TOKEN)
+    if not os.environ.get("OPENCODE_AUTH_TOKEN"):
+        print("ERROR: OPENCODE_AUTH_TOKEN environment variable not set")
         return
 
-    from claude_agent_sdk import query, ClaudeAgentOptions
+    from opencode_agent_sdk import query, OpenCodeAgentOptions
 
     # Generate JSON schema from Pydantic model
     schema = SimpleReviewResponse.model_json_schema()
@@ -71,8 +71,8 @@ Provide a verdict (PASS or FAIL), reason, and score.
     message_count = 0
     async for message in query(
         prompt=prompt,
-        options=ClaudeAgentOptions(
-            model="claude-sonnet-4-5-20250929",
+        options=OpenCodeAgentOptions(
+            model="opencode-sonnet-4-5-20250929",
             system_prompt="You are a code reviewer. Provide structured feedback.",
             allowed_tools=[],
             max_turns=2,  # Need 2 turns for structured output tool call

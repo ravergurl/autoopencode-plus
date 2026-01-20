@@ -11,14 +11,14 @@ import { existsSync, readdirSync } from 'fs';
 import { isWindows, isMacOS, getHomebrewPath, joinPaths, getExecutableExtension } from './index';
 
 /**
- * Resolve Claude CLI executable path
+ * Resolve OpenCode CLI executable path
  *
  * Searches in platform-specific installation directories:
  * - Windows: Program Files, AppData, npm
  * - macOS: Homebrew, /usr/local/bin
  * - Linux: ~/.local/bin, /usr/bin
  */
-export function getClaudeExecutablePath(): string[] {
+export function getOpenCodeExecutablePath(): string[] {
   const homeDir = os.homedir();
   const paths: string[] = [];
 
@@ -26,23 +26,23 @@ export function getClaudeExecutablePath(): string[] {
     // Note: path.join('C:', 'foo') produces 'C:foo' (relative to C: drive), not 'C:\foo'
     // We must use 'C:\\' or raw paths like 'C:\\Program Files' to get absolute paths
     paths.push(
-      joinPaths(homeDir, 'AppData', 'Local', 'Programs', 'claude', `claude${getExecutableExtension()}`),
-      joinPaths(homeDir, 'AppData', 'Roaming', 'npm', 'claude.cmd'),
-      joinPaths(homeDir, '.local', 'bin', `claude${getExecutableExtension()}`),
-      joinPaths('C:\\Program Files', 'Claude', `claude${getExecutableExtension()}`),
-      joinPaths('C:\\Program Files (x86)', 'Claude', `claude${getExecutableExtension()}`)
+      joinPaths(homeDir, 'AppData', 'Local', 'Programs', 'opencode', `opencode${getExecutableExtension()}`),
+      joinPaths(homeDir, 'AppData', 'Roaming', 'npm', 'opencode.cmd'),
+      joinPaths(homeDir, '.local', 'bin', `opencode${getExecutableExtension()}`),
+      joinPaths('C:\\Program Files', 'OpenCode', `opencode${getExecutableExtension()}`),
+      joinPaths('C:\\Program Files (x86)', 'OpenCode', `opencode${getExecutableExtension()}`)
     );
   } else {
     paths.push(
-      joinPaths(homeDir, '.local', 'bin', 'claude'),
-      joinPaths(homeDir, 'bin', 'claude')
+      joinPaths(homeDir, '.local', 'bin', 'opencode'),
+      joinPaths(homeDir, 'bin', 'opencode')
     );
 
     // Add Homebrew paths on macOS
     if (isMacOS()) {
       const brewPath = getHomebrewPath();
       if (brewPath) {
-        paths.push(joinPaths(brewPath, 'claude'));
+        paths.push(joinPaths(brewPath, 'opencode'));
       }
     }
   }
@@ -242,7 +242,7 @@ export function expandWindowsEnvVars(pathPattern: string): string {
 /**
  * Get Windows-specific installation paths for a tool
  *
- * @param toolName - Name of the tool (e.g., 'claude', 'python')
+ * @param toolName - Name of the tool (e.g., 'opencode', 'python')
  * @param subPath - Optional subdirectory within Program Files
  */
 export function getWindowsToolPath(toolName: string, subPath?: string): string[] {

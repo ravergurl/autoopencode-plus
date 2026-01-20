@@ -1,6 +1,6 @@
 /**
  * Terminal Manager
- * Main orchestrator for terminal lifecycle, Claude integration, and profile management
+ * Main orchestrator for terminal lifecycle, OpenCode integration, and profile management
  */
 
 import type { TerminalCreateOptions } from '../../shared/types';
@@ -17,7 +17,7 @@ import * as PtyManager from './pty-manager';
 import * as SessionHandler from './session-handler';
 import * as TerminalLifecycle from './terminal-lifecycle';
 import * as TerminalEventHandler from './terminal-event-handler';
-import * as ClaudeIntegration from './claude-integration-handler';
+import * as OpenCodeIntegration from './opencode-integration-handler';
 import { debugLog, debugError } from '../../shared/utils/debug-logger';
 
 export class TerminalManager {
@@ -35,7 +35,7 @@ export class TerminalManager {
       this.getWindow,
       this.lastNotifiedRateLimitReset,
       async (terminalId, profileId) => {
-        await this.switchClaudeProfile(terminalId, profileId);
+        await this.switchOpenCodeProfile(terminalId, profileId);
       }
     );
 
@@ -75,9 +75,9 @@ export class TerminalManager {
       this.getWindow,
       (terminal, data) => this.handleTerminalData(terminal, data),
       {
-        resumeClaudeSession: true,
+        resumeOpenCodeSession: true,
         captureSessionId: (terminalId, projectPath, startTime) => {
-          SessionHandler.captureClaudeSessionId(
+          SessionHandler.captureOpenCodeSessionId(
             terminalId,
             projectPath,
             startTime,
@@ -87,8 +87,8 @@ export class TerminalManager {
         },
         onResumeNeeded: (terminalId, sessionId) => {
           // Use async version to avoid blocking main process
-          this.resumeClaudeAsync(terminalId, sessionId).catch((error) => {
-            debugError('[terminal-manager] Failed to resume Claude session:', error);
+          this.resumeOpenCodeAsync(terminalId, sessionId).catch((error) => {
+            debugError('[terminal-manager] Failed to resume OpenCode session:', error);
           });
         }
       },
@@ -146,21 +146,21 @@ export class TerminalManager {
   }
 
   /**
-   * Invoke Claude in a terminal with optional profile override (async - non-blocking)
+   * Invoke OpenCode in a terminal with optional profile override (async - non-blocking)
    */
-  async invokeClaudeAsync(id: string, cwd?: string, profileId?: string, dangerouslySkipPermissions?: boolean): Promise<void> {
+  async invokeOpenCodeAsync(id: string, cwd?: string, profileId?: string, dangerouslySkipPermissions?: boolean): Promise<void> {
     const terminal = this.terminals.get(id);
     if (!terminal) {
       return;
     }
 
-    await ClaudeIntegration.invokeClaudeAsync(
+    await OpenCodeIntegration.invokeOpenCodeAsync(
       terminal,
       cwd,
       profileId,
       this.getWindow,
       (terminalId, projectPath, startTime) => {
-        SessionHandler.captureClaudeSessionId(
+        SessionHandler.captureOpenCodeSessionId(
           terminalId,
           projectPath,
           startTime,
@@ -173,22 +173,22 @@ export class TerminalManager {
   }
 
   /**
-   * Invoke Claude in a terminal with optional profile override
-   * @deprecated Use invokeClaudeAsync for non-blocking behavior
+   * Invoke OpenCode in a terminal with optional profile override
+   * @deprecated Use invokeOpenCodeAsync for non-blocking behavior
    */
-  invokeClaude(id: string, cwd?: string, profileId?: string, dangerouslySkipPermissions?: boolean): void {
+  invokeOpenCode(id: string, cwd?: string, profileId?: string, dangerouslySkipPermissions?: boolean): void {
     const terminal = this.terminals.get(id);
     if (!terminal) {
       return;
     }
 
-    ClaudeIntegration.invokeClaude(
+    OpenCodeIntegration.invokeOpenCode(
       terminal,
       cwd,
       profileId,
       this.getWindow,
       (terminalId, projectPath, startTime) => {
-        SessionHandler.captureClaudeSessionId(
+        SessionHandler.captureOpenCodeSessionId(
           terminalId,
           projectPath,
           startTime,
@@ -201,38 +201,38 @@ export class TerminalManager {
   }
 
   /**
-   * Switch a terminal to a different Claude profile
+   * Switch a terminal to a different OpenCode profile
    */
-  async switchClaudeProfile(id: string, profileId: string): Promise<TerminalOperationResult> {
+  async switchOpenCodeProfile(id: string, profileId: string): Promise<TerminalOperationResult> {
     const terminal = this.terminals.get(id);
     if (!terminal) {
       return { success: false, error: 'Terminal not found' };
     }
 
-    return ClaudeIntegration.switchClaudeProfile(
+    return OpenCodeIntegration.switchOpenCodeProfile(
       terminal,
       profileId,
       this.getWindow,
-      async (terminalId, cwd, profileId, dangerouslySkipPermissions) => this.invokeClaudeAsync(terminalId, cwd, profileId, dangerouslySkipPermissions),
+      async (terminalId, cwd, profileId, dangerouslySkipPermissions) => this.invokeOpenCodeAsync(terminalId, cwd, profileId, dangerouslySkipPermissions),
       (terminalId) => this.lastNotifiedRateLimitReset.delete(terminalId)
     );
   }
 
   /**
-   * Resume Claude in a terminal asynchronously (non-blocking)
+   * Resume OpenCode in a terminal asynchronously (non-blocking)
    */
-  async resumeClaudeAsync(id: string, sessionId?: string): Promise<void> {
+  async resumeOpenCodeAsync(id: string, sessionId?: string): Promise<void> {
     const terminal = this.terminals.get(id);
     if (!terminal) {
       return;
     }
 
-    await ClaudeIntegration.resumeClaudeAsync(terminal, sessionId, this.getWindow);
+    await OpenCodeIntegration.resumeOpenCodeAsync(terminal, sessionId, this.getWindow);
   }
 
   /**
-   * Activate deferred Claude resume for a terminal
-   * Called when a terminal with pendingClaudeResume becomes active (user views it)
+   * Activate deferred OpenCode resume for a terminal
+   * Called when a terminal with pendingOpenCodeResume becomes active (user views it)
    */
   async activateDeferredResume(id: string): Promise<void> {
     const terminal = this.terminals.get(id);
@@ -241,28 +241,28 @@ export class TerminalManager {
     }
 
     // Check if terminal has a pending resume
-    if (!terminal.pendingClaudeResume) {
+    if (!terminal.pendingOpenCodeResume) {
       return;
     }
 
     // Clear the pending flag
-    terminal.pendingClaudeResume = false;
+    terminal.pendingOpenCodeResume = false;
 
-    // Now actually resume Claude
-    await ClaudeIntegration.resumeClaudeAsync(terminal, undefined, this.getWindow);
+    // Now actually resume OpenCode
+    await OpenCodeIntegration.resumeOpenCodeAsync(terminal, undefined, this.getWindow);
   }
 
   /**
-   * Resume Claude in a terminal with a specific session ID
-   * @deprecated Use resumeClaudeAsync for non-blocking behavior
+   * Resume OpenCode in a terminal with a specific session ID
+   * @deprecated Use resumeOpenCodeAsync for non-blocking behavior
    */
-  resumeClaude(id: string, sessionId?: string): void {
+  resumeOpenCode(id: string, sessionId?: string): void {
     const terminal = this.terminals.get(id);
     if (!terminal) {
       return;
     }
 
-    ClaudeIntegration.resumeClaude(terminal, sessionId, this.getWindow);
+    OpenCodeIntegration.resumeOpenCode(terminal, sessionId, this.getWindow);
   }
 
   /**
@@ -319,9 +319,9 @@ export class TerminalManager {
       this.getWindow,
       (terminal, data) => this.handleTerminalData(terminal, data),
       {
-        resumeClaudeSession: true,
+        resumeOpenCodeSession: true,
         captureSessionId: (terminalId, projectPath, startTime) => {
-          SessionHandler.captureClaudeSessionId(
+          SessionHandler.captureOpenCodeSessionId(
             terminalId,
             projectPath,
             startTime,
@@ -331,8 +331,8 @@ export class TerminalManager {
         },
         onResumeNeeded: (terminalId, sessionId) => {
           // Use async version to avoid blocking main process
-          this.resumeClaudeAsync(terminalId, sessionId).catch((error) => {
-            debugError('[terminal-manager] Failed to resume Claude session:', error);
+          this.resumeOpenCodeAsync(terminalId, sessionId).catch((error) => {
+            debugError('[terminal-manager] Failed to resume OpenCode session:', error);
           });
         }
       },
@@ -356,19 +356,19 @@ export class TerminalManager {
   }
 
   /**
-   * Check if a terminal is in Claude mode
+   * Check if a terminal is in OpenCode mode
    */
-  isClaudeMode(id: string): boolean {
+  isOpenCodeMode(id: string): boolean {
     const terminal = this.terminals.get(id);
-    return terminal?.isClaudeMode ?? false;
+    return terminal?.isOpenCodeMode ?? false;
   }
 
   /**
-   * Get Claude session ID for a terminal
+   * Get OpenCode session ID for a terminal
    */
-  getClaudeSessionId(id: string): string | undefined {
+  getOpenCodeSessionId(id: string): string | undefined {
     const terminal = this.terminals.get(id);
-    return terminal?.claudeSessionId;
+    return terminal?.opencodeSessionId;
   }
 
   /**
@@ -383,9 +383,9 @@ export class TerminalManager {
         id,
         cwd: terminal.cwd,
         projectPath: terminal.projectPath,
-        claudeSessionId: terminal.claudeSessionId,
-        claudeProfileId: terminal.claudeProfileId,
-        isClaudeMode: terminal.isClaudeMode
+        opencodeSessionId: terminal.opencodeSessionId,
+        opencodeProfileId: terminal.opencodeProfileId,
+        isOpenCodeMode: terminal.isOpenCodeMode
       });
     }
 

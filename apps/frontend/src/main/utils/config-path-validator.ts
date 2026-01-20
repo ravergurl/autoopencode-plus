@@ -1,7 +1,7 @@
 /**
  * Config Path Validator
  *
- * Security utility to validate Claude profile config directory paths.
+ * Security utility to validate OpenCode profile config directory paths.
  * Prevents path traversal attacks where malicious code could specify
  * arbitrary paths like /etc or C:\Windows\System32\config.
  */
@@ -29,13 +29,13 @@ export function isValidConfigDir(configDir: string): boolean {
 
   // Allow paths within:
   // 1. User's home directory (~/)
-  // 2. ~/.claude (default config directory)
-  // 3. ~/.claude-profiles/* (profile config directories)
+  // 2. ~/.opencode (default config directory)
+  // 3. ~/.opencode-profiles/* (profile config directories)
   // 4. User's app data directory (for custom profiles)
   const allowedPrefixes = [
     homeDir,
-    path.join(homeDir, '.claude'),
-    path.join(homeDir, '.claude-profiles'),
+    path.join(homeDir, '.opencode'),
+    path.join(homeDir, '.opencode-profiles'),
   ];
 
   // Check if normalized path starts with any allowed prefix
