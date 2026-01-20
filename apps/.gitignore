@@ -1,0 +1,9 @@
+
+# AutoOpenCode generated files
+.AutoOpenCode/
+.AutoOpenCode-security.json
+.AutoOpenCode-status
+.opencode_settings.json
+.worktrees/
+.security-key
+logs/security/
