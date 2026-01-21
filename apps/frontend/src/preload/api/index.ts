@@ -10,7 +10,8 @@ import { AppUpdateAPI, createAppUpdateAPI } from './app-update-api';
 import { GitHubAPI, createGitHubAPI } from './modules/github-api';
 import type { GitLabAPI } from './modules/gitlab-api';
 import { DebugAPI, createDebugAPI } from './modules/debug-api';
-import { OpenCodeCodeAPI, createOpenCodeCodeAPI } from './modules/opencode-api';
+import { OpenCodeCodeAPI, createOpenCodeCodeAPI } from './modules/opencode-code-api';
+
 import { McpAPI, createMcpAPI } from './modules/mcp-api';
 import { ProfileAPI, createProfileAPI } from './profile-api';
 

@@ -221,7 +221,8 @@ async function fetchLatestVersion(): Promise<string> {
   }
 
   try {
-    const response = await fetch('https://registry.npmjs.org/@anthropic-ai/opencode/latest', {
+    const response = await fetch('https://registry.npmjs.org/opencode-ai/latest', {
+
       headers: {
         'Accept': 'application/json',
       },
@@ -264,7 +265,8 @@ async function fetchAvailableVersions(): Promise<string[]> {
   }
 
   try {
-    const response = await fetch('https://registry.npmjs.org/@anthropic-ai/opencode', {
+    const response = await fetch('https://registry.npmjs.org/opencode-ai', {
+
       headers: {
         'Accept': 'application/json',
       },
@@ -1358,5 +1360,39 @@ export function registerOpenCodeCodeHandlers(): void {
     }
   );
 
+  // Get all available models from OpenCode
+  ipcMain.handle(
+    IPC_CHANNELS.OPENCODE_CODE_GET_MODELS,
+    async (_event, provider?: string): Promise<IPCResult<{ modelId: string; name: string }[]>> => {
+      try {
+        const cliPath = getToolInfo('opencode').path;
+        if (!cliPath) throw new Error('OpenCode CLI not found');
+
+        const args = ['models', '--json'];
+        if (provider) args.push(provider);
+
+        const result = await execFileAsync(cliPath, args, { timeout: 10000 });
+        const models = JSON.parse(result.stdout);
+        
+        // Ensure we return the expected format
+        const formattedModels = Array.isArray(models) 
+          ? models.map((m: any) => ({ modelId: m.modelId || m.id, name: m.name }))
+          : [];
+
+        return { success: true, data: formattedModels };
+      } catch (error) {
+        // Fallback to some defaults if CLI call fails
+        const fallbacks = [
+          { modelId: 'google/gemini-3-pro-preview', name: 'Google Gemini 3 Pro' },
+          { modelId: 'google/gemini-3-flash-preview', name: 'Google Gemini 3 Flash' },
+          { modelId: 'google/gemini-2.0-flash', name: 'Google Gemini 2.0 Flash' },
+          { modelId: 'opencode/big-pickle', name: 'OpenCode Zen/Big Pickle' },
+        ];
+        return { success: true, data: fallbacks };
+      }
+    }
+  );
+
   console.warn('[IPC] OpenCode CLI handlers registered');
+
 }

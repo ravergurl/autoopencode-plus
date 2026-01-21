@@ -18,8 +18,10 @@ import {
   isInitialized,
   hasLocalSource,
   checkGitStatus,
-  initializeGit
+  initializeGit,
+  migrateFromAutoClaude
 } from '../project-initializer';
+
 import { PythonEnvManager, type PythonEnvStatus } from '../python-env-manager';
 import { AgentManager } from '../agent';
 import { changelogService } from '../changelog-service';
@@ -360,6 +362,34 @@ export function registerProjectHandlers(
       }
     }
   );
+
+  ipcMain.handle(
+    'project:migrate-from-autoclaude',
+    async (_, projectPath: string): Promise<IPCResult<InitializationResult>> => {
+      try {
+        // Validate path exists
+        if (!existsSync(projectPath)) {
+          return { success: false, error: 'Directory does not exist' };
+        }
+
+        const result = migrateFromAutoClaude(projectPath);
+        
+        if (result.success) {
+          // Add the migrated project to the store
+          const project = projectStore.addProject(projectPath);
+          return { success: true, data: { success: true } };
+        }
+        
+        return { success: false, error: result.error };
+      } catch (error) {
+        return {
+          success: false,
+          error: error instanceof Error ? error.message : 'Unknown error during migration'
+        };
+      }
+    }
+  );
+
 
   // PROJECT_CHECK_VERSION now just checks if project is initialized
   // Version tracking for .AutoOpenCode is removed since it only contains data

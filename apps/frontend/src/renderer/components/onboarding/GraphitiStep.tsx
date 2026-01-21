@@ -40,9 +40,9 @@ const LLM_PROVIDERS: Array<{
   description: string;
   requiresApiKey: boolean;
 }> = [
-  { id: 'openai', name: 'OpenAI', description: 'GPT models (recommended)', requiresApiKey: true },
+  { id: 'google', name: 'Google AI', description: 'Gemini models (recommended)', requiresApiKey: true },
+  { id: 'openai', name: 'OpenAI', description: 'GPT models', requiresApiKey: false },
   { id: 'anthropic', name: 'Anthropic', description: 'OpenCode models', requiresApiKey: true },
-  { id: 'google', name: 'Google AI', description: 'Gemini models', requiresApiKey: true },
   { id: 'groq', name: 'Groq', description: 'Llama models (fast inference)', requiresApiKey: true },
   { id: 'openrouter', name: 'OpenRouter', description: 'Multi-provider aggregator', requiresApiKey: true },
   { id: 'azure_openai', name: 'Azure OpenAI', description: 'Enterprise Azure deployment', requiresApiKey: true },
@@ -55,13 +55,14 @@ const EMBEDDING_PROVIDERS: Array<{
   description: string;
   requiresApiKey: boolean;
 }> = [
+  { id: 'google', name: 'Google AI', description: 'Gemini text-embedding-004 (recommended)', requiresApiKey: true },
   { id: 'ollama', name: 'Ollama', description: 'Local embeddings (free)', requiresApiKey: false },
-  { id: 'openai', name: 'OpenAI', description: 'text-embedding-3-small (recommended)', requiresApiKey: true },
+  { id: 'openai', name: 'OpenAI', description: 'text-embedding-3-small', requiresApiKey: false },
   { id: 'voyage', name: 'Voyage AI', description: 'voyage-3 (great with Anthropic)', requiresApiKey: true },
-  { id: 'google', name: 'Google AI', description: 'Gemini text-embedding-004', requiresApiKey: true },
   { id: 'openrouter', name: 'OpenRouter', description: 'OpenAI-compatible embeddings', requiresApiKey: true },
   { id: 'azure_openai', name: 'Azure OpenAI', description: 'Enterprise Azure embeddings', requiresApiKey: true }
 ];
+
 
 interface GraphitiConfig {
   enabled: boolean;
@@ -114,9 +115,10 @@ export function GraphitiStep({ onNext, onBack, onSkip }: GraphitiStepProps) {
     enabled: true,  // Enabled by default for better first-time experience
     database: 'auto_opencode_memory',
     dbPath: '',
-    llmProvider: 'openai',
-    embeddingProvider: 'openai',
+    llmProvider: 'google',
+    embeddingProvider: 'google',
     openaiApiKey: settings.globalOpenAIApiKey || '',
+
     anthropicApiKey: settings.globalAnthropicApiKey || '',
     azureOpenaiApiKey: '',
     azureOpenaiBaseUrl: '',
@@ -179,10 +181,8 @@ export function GraphitiStep({ onNext, onBack, onSkip }: GraphitiStepProps) {
   const getRequiredApiKey = (): string | null => {
     const { llmProvider, embeddingProvider } = config;
 
-    // Check LLM provider
-    if (llmProvider === 'openai' || embeddingProvider === 'openai') {
-      if (!config.openaiApiKey.trim()) return 'OpenAI API key';
-    }
+    // OpenAI API key is now optional in AutoOpenCode
+    
     if (llmProvider === 'anthropic') {
       if (!config.anthropicApiKey.trim()) return 'Anthropic API key';
     }
@@ -217,6 +217,7 @@ export function GraphitiStep({ onNext, onBack, onSkip }: GraphitiStepProps) {
 
     return null;
   };
+
 
   const handleTestConnection = async () => {
     const missingKey = getRequiredApiKey();

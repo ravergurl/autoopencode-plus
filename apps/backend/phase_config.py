@@ -13,12 +13,20 @@ from typing import Literal, TypedDict
 
 # Model shorthand to full model ID mapping
 MODEL_ID_MAP: dict[str, str] = {
-    "opus": "opencode-opus-4-5-20251101",
-    "sonnet": "opencode-sonnet-4-5-20250929",
-    "haiku": "opencode-haiku-4-5-20251001",
+    "gemini-3-pro": "google/gemini-3-pro-preview",
+    "gemini-3-flash": "google/gemini-3-flash-preview",
+    "gemini-2.5-pro": "google/gemini-2.5-pro",
+    "gemini-2.5-flash": "google/gemini-2.5-flash",
+    "gemini-2-pro": "google/gemini-2.0-pro",
+    "gemini-2-flash": "google/gemini-2.0-flash",
+    "opus": "google/gemini-3-flash-preview",
+    "sonnet": "google/gemini-3-flash-preview",
+    "haiku": "google/gemini-3-flash-preview",
 }
 
+
 # Thinking level to budget tokens mapping (None = no extended thinking)
+
 # Values must match AutoOpenCode-ui/src/shared/constants/models.ts THINKING_BUDGET_MAP
 THINKING_BUDGET_MAP: dict[str, int | None] = {
     "none": None,
@@ -49,11 +57,12 @@ SPEC_PHASE_THINKING_LEVELS: dict[str, str] = {
 
 # Default phase configuration (fallback, matches 'Balanced' profile)
 DEFAULT_PHASE_MODELS: dict[str, str] = {
-    "spec": "sonnet",
-    "planning": "sonnet",  # Changed from "opus" (fix #433)
-    "coding": "sonnet",
-    "qa": "sonnet",
+    "spec": "gemini-3-flash-preview",
+    "planning": "gemini-3-flash-preview",
+    "coding": "gemini-3-flash-preview",
+    "qa": "gemini-3-flash-preview",
 }
+
 
 DEFAULT_PHASE_THINKING: dict[str, str] = {
     "spec": "medium",
@@ -109,10 +118,11 @@ def resolve_model_id(model: str) -> str:
     # Check for environment variable override (from API Profile custom model mappings)
     if model in MODEL_ID_MAP:
         env_var_map = {
-            "haiku": "ANTHROPIC_DEFAULT_HAIKU_MODEL",
-            "sonnet": "ANTHROPIC_DEFAULT_SONNET_MODEL",
-            "opus": "ANTHROPIC_DEFAULT_OPUS_MODEL",
+            "haiku": "OPENCODE_DEFAULT_HAIKU_MODEL",
+            "sonnet": "OPENCODE_DEFAULT_SONNET_MODEL",
+            "opus": "OPENCODE_DEFAULT_OPUS_MODEL",
         }
+
         env_var = env_var_map.get(model)
         if env_var:
             env_value = os.environ.get(env_var)

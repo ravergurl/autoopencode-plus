@@ -204,7 +204,22 @@ We welcome contributions! Please read [CONTRIBUTING.md](CONTRIBUTING.md) for:
 
 ---
 
+## Port Notes
+
+### Credits
+This project is a port of the original **AutoOpenCode** (formerly Auto-Claude) created by [AndyMik90](https://github.com/AndyMik90/AutoOpenCode). We are grateful for their foundational work in building a robust autonomous coding framework.
+
+### Justification for the Port
+This specific version was ported and enhanced to:
+1.  **Deep Integration with Google AI**: Optimized for the latest Gemini models, including native support for `gemini-3-flash-preview` as the high-performance default for all development phases.
+2.  **Dynamic Model Discovery**: Unlike the original version, this port dynamically fetches all available models from the OpenCode CLI, allowing users to immediately leverage new models from any provider as they are released.
+3.  **Seamless Authentication**: Improved onboarding with a multi-provider "Auth Passthrough" system, enabling users to switch between Google/OAuth and custom API keys effortlessly within the settings UI.
+4.  **Open Source Flexibility**: Shifted focus toward full compatibility with the open-source `opencode` CLI ecosystem, moving away from provider-lock-in.
+
+---
+
 ## License
+
 
 **AGPL-3.0** - GNU Affero General Public License v3.0
 

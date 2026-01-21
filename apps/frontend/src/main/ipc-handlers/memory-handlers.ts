@@ -31,7 +31,8 @@ import {
 import { validateOpenAIApiKey } from '../api-validation-service';
 import { parsePythonCommand } from '../python-detector';
 import { getConfiguredPythonPath, pythonEnvManager } from '../python-env-manager';
-import { openTerminalWithCommand } from './opencode-handlers';
+import { openTerminalWithCommand } from './opencode-code-handlers';
+
 
 /**
  * Ollama Service Status

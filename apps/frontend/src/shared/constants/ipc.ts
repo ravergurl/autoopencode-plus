@@ -522,6 +522,8 @@ export const IPC_CHANNELS = {
   OPENCODE_CODE_INSTALL_VERSION: 'opencodeCode:installVersion',
   OPENCODE_CODE_GET_INSTALLATIONS: 'opencodeCode:getInstallations',
   OPENCODE_CODE_SET_ACTIVE_PATH: 'opencodeCode:setActivePath',
+  OPENCODE_CODE_GET_MODELS: 'opencodeCode:getModels',
+
 
   // MCP Server health checks
   MCP_CHECK_HEALTH: 'mcp:checkHealth',           // Quick connectivity check

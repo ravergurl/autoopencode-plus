@@ -12,7 +12,7 @@
     "features": {
       "aiPowered": {
         "title": "AI-Powered Development",
-        "description": "Generate code and build features using OpenCode CLI agents"
+        "description": "Generate code and build features using OpenCode AI agents"
       },
       "specDriven": {
         "title": "Spec-Driven Workflow",
@@ -138,10 +138,24 @@
     },
     "exploreDocs": {
       "title": "Explore Documentation",
-      "description": "Learn more about advanced features, best practices, and troubleshooting."
+      "description": "Learn more about advanced features, best practices, and troubleshooting.",
+      "action": "Explore Docs"
     },
     "finish": "Finish & Start Building",
     "rerunHint": "You can always re-run this wizard from Settings → Application"
+  },
+  "authChoice": {
+    "title": "Authentication Method",
+    "description": "Select how you want to authenticate with OpenCode. You can change this later in Settings.",
+    "oauth": {
+      "title": "Sign in with Google",
+      "description": "Use your Google account to authenticate. Simple and secure OAuth flow."
+    },
+    "apikey": {
+      "title": "Use Custom API Key",
+      "description": "Bring your own API key from Google AI Studio or a compatible provider. ⚠️ Experimental — may incur costs."
+    },
+    "help": "Both options provide full access to OpenCode CLI features. Choose based on your preference."
   },
   "steps": {
     "welcome": "Welcome",
@@ -180,7 +194,7 @@
     "detecting": "Checking OpenCode CLI installation...",
     "info": {
       "title": "What is OpenCode CLI?",
-      "description": "OpenCode CLI is Anthropic's official CLI that powers autoopencode's AI features. It provides secure authentication and direct access to OpenCode models."
+      "description": "OpenCode CLI is the core engine that powers autoopencode's AI features. It provides secure authentication and direct access to AI models."
     },
     "status": {
       "installed": "Installed",

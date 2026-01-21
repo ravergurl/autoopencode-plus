@@ -3,6 +3,7 @@ import json
 import os
 import shutil
 import sys
+import subprocess
 from pathlib import Path
 from typing import Any, AsyncIterator, Dict, List, Optional, Union
 
@@ -25,10 +26,12 @@ from ._errors import (
     CLIJSONDecodeError,
 )
 
+
 class OpenCodeSDKClient:
     """
     Drop-in replacement for ClaudeSDKClient that uses opencode acp.
     """
+
     def __init__(self, options: Optional[OpenCodeAgentOptions] = None):
         self.options = options or OpenCodeAgentOptions()
         self._process = None
@@ -42,25 +45,45 @@ class OpenCodeSDKClient:
 
     async def connect(self):
         # Find opencode
-        cli_path = self.options.cli_path or shutil.which("opencode")
-        if not cli_path:
-            raise CLINotFoundError("opencode CLI not found")
+        node_exe = shutil.which("node") or "node"
+        cli_js = os.path.join(
+            os.environ.get("APPDATA", ""), "npm/node_modules/opencode-ai/bin/opencode"
+        )
 
-        args = ["acp"]
-        if self.options.cwd:
-            args.extend(["--cwd", self.options.cwd])
+        if not os.path.exists(cli_js):
+            # Fallback to standard CLI find
+            cli_path = self.options.cli_path or shutil.which("opencode")
+            if not cli_path:
+                raise CLINotFoundError("opencode CLI not found")
 
-        try:
+            if sys.platform == "win32":
+                cmd_str = f'"{cli_path}" acp'
+                self._process = await asyncio.create_subprocess_shell(
+                    cmd_str,
+                    stdin=asyncio.subprocess.PIPE,
+                    stdout=asyncio.subprocess.PIPE,
+                    stderr=asyncio.subprocess.DEVNULL,
+                    env={**os.environ, **self.options.env},
+                )
+            else:
+                self._process = await asyncio.create_subprocess_exec(
+                    cli_path,
+                    "acp",
+                    stdin=asyncio.subprocess.PIPE,
+                    stdout=asyncio.subprocess.PIPE,
+                    stderr=asyncio.subprocess.DEVNULL,
+                    env={**os.environ, **self.options.env},
+                )
+        else:
             self._process = await asyncio.create_subprocess_exec(
-                cli_path,
-                *args,
+                node_exe,
+                cli_js,
+                "acp",
                 stdin=asyncio.subprocess.PIPE,
                 stdout=asyncio.subprocess.PIPE,
-                stderr=asyncio.subprocess.PIPE,
-                env={**os.environ, **self.options.env}
+                stderr=asyncio.subprocess.DEVNULL,
+                env={**os.environ, **self.options.env},
             )
-        except Exception as e:
-            raise CLIConnectionError(f"Failed to start opencode process: {e}")
 
         self._reader = self._process.stdout
         self._writer = self._process.stdin
@@ -69,87 +92,133 @@ class OpenCodeSDKClient:
         self._background_tasks.append(asyncio.create_task(self._read_loop()))
 
         # Initialize
-        await self._send_request("initialize", {
-            "protocolVersion": 1,
-            "clientCapabilities": {},
-            "clientInfo": {"name": "AutoOpenCode", "version": "1.0.0"}
-        })
-        
+        await self._send_request(
+            "initialize",
+            {
+                "protocolVersion": 1,
+                "clientCapabilities": {},
+                "clientInfo": {"name": "AutoOpenCode", "version": "1.0.0"},
+            },
+        )
+
         # Create session
-        resp = await self._send_request("session/new", {
-            "cwd": self.options.cwd or os.getcwd(),
-            "mcpServers": []
-        })
+        resp = await self._send_request(
+            "session/new", {"cwd": self.options.cwd or os.getcwd(), "mcpServers": []}
+        )
         self._session_id = resp["sessionId"]
+
+        # Set session model if provided
+        if self.options.model:
+            model_id = self.options.model
+            # Ensure we use provider/model format if it's a known model
+            if model_id == "gemini-3-flash-preview":
+                model_id = "google/gemini-3-flash-preview"
+
+            await self._send_request(
+                "session/setModel",
+                {"sessionId": self._session_id, "modelId": model_id},
+            )
+
+    async def _stderr_loop(self):
+        try:
+            while True:
+                line = await self._process.stderr.readline()
+                if not line:
+                    break
+                print(f"DEBUG [opencode-stderr]: {line.decode().strip()}")
+        except Exception:
+            pass
 
     async def _read_loop(self):
         try:
+            buffer = bytearray()
             while True:
-                line = await self._reader.readline()
-                if not line:
+                chunk = await self._reader.read(4096)
+                if not chunk:
                     break
-                try:
-                    data = json.loads(line)
-                    if "method" in data:
-                        if data["method"] == "session/update":
-                            await self._response_queue.put(data["params"]["update"])
-                    elif "id" in data:
-                        req_id = data["id"]
-                        if req_id in self._pending_requests:
-                            self._pending_requests[req_id].set_result(data)
-                except Exception as e:
-                    # Ignore decode errors for non-json output (logs, etc.)
-                    pass
+
+                buffer.extend(chunk)
+                while b"\n" in buffer:
+                    line, buffer = buffer.split(b"\n", 1)
+                    line_str = line.decode().strip()
+                    if not line_str:
+                        continue
+
+                    try:
+                        data = json.loads(line_str)
+                        if "method" in data:
+                            if data["method"] == "session/update":
+                                await self._response_queue.put(data["params"]["update"])
+                        elif "id" in data:
+                            req_id = data["id"]
+                            if req_id in self._pending_requests:
+                                self._pending_requests[req_id].set_result(data)
+                    except Exception:
+                        pass
         except asyncio.CancelledError:
+            pass
+        except Exception:
             pass
 
     async def _send_request(self, method: str, params: dict) -> dict:
         req_id = self._request_id
         self._request_id += 1
-        
+
         loop = asyncio.get_running_loop()
         future = loop.create_future()
         self._pending_requests[req_id] = future
-        
-        req = {
-            "jsonrpc": "2.0",
-            "id": req_id,
-            "method": method,
-            "params": params
-        }
-        
+
+        req = {"jsonrpc": "2.0", "id": req_id, "method": method, "params": params}
+
         try:
             self._writer.write(json.dumps(req).encode() + b"\n")
             await self._writer.drain()
-            
-            # Wait for response with timeout
-            response = await asyncio.wait_for(future, timeout=30.0)
-            
+
+            # Wait for response with longer timeout (120s)
+            try:
+                response = await asyncio.wait_for(future, timeout=120.0)
+            except asyncio.TimeoutError:
+                raise OpenCodeSDKError(
+                    f"Request {method} (ID: {req_id}) timed out after 120s"
+                )
+
             if "error" in response:
                 error = response["error"]
-                raise OpenCodeSDKError(f"ACP Error ({error.get('code')}): {error.get('message')}")
-            
+                raise OpenCodeSDKError(
+                    f"ACP Error ({error.get('code')}): {error.get('message')}"
+                )
+
             return response.get("result", {})
         finally:
             self._pending_requests.pop(req_id, None)
 
     async def query(self, prompt: str):
         if not self._session_id:
+            print("DEBUG: Client not connected, connecting now...")
             await self.connect()
-            
+
         params = {
             "sessionId": self._session_id,
-            "prompt": [{"type": "text", "text": prompt}]
+            "prompt": [{"type": "text", "text": prompt}],
         }
         # ACP session/prompt returns immediately, updates come via session/update
         await self._send_request("session/prompt", params)
 
     async def receive_response(self) -> AsyncIterator[Union[Message, ResultMessage]]:
         while True:
-            update = await self._response_queue.get()
-            
+            try:
+                # Use a timeout for receiving chunks to avoid hanging forever
+                update = await asyncio.wait_for(
+                    self._response_queue.get(), timeout=300.0
+                )
+            except asyncio.TimeoutError:
+                print("DEBUG: Timed out waiting for session update")
+                yield ResultMessage(status="error")
+                return
+
             u_type = update.get("sessionUpdate") or update.get("type")
-            
+            print(f"DEBUG: Processing update type: {u_type}")
+
             if u_type == "agent_thought":
                 # thinking = update.get("thought", "")
                 pass
@@ -158,27 +227,42 @@ class OpenCodeSDKClient:
                 if content.get("type") == "text":
                     yield AssistantMessage(content=[TextBlock(text=content["text"])])
             elif u_type == "tool_call":
-                yield AssistantMessage(content=[ToolUseBlock(
-                    id=update["toolCallId"],
-                    name=update["title"],
-                    input=update.get("rawInput", {})
-                )])
+                yield AssistantMessage(
+                    content=[
+                        ToolUseBlock(
+                            id=update["toolCallId"],
+                            name=update["title"],
+                            input=update.get("rawInput", {}),
+                        )
+                    ]
+                )
             elif u_type == "step-finish":
                 # In ACP, step-finish usually means the agent is done with the current turn
+                print("DEBUG: Turn finished (step-finish)")
                 yield ResultMessage(status="success")
                 return
-            
-            # TODO: Handle more ACP update types (e.g. tool_call_update, errors)
+            elif u_type == "session-finish":
+                print("DEBUG: Session finished (session-finish)")
+                yield ResultMessage(status="success")
+                return
 
     async def disconnect(self):
+        print("DEBUG: Disconnecting...")
         for task in self._background_tasks:
             task.cancel()
+
+        if self._background_tasks:
+            # Wait for tasks to be cancelled
+            await asyncio.gather(*self._background_tasks, return_exceptions=True)
+            self._background_tasks = []
+
         if self._process:
             try:
                 self._process.terminate()
                 await self._process.wait()
             except:
                 pass
+            self._process = None
 
     async def __aenter__(self):
         await self.connect()
@@ -186,6 +270,7 @@ class OpenCodeSDKClient:
 
     async def __aexit__(self, exc_type, exc, tb):
         await self.disconnect()
+
 
 async def query(prompt: str, **kwargs) -> str:
     """Simplified query function."""

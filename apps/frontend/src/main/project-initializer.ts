@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, writeFileSync, readFileSync, appendFileSync } from 'fs';
+import { existsSync, mkdirSync, writeFileSync, readFileSync, appendFileSync, renameSync } from 'fs';
 import path from 'path';
 import { execFileSync } from 'child_process';
 import { getToolPath } from './cli-tool-manager';
@@ -17,6 +17,57 @@ function debug(message: string, data?: Record<string, unknown>): void {
     }
   }
 }
+
+/**
+ * Migrate a project from AutoClaude to AutoOpenCode.
+ * Renames .AutoClaude to .AutoOpenCode.
+ */
+export function migrateFromAutoClaude(projectPath: string): InitializationResult {
+  debug('migrateFromAutoClaude called', { projectPath });
+
+  const dotAutoClaudePath = path.join(projectPath, '.AutoClaude');
+  const dotAutoOpenCodePath = path.join(projectPath, '.AutoOpenCode');
+
+  if (!existsSync(dotAutoClaudePath)) {
+    return {
+      success: false,
+      error: 'Project does not have AutoClaude data (.AutoClaude directory not found)'
+    };
+  }
+
+  if (existsSync(dotAutoOpenCodePath)) {
+    return {
+      success: false,
+      error: 'Project already has AutoOpenCode data (.AutoOpenCode already exists)'
+    };
+  }
+
+  try {
+    debug('Renaming .AutoClaude to .AutoOpenCode');
+    renameSync(dotAutoClaudePath, dotAutoOpenCodePath);
+    
+    // Also update .gitignore if it exists
+    const gitignorePath = path.join(projectPath, '.gitignore');
+    if (existsSync(gitignorePath)) {
+      let content = readFileSync(gitignorePath, 'utf-8');
+      if (content.includes('.AutoClaude/')) {
+        debug('Updating .gitignore: replacing .AutoClaude/ with .AutoOpenCode/');
+        content = content.replace(/\.AutoClaude\//g, '.AutoOpenCode/');
+        writeFileSync(gitignorePath, content, 'utf-8');
+      }
+    }
+
+    return { success: true };
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error during migration';
+    debug('Migration failed', { error: errorMessage });
+    return {
+      success: false,
+      error: errorMessage
+    };
+  }
+}
+
 
 /**
  * Git status information for a project

@@ -10,6 +10,12 @@ import type { AgentProfile, PhaseModelConfig, FeatureModelConfig, FeatureThinkin
 // ============================================
 
 export const AVAILABLE_MODELS = [
+  { value: 'gemini-3-pro', label: 'Google Gemini 3 Pro' },
+  { value: 'gemini-3-flash', label: 'Google Gemini 3 Flash' },
+  { value: 'gemini-2.5-pro', label: 'Google Gemini 2.5 Pro' },
+  { value: 'gemini-2.5-flash', label: 'Google Gemini 2.5 Flash' },
+  { value: 'gemini-2-pro', label: 'Google Gemini 2 Pro' },
+  { value: 'gemini-2-flash', label: 'Google Gemini 2 Flash' },
   { value: 'opus', label: 'OpenCode Opus 4.5' },
   { value: 'sonnet', label: 'OpenCode Sonnet 4.5' },
   { value: 'haiku', label: 'OpenCode Haiku 4.5' }
@@ -17,10 +23,17 @@ export const AVAILABLE_MODELS = [
 
 // Maps model shorthand to actual OpenCode model IDs
 export const MODEL_ID_MAP: Record<string, string> = {
-  opus: 'opencode-opus-4-5-20251101',
-  sonnet: 'opencode-sonnet-4-5-20250929',
-  haiku: 'opencode-haiku-4-5-20251001'
+  'gemini-3-pro': 'google/gemini-3-pro-preview',
+  'gemini-3-flash': 'google/gemini-3-flash-preview',
+  'gemini-2.5-pro': 'google/gemini-2.5-pro',
+  'gemini-2.5-flash': 'google/gemini-2.5-flash',
+  'gemini-2-pro': 'google/gemini-2.0-pro',
+  'gemini-2-flash': 'google/gemini-2.0-flash',
+  opus: 'google/gemini-3-flash-preview',
+  sonnet: 'google/gemini-3-flash-preview',
+  haiku: 'google/gemini-3-flash-preview'
 } as const;
+
 
 // Maps thinking levels to budget tokens (null = no extended thinking)
 export const THINKING_BUDGET_MAP: Record<string, number | null> = {
@@ -111,8 +124,13 @@ export const QUICK_PHASE_THINKING: import('../types/settings').PhaseThinkingConf
   qa: 'low'
 };
 
-// Default phase configuration (used for fallback, matches 'Balanced' profile for cost-effectiveness)
-export const DEFAULT_PHASE_MODELS: PhaseModelConfig = BALANCED_PHASE_MODELS;
+// Default phase configuration (used for fallback, matches 'Gemini Flash' profile for cost-effectiveness)
+export const DEFAULT_PHASE_MODELS: PhaseModelConfig = {
+  spec: 'gemini-3-flash',
+  planning: 'gemini-3-flash',
+  coding: 'gemini-3-flash',
+  qa: 'gemini-3-flash'
+};
 export const DEFAULT_PHASE_THINKING: import('../types/settings').PhaseThinkingConfig = BALANCED_PHASE_THINKING;
 
 // ============================================

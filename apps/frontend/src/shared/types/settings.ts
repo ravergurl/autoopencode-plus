@@ -161,7 +161,18 @@ export interface ColorThemeDefinition {
 export type ThinkingLevel = 'none' | 'low' | 'medium' | 'high' | 'ultrathink';
 
 // Model type shorthand
-export type ModelTypeShort = 'haiku' | 'sonnet' | 'opus';
+export type ModelTypeShort =
+  | 'haiku'
+  | 'sonnet'
+  | 'opus'
+  | 'gemini-3-pro'
+  | 'gemini-3-flash'
+  | 'gemini-2.5-pro'
+  | 'gemini-2.5-flash'
+  | 'gemini-2-pro'
+  | 'gemini-2-flash'
+  | string;
+
 
 // Phase-based model configuration for Auto profile
 // Each phase can use a different model optimized for that task type

@@ -811,6 +811,8 @@ export interface ElectronAPI {
   installOpenCodeCodeVersion: (version: string) => Promise<IPCResult<{ command: string; version: string }>>;
   getOpenCodeCodeInstallations: () => Promise<IPCResult<import('./cli').OpenCodeInstallationList>>;
   setOpenCodeCodeActivePath: (cliPath: string) => Promise<IPCResult<{ path: string }>>;
+  getOpenCodeModels: (provider?: string) => Promise<IPCResult<{ modelId: string; name: string }[]>>;
+  migrateFromAutoClaude: (autoClaudePath: string) => Promise<IPCResult<{ projectId: string }>>;
 
   // Debug operations
   getDebugInfo: () => Promise<{

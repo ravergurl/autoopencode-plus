@@ -28,20 +28,20 @@ class ToolResultBlock:
 
 ContentBlock = Union[TextBlock, ThinkingBlock, ToolUseBlock, ToolResultBlock]
 
-@dataclass
+@dataclass(kw_only=True)
 class Message:
     role: str
     content: List[ContentBlock]
 
-@dataclass
+@dataclass(kw_only=True)
 class AssistantMessage(Message):
     role: str = "assistant"
 
-@dataclass
+@dataclass(kw_only=True)
 class UserMessage(Message):
     role: str = "user"
 
-@dataclass
+@dataclass(kw_only=True)
 class SystemMessage(Message):
     role: str = "system"
 

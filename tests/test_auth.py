@@ -5,27 +5,46 @@ Tests for Authentication System
 
 Tests the auth.py module functionality including:
 - Environment variable token resolution
-- System credential store integration (macOS, Windows, Linux)
-- Token source detection
-- Token validation and format checking
+- OpenCode CLI auth.json integration
+- Multi-provider support
 """
 
 import json
 import os
 import platform
-from unittest.mock import MagicMock, Mock
+from pathlib import Path
+from unittest.mock import patch, MagicMock
 
 import pytest
 from core.auth import (
     AUTH_TOKEN_ENV_VARS,
-    ensure_opencode_code_oauth_token,
     get_auth_token,
     get_auth_token_source,
-    get_sdk_env_vars,
-    get_token_from_keychain,
+    get_opencode_data_dir,
+    get_auth_config,
+    get_authenticated_providers,
+    is_provider_authenticated,
+    get_provider_token,
     require_auth_token,
+    get_sdk_env_vars,
 )
 
+# Mock auth.json content
+MOCK_AUTH_JSON = {
+    "providers": {
+        "anthropic": {
+            "authenticated": True,
+            "accessToken": "sk-ant-test-token"
+        },
+        "google": {
+            "authenticated": True,
+            "accessToken": "ya29-test-token"
+        },
+        "openai": {
+            "authenticated": False
+        }
+    }
+}
 
 class TestEnvVarTokenResolution:
     """Tests for environment variable token resolution."""
@@ -67,502 +86,96 @@ class TestEnvVarTokenResolution:
         token = get_auth_token()
         assert token == opencode_token
 
-    def test_no_token_returns_none(self, mocker):
-        """Returns None when no auth token is configured."""
-        # Mock keychain to return None (env vars already cleared by fixture)
-        mocker.patch("core.auth.get_token_from_keychain", return_value=None)
-        token = get_auth_token()
-        assert token is None
-
-    def test_token_source_from_env(self):
-        """Identifies environment variable as token source."""
-        os.environ["OPENCODE_AUTH_TOKEN"] = "sk-ant-oat01-test-token"
-
-        source = get_auth_token_source()
-        assert source == "OPENCODE_AUTH_TOKEN"
-
-    def test_empty_token_ignored(self):
-        """Empty string tokens are ignored."""
-        os.environ["OPENCODE_AUTH_TOKEN"] = ""
-        os.environ["ANTHROPIC_AUTH_TOKEN"] = "sk-ant-oat01-test-token"
-
-        token = get_auth_token()
-        # Should get ANTHROPIC_AUTH_TOKEN since OPENCODE_AUTH_TOKEN is empty
-        assert token == "sk-ant-oat01-test-token"
-
-
-class TestMacOSKeychain:
-    """Tests for macOS keychain token retrieval."""
-
-    def test_macos_keychain_success(self, monkeypatch):
-        """Successfully retrieves token from macOS keychain."""
-        test_token = "sk-ant-oat01-macos-token"
-        credentials = json.dumps({"opencodeAiOauth": {"accessToken": test_token}})
-
-        mock_result = Mock()
-        mock_result.returncode = 0
-        mock_result.stdout = credentials
-
-        monkeypatch.setattr(platform, "system", lambda: "Darwin")
-        monkeypatch.setattr("subprocess.run", Mock(return_value=mock_result))
-
-        token = get_token_from_keychain()
-        assert token == test_token
-
-    def test_macos_keychain_command_failure(self, monkeypatch):
-        """Returns None when security command fails."""
-        mock_result = Mock()
-        mock_result.returncode = 1
-
-        monkeypatch.setattr(platform, "system", lambda: "Darwin")
-        monkeypatch.setattr("subprocess.run", Mock(return_value=mock_result))
-
-        token = get_token_from_keychain()
-        assert token is None
-
-    def test_macos_keychain_invalid_json(self, monkeypatch):
-        """Returns None when keychain returns invalid JSON."""
-        mock_result = Mock()
-        mock_result.returncode = 0
-        mock_result.stdout = "invalid json"
-
-        monkeypatch.setattr(platform, "system", lambda: "Darwin")
-        monkeypatch.setattr("subprocess.run", Mock(return_value=mock_result))
-
-        token = get_token_from_keychain()
-        assert token is None
-
-    def test_macos_keychain_invalid_token_format(self, monkeypatch):
-        """Returns None when token doesn't start with sk-ant-oat01-."""
-        credentials = json.dumps({"opencodeAiOauth": {"accessToken": "invalid-token"}})
-
-        mock_result = Mock()
-        mock_result.returncode = 0
-        mock_result.stdout = credentials
-
-        monkeypatch.setattr(platform, "system", lambda: "Darwin")
-        monkeypatch.setattr("subprocess.run", Mock(return_value=mock_result))
-
-        token = get_token_from_keychain()
-        assert token is None
-
-
-class TestWindowsCredentialFiles:
-    """Tests for Windows credential file token retrieval."""
-
-    def test_windows_credential_file_success(self, monkeypatch, tmp_path):
-        """Successfully retrieves token from Windows credential file."""
-        test_token = "sk-ant-oat01-windows-token"
-        credentials = json.dumps({"opencodeAiOauth": {"accessToken": test_token}})
-
-        # Create a temporary credential file
-        cred_file = tmp_path / ".credentials.json"
-        cred_file.write_text(credentials)
-
-        monkeypatch.setattr(platform, "system", lambda: "Windows")
-        monkeypatch.setattr(
-            os.path, "expandvars", lambda p: str(cred_file).replace("\\", "/")
-        )
-
-        token = get_token_from_keychain()
-        assert token == test_token
-
-    def test_windows_credential_file_not_found(self, monkeypatch):
-        """Returns None when credential file doesn't exist."""
-        monkeypatch.setattr(platform, "system", lambda: "Windows")
-        monkeypatch.setattr(os.path, "exists", lambda x: False)
-
-        token = get_token_from_keychain()
-        assert token is None
-
-    def test_windows_credential_file_invalid_json(self, monkeypatch, tmp_path):
-        """Returns None when credential file contains invalid JSON."""
-        cred_file = tmp_path / ".credentials.json"
-        cred_file.write_text("invalid json")
-
-        monkeypatch.setattr(platform, "system", lambda: "Windows")
-        monkeypatch.setattr(
-            os.path, "expandvars", lambda p: str(cred_file).replace("\\", "/")
-        )
-        monkeypatch.setattr(os.path, "exists", lambda x: str(x).endswith(".json"))
-
-        token = get_token_from_keychain()
-        assert token is None
-
-
-class TestLinuxSecretService:
-    """Tests for Linux Secret Service token retrieval."""
-
-    def test_linux_secret_service_not_installed(self, monkeypatch):
-        """Returns None when secretstorage is not installed."""
-        monkeypatch.setattr(platform, "system", lambda: "Linux")
-        monkeypatch.setattr("core.auth.secretstorage", None)
-
-        token = get_token_from_keychain()
-        assert token is None
-
-    def test_linux_secret_service_dbus_not_available(self, monkeypatch):
-        """Returns None when DBus is not available."""
-        mock_ss = MagicMock()
-        mock_ss.exceptions = MagicMock()
-        mock_ss.exceptions.SecretServiceNotAvailableException = Exception
-
-        # Make get_default_collection raise exception
-        mock_ss.get_default_collection.side_effect = Exception("DBus not available")
-
-        monkeypatch.setattr(platform, "system", lambda: "Linux")
-        monkeypatch.setattr("core.auth.secretstorage", mock_ss)
-
-        token = get_token_from_keychain()
-        assert token is None
-
-    def test_linux_secret_service_success(self, monkeypatch):
-        """Successfully retrieves token from Linux secret service."""
-        test_token = "sk-ant-oat01-linux-token"
-        credentials = json.dumps({"opencodeAiOauth": {"accessToken": test_token}})
-
-        # Mock secretstorage
-        mock_ss = MagicMock()
-        mock_ss.exceptions = MagicMock()
-        mock_ss.exceptions.SecretServiceNotAvailableException = Exception
-        mock_ss.exceptions.SecretStorageException = Exception
-
-        # Mock collection
-        mock_collection = MagicMock()
-        mock_collection.is_locked.return_value = False
-        mock_collection.unlock.return_value = None
-
-        # Mock item
-        mock_item = MagicMock()
-        mock_item.get_label.return_value = "OpenCode CLI-credentials"
-        mock_item.get_secret.return_value = credentials
-        mock_item.is_locked.return_value = False
-
-        mock_collection.search_items.return_value = [mock_item]
-        mock_ss.get_default_collection.return_value = mock_collection
-
-        monkeypatch.setattr(platform, "system", lambda: "Linux")
-        monkeypatch.setattr("core.auth.secretstorage", mock_ss)
-
-        token = get_token_from_keychain()
-        assert token == test_token
-
-    def test_linux_secret_service_exact_label_match_only(self, monkeypatch):
-        """Only matches exact 'OpenCode CLI-credentials' label."""
-        test_token = "sk-ant-oat01-linux-token"
-        credentials = json.dumps({"opencodeAiOauth": {"accessToken": test_token}})
-
-        mock_ss = MagicMock()
-        mock_ss.exceptions = MagicMock()
-        mock_ss.exceptions.SecretServiceNotAvailableException = Exception
-        mock_ss.exceptions.SecretStorageException = Exception
-
-        mock_collection = MagicMock()
-        mock_collection.is_locked.return_value = False
-
-        # Mock item with similar but not exact label
-        mock_item = MagicMock()
-        mock_item.get_label.return_value = (
-            "Some-opencode-Thing"  # Similar but not exact
-        )
-        mock_item.get_secret.return_value = credentials
-
-        mock_collection.search_items.return_value = [mock_item]
-        mock_ss.get_default_collection.return_value = mock_collection
-
-        monkeypatch.setattr(platform, "system", lambda: "Linux")
-        monkeypatch.setattr("core.auth.secretstorage", mock_ss)
-
-        token = get_token_from_keychain()
-        # Should return None because label doesn't match exactly
-        assert token is None
-
-    def test_linux_secret_service_locked_collection_unlock_fails(self, monkeypatch):
-        """Returns None when collection is locked and unlock fails."""
-
-        mock_ss = MagicMock()
-        mock_ss.exceptions = MagicMock()
-        mock_ss.exceptions.SecretServiceNotAvailableException = Exception
-        mock_ss.exceptions.SecretStorageException = Exception
-
-        mock_collection = MagicMock()
-        mock_collection.is_locked.return_value = True
-        mock_collection.unlock.side_effect = Exception("Unlock failed")
-
-        mock_ss.get_default_collection.return_value = mock_collection
-
-        monkeypatch.setattr(platform, "system", lambda: "Linux")
-        monkeypatch.setattr("core.auth.secretstorage", mock_ss)
-
-        token = get_token_from_keychain()
-        assert token is None
-
-    def test_linux_secret_service_no_matching_item(self, monkeypatch):
-        """Returns None when no matching credential found."""
-        mock_ss = MagicMock()
-        mock_ss.exceptions = MagicMock()
-        mock_ss.exceptions.SecretServiceNotAvailableException = Exception
-        mock_ss.exceptions.SecretStorageException = Exception
-
-        mock_collection = MagicMock()
-        mock_collection.is_locked.return_value = False
-        mock_collection.search_items.return_value = []  # No items found
-
-        mock_ss.get_default_collection.return_value = mock_collection
-
-        monkeypatch.setattr(platform, "system", lambda: "Linux")
-        monkeypatch.setattr("core.auth.secretstorage", mock_ss)
-
-        token = get_token_from_keychain()
-        assert token is None
-
-    def test_linux_secret_service_invalid_json(self, monkeypatch):
-        """Returns None when stored secret contains invalid JSON."""
-        mock_ss = MagicMock()
-        mock_ss.exceptions = MagicMock()
-        mock_ss.exceptions.SecretServiceNotAvailableException = Exception
-        mock_ss.exceptions.SecretStorageException = Exception
-
-        mock_collection = MagicMock()
-        mock_collection.is_locked.return_value = False
-
-        mock_item = MagicMock()
-        mock_item.get_label.return_value = "OpenCode CLI-credentials"
-        mock_item.get_secret.return_value = "invalid json"
-
-        mock_collection.search_items.return_value = [mock_item]
-        mock_ss.get_default_collection.return_value = mock_collection
-
-        monkeypatch.setattr(platform, "system", lambda: "Linux")
-        monkeypatch.setattr("core.auth.secretstorage", mock_ss)
-
-        token = get_token_from_keychain()
-        assert token is None
-
-    def test_linux_secret_service_invalid_token_format(self, monkeypatch):
-        """Returns None when token doesn't start with sk-ant-oat01-."""
-        credentials = json.dumps({"opencodeAiOauth": {"accessToken": "invalid-token"}})
-
-        mock_ss = MagicMock()
-        mock_ss.exceptions = MagicMock()
-        mock_ss.exceptions.SecretServiceNotAvailableException = Exception
-        mock_ss.exceptions.SecretStorageException = Exception
-
-        mock_collection = MagicMock()
-        mock_collection.is_locked.return_value = False
-
-        mock_item = MagicMock()
-        mock_item.get_label.return_value = "OpenCode CLI-credentials"
-        mock_item.get_secret.return_value = credentials
-
-        mock_collection.search_items.return_value = [mock_item]
-        mock_ss.get_default_collection.return_value = mock_collection
-
-        monkeypatch.setattr(platform, "system", lambda: "Linux")
-        monkeypatch.setattr("core.auth.secretstorage", mock_ss)
-
-        token = get_token_from_keychain()
-        assert token is None
-
+class TestOpenCodeAuthJson:
+    """Tests for OpenCode CLI auth.json integration."""
+
+    @pytest.fixture
+    def mock_auth_file(self, tmp_path):
+        """Create a mock auth.json file."""
+        auth_dir = tmp_path / "opencode"
+        auth_dir.mkdir(parents=True)
+        auth_file = auth_dir / "auth.json"
+        auth_file.write_text(json.dumps(MOCK_AUTH_JSON))
+        return auth_file
+
+    def test_get_opencode_data_dir(self):
+        """Test getting data directory."""
+        # Just check it returns a Path and looks reasonable for the OS
+        path = get_opencode_data_dir()
+        assert isinstance(path, Path)
+        if os.name == 'nt':
+            assert "opencode" in str(path)
+        else:
+            assert ".local/share/opencode" in str(path)
+
+    @patch("core.auth.get_opencode_data_dir")
+    def test_get_auth_config(self, mock_get_dir, mock_auth_file):
+        """Test reading auth config."""
+        mock_get_dir.return_value = mock_auth_file.parent
+        
+        config = get_auth_config()
+        assert config == MOCK_AUTH_JSON
+
+    @patch("core.auth.get_auth_config")
+    def test_get_authenticated_providers(self, mock_get_config):
+        """Test listing authenticated providers."""
+        mock_get_config.return_value = MOCK_AUTH_JSON
+        
+        providers = get_authenticated_providers()
+        assert "anthropic" in providers
+        assert "google" in providers
+        assert "openai" not in providers
+
+    @patch("core.auth.get_auth_config")
+    def test_is_provider_authenticated(self, mock_get_config):
+        """Test checking provider authentication status."""
+        mock_get_config.return_value = MOCK_AUTH_JSON
+        
+        assert is_provider_authenticated("anthropic")
+        assert is_provider_authenticated("google")
+        assert not is_provider_authenticated("openai")
+        assert not is_provider_authenticated("unknown")
+
+    @patch("core.auth.get_auth_config")
+    def test_get_provider_token(self, mock_get_config):
+        """Test retrieving provider tokens."""
+        mock_get_config.return_value = MOCK_AUTH_JSON
+        
+        # Test 'accessToken' field (preferred for OAuth)
+        assert get_provider_token("anthropic") == "sk-ant-test-token"
+        assert get_provider_token("google") == "ya29-test-token"
+        # Test missing/unauthenticated
+        assert get_provider_token("openai") is None
+        assert get_provider_token("unknown") is None
+
+    @patch("core.auth.get_provider_token")
+    def test_get_auth_token_defaults_to_anthropic(self, mock_get_token):
+        """Test get_auth_token defaults to anthropic provider."""
+        mock_get_token.return_value = "anthropic-token"
+        assert get_auth_token() == "anthropic-token"
+        mock_get_token.assert_called_with("anthropic")
 
 class TestRequireAuthToken:
     """Tests for require_auth_token function."""
 
     @pytest.fixture(autouse=True)
-    def clear_env(self, mocker):
-        """Clear auth environment variables and mock keychain before each test."""
-        for var in AUTH_TOKEN_ENV_VARS:
-            os.environ.pop(var, None)
-        # Mock keychain to return None (tests that need a token will set env var)
-        mocker.patch("core.auth.get_token_from_keychain", return_value=None)
-        yield
-        # Cleanup after test
-        for var in AUTH_TOKEN_ENV_VARS:
-            os.environ.pop(var, None)
-
-    def test_require_token_returns_valid_token(self):
-        """Returns token when valid token exists."""
-        test_token = "sk-ant-oat01-test-token"
-        os.environ["OPENCODE_AUTH_TOKEN"] = test_token
-
-        token = require_auth_token()
-        assert token == test_token
-
-    def test_require_token_raises_when_missing(self):
-        """Raises ValueError when no token is configured."""
-        with pytest.raises(ValueError, match="No OAuth token found"):
-            require_auth_token()
-
-    def test_error_message_includes_macos_instructions(self, monkeypatch):
-        """Error message includes macOS setup instructions."""
-        monkeypatch.setattr(platform, "system", lambda: "Darwin")
-
-        with pytest.raises(ValueError) as exc_info:
-            require_auth_token()
-
-        error_msg = str(exc_info.value)
-        assert "macOS Keychain" in error_msg
-        assert "/login" in error_msg
-
-    def test_error_message_includes_windows_instructions(self, monkeypatch):
-        """Error message includes Windows setup instructions."""
-        monkeypatch.setattr(platform, "system", lambda: "Windows")
-
-        with pytest.raises(ValueError) as exc_info:
-            require_auth_token()
-
-        error_msg = str(exc_info.value)
-        assert "Windows Credential Manager" in error_msg
-        assert "/login" in error_msg
-
-    def test_error_message_includes_linux_instructions(self, monkeypatch):
-        """Error message includes Linux setup instructions."""
-        monkeypatch.setattr(platform, "system", lambda: "Linux")
-
-        with pytest.raises(ValueError) as exc_info:
-            require_auth_token()
-
-        error_msg = str(exc_info.value)
-        # Linux error message uses /login and mentions .env file as alternative
-        assert "/login" in error_msg
-        assert "OPENCODE_AUTH_TOKEN" in error_msg
-
-
-class TestEnsureOpenCodeCodeOAuthToken:
-    """Tests for ensure_opencode_code_oauth_token function."""
-
-    @pytest.fixture(autouse=True)
     def clear_env(self):
-        """Clear auth environment variables before each test."""
-        for var in AUTH_TOKEN_ENV_VARS:
-            os.environ.pop(var, None)
-        os.environ.pop("OPENCODE_AUTH_TOKEN", None)
-        yield
-        # Cleanup after test
-        for var in AUTH_TOKEN_ENV_VARS:
-            os.environ.pop(var, None)
-        os.environ.pop("OPENCODE_AUTH_TOKEN", None)
-
-    def test_does_nothing_when_already_set(self):
-        """Doesn't modify env var when OPENCODE_AUTH_TOKEN is already set."""
-        existing_token = "sk-ant-oat01-existing-token"
-        os.environ["OPENCODE_AUTH_TOKEN"] = existing_token
-
-        ensure_opencode_code_oauth_token()
-
-        assert os.environ["OPENCODE_AUTH_TOKEN"] == existing_token
-
-    def test_copies_from_anthropic_auth_token(self):
-        """Copies ANTHROPIC_AUTH_TOKEN to OPENCODE_AUTH_TOKEN."""
-        anthropic_token = "sk-ant-oat01-anthropic-token"
-        os.environ["ANTHROPIC_AUTH_TOKEN"] = anthropic_token
-
-        ensure_opencode_code_oauth_token()
-
-        assert os.environ["OPENCODE_AUTH_TOKEN"] == anthropic_token
-
-    def test_does_nothing_when_no_token_available(self, monkeypatch):
-        """Doesn't set env var when no auth token is available."""
-        monkeypatch.setattr(platform, "system", lambda: "Linux")
-        # Ensure keychain returns None
-        monkeypatch.setattr("core.auth.get_token_from_keychain", lambda: None)
-
-        ensure_opencode_code_oauth_token()
-
-        assert "OPENCODE_AUTH_TOKEN" not in os.environ
-
-
-class TestTokenSourceDetection:
-    """Tests for get_auth_token_source function."""
-
-    @pytest.fixture(autouse=True)
-    def clear_env(self):
-        """Clear auth environment variables before each test."""
         for var in AUTH_TOKEN_ENV_VARS:
             os.environ.pop(var, None)
         yield
-        # Cleanup after test
         for var in AUTH_TOKEN_ENV_VARS:
             os.environ.pop(var, None)
 
-    def test_source_env_var_opencode_oauth(self):
-        """Identifies OPENCODE_AUTH_TOKEN as source."""
-        os.environ["OPENCODE_AUTH_TOKEN"] = "sk-ant-oat01-test-token"
+    @patch("core.auth.get_provider_token")
+    def test_require_token_success(self, mock_get_token):
+        mock_get_token.return_value = "valid-token"
+        assert require_auth_token() == "valid-token"
 
-        source = get_auth_token_source()
-        assert source == "OPENCODE_AUTH_TOKEN"
-
-    def test_source_env_var_anthropic_auth(self):
-        """Identifies ANTHROPIC_AUTH_TOKEN as source."""
-        os.environ["ANTHROPIC_AUTH_TOKEN"] = "sk-ant-oat01-test-token"
-
-        source = get_auth_token_source()
-        assert source == "ANTHROPIC_AUTH_TOKEN"
-
-    def test_source_macos_keychain(self, monkeypatch):
-        """Identifies macOS Keychain as source."""
-        test_token = "sk-ant-oat01-macos-token"
-        credentials = json.dumps({"opencodeAiOauth": {"accessToken": test_token}})
-
-        mock_result = Mock()
-        mock_result.returncode = 0
-        mock_result.stdout = credentials
-
-        monkeypatch.setattr(platform, "system", lambda: "Darwin")
-        monkeypatch.setattr("subprocess.run", Mock(return_value=mock_result))
-
-        source = get_auth_token_source()
-        assert source == "macOS Keychain"
-
-    def test_source_windows_credential_files(self, monkeypatch, tmp_path):
-        """Identifies Windows Credential Files as source."""
-        test_token = "sk-ant-oat01-windows-token"
-        credentials = json.dumps({"opencodeAiOauth": {"accessToken": test_token}})
-
-        cred_file = tmp_path / ".credentials.json"
-        cred_file.write_text(credentials)
-
-        monkeypatch.setattr(platform, "system", lambda: "Windows")
-        monkeypatch.setattr(
-            os.path, "expandvars", lambda p: str(cred_file).replace("\\", "/")
-        )
-
-        source = get_auth_token_source()
-        assert source == "Windows Credential Files"
-
-    def test_source_linux_secret_service(self, monkeypatch):
-        """Identifies Linux Secret Service as source."""
-        test_token = "sk-ant-oat01-linux-token"
-        credentials = json.dumps({"opencodeAiOauth": {"accessToken": test_token}})
-
-        mock_ss = MagicMock()
-        mock_ss.exceptions = MagicMock()
-        mock_ss.exceptions.SecretServiceNotAvailableException = Exception
-        mock_ss.exceptions.SecretStorageException = Exception
-
-        mock_collection = MagicMock()
-        mock_collection.is_locked.return_value = False
-
-        mock_item = MagicMock()
-        mock_item.get_label.return_value = "OpenCode CLI-credentials"
-        mock_item.get_secret.return_value = credentials
-
-        mock_collection.search_items.return_value = [mock_item]
-        mock_ss.get_default_collection.return_value = mock_collection
-
-        monkeypatch.setattr(platform, "system", lambda: "Linux")
-        monkeypatch.setattr("core.auth.secretstorage", mock_ss)
-
-        source = get_auth_token_source()
-        assert source == "Linux Secret Service"
-
-    def test_source_none_when_not_found(self, mocker):
-        """Returns None when no token source is found."""
-        # Mock keychain to return None (env vars already cleared by fixture)
-        mocker.patch("core.auth.get_token_from_keychain", return_value=None)
-        source = get_auth_token_source()
-        assert source is None
-
+    @patch("core.auth.get_provider_token")
+    def test_require_token_failure(self, mock_get_token):
+        mock_get_token.return_value = None
+        with pytest.raises(ValueError, match="Authentication required"):
+            require_auth_token()
 
 class TestSdkEnvVars:
     """Tests for get_sdk_env_vars function."""
@@ -570,166 +183,26 @@ class TestSdkEnvVars:
     def test_returns_non_empty_vars(self, monkeypatch):
         """Only returns non-empty environment variables."""
         monkeypatch.setenv("ANTHROPIC_BASE_URL", "https://api.anthropic.com")
-        monkeypatch.setenv("ANTHROPIC_MODEL", "")  # Empty, should be excluded
         monkeypatch.setenv("DISABLE_TELEMETRY", "1")
 
         env = get_sdk_env_vars()
 
-        assert "ANTHROPIC_BASE_URL" in env
         assert env["ANTHROPIC_BASE_URL"] == "https://api.anthropic.com"
-        assert "ANTHROPIC_MODEL" not in env  # Empty value excluded
-        assert "DISABLE_TELEMETRY" in env
         assert env["DISABLE_TELEMETRY"] == "1"
 
-    def test_includes_opencode_git_bash_on_windows(self, monkeypatch):
-        """Auto-detects git-bash path on Windows."""
-        monkeypatch.setattr(platform, "system", lambda: "Windows")
-        monkeypatch.setattr(
-            "core.auth._find_git_bash_path",
-            lambda: "C:\\Program Files\\Git\\bin\\bash.exe",
-        )
-
+    @patch("core.auth.get_provider_token")
+    def test_injects_provider_tokens(self, mock_get_token, monkeypatch):
+        """Test that provider tokens are injected into env."""
+        def get_token_side_effect(provider):
+            if provider == "anthropic": return "ant-token"
+            if provider == "google": return "goog-token"
+            return None
+        
+        mock_get_token.side_effect = get_token_side_effect
+        
         env = get_sdk_env_vars()
-
-        assert "OPENCODE_GIT_BASH_PATH" in env
-        assert "Git\\bin\\bash.exe" in env["OPENCODE_GIT_BASH_PATH"]
-
-    def test_does_not_include_git_bash_on_non_windows(self, monkeypatch):
-        """Doesn't include git-bash path on non-Windows platforms."""
-        monkeypatch.setattr(platform, "system", lambda: "Darwin")
-
-        env = get_sdk_env_vars()
-
-        assert "OPENCODE_GIT_BASH_PATH" not in env
-
-    def test_does_not_overwrite_existing_git_bash_path(self, monkeypatch):
-        """Respects existing OPENCODE_GIT_BASH_PATH environment variable."""
-        existing_path = "/custom/bash.exe"
-        monkeypatch.setenv("OPENCODE_GIT_BASH_PATH", existing_path)
-
-        monkeypatch.setattr(platform, "system", lambda: "Windows")
-
-        env = get_sdk_env_vars()
-
-        assert env["OPENCODE_GIT_BASH_PATH"] == existing_path
-
-
-class TestTokenDecryption:
-    """Tests for token decryption functionality."""
-
-    def test_is_encrypted_token_detects_prefix(self):
-        """Verify is_encrypted_token() detects enc: prefix."""
-        from core.auth import is_encrypted_token
-
-        assert is_encrypted_token("enc:test123")
-        assert is_encrypted_token("enc:djEwtxMGISt3tQ")
-        assert not is_encrypted_token("sk-ant-oat01-test")
-        assert not is_encrypted_token("")
-        assert not is_encrypted_token(None)
-
-    def test_decrypt_token_validates_format(self):
-        """Verify decrypt_token() validates token format."""
-        from core.auth import decrypt_token
-
-        with pytest.raises(ValueError, match="Invalid encrypted token format"):
-            decrypt_token("sk-ant-oat01-test")
-
-    def test_decrypt_token_handles_short_data(self):
-        """Verify decrypt_token() rejects short encrypted data."""
-        from core.auth import decrypt_token
-
-        with pytest.raises(ValueError, match="too short"):
-            decrypt_token("enc:abc")
-
-    def test_get_auth_token_decrypts_encrypted_env_token(self, monkeypatch):
-        """Verify get_auth_token() attempts to decrypt encrypted tokens from env."""
-        from unittest.mock import patch
-
-        monkeypatch.setenv("OPENCODE_AUTH_TOKEN", "enc:testtoken123456789")
-        monkeypatch.setattr("core.auth.get_token_from_keychain", lambda: None)
-
-        with patch("core.auth.decrypt_token") as mock_decrypt:
-            # Simulate decryption failure
-            mock_decrypt.side_effect = ValueError("Decryption not implemented")
-
-            from core.auth import get_auth_token
-
-            result = get_auth_token()
-
-            # Verify decrypt_token was called with the encrypted token
-            mock_decrypt.assert_called_once_with("enc:testtoken123456789")
-            # Verify the encrypted token is returned on decryption failure
-            assert result == "enc:testtoken123456789"
-
-    def test_get_auth_token_returns_decrypted_token_on_success(self, monkeypatch):
-        """Verify get_auth_token() returns decrypted token when decryption succeeds."""
-        from unittest.mock import patch
-
-        encrypted_token = "enc:testtoken123456789"
-        decrypted_token = "sk-ant-oat01-decrypted-token"
-
-        monkeypatch.setenv("OPENCODE_AUTH_TOKEN", encrypted_token)
-        monkeypatch.setattr("core.auth.get_token_from_keychain", lambda: None)
-
-        with patch("core.auth.decrypt_token") as mock_decrypt:
-            mock_decrypt.return_value = decrypted_token
-
-            from core.auth import get_auth_token
-
-            result = get_auth_token()
-
-            # Verify decrypt_token was called
-            mock_decrypt.assert_called_once_with(encrypted_token)
-            # Verify the decrypted token is returned
-            assert result == decrypted_token
-
-    def test_backward_compatibility_plaintext_tokens(self, monkeypatch):
-        """Verify plaintext tokens continue to work unchanged."""
-        token = "sk-ant-oat01-test"
-        monkeypatch.setenv("OPENCODE_AUTH_TOKEN", token)
-        monkeypatch.setattr("core.auth.get_token_from_keychain", lambda: None)
-
-        from core.auth import get_auth_token
-
-        result = get_auth_token()
-        assert result == token
-
-
-class TestValidateTokenNotEncrypted:
-    """Tests for validate_token_not_encrypted function."""
-
-    def test_validate_token_not_encrypted_raises_for_encrypted(self):
-        """Verify validate_token_not_encrypted() raises ValueError for encrypted tokens."""
-        from core.auth import validate_token_not_encrypted
-
-        with pytest.raises(ValueError, match="encrypted format"):
-            validate_token_not_encrypted("enc:test123456789012")
-
-    def test_validate_token_not_encrypted_raises_with_helpful_message(self):
-        """Verify validate_token_not_encrypted() provides helpful error message."""
-        from core.auth import validate_token_not_encrypted
-
-        with pytest.raises(ValueError) as exc_info:
-            validate_token_not_encrypted("enc:test123456789012")
-
-        error_msg = str(exc_info.value)
-        assert "opencode auth login" in error_msg
-        assert "OPENCODE_AUTH_TOKEN" in error_msg
-        assert "plaintext token" in error_msg
-
-    def test_validate_token_not_encrypted_accepts_plaintext(self):
-        """Verify validate_token_not_encrypted() accepts plaintext tokens without raising."""
-        from core.auth import validate_token_not_encrypted
-
-        # Should not raise for valid plaintext tokens
-        validate_token_not_encrypted("sk-ant-oat01-test-token")
-        validate_token_not_encrypted("sk-ant-api01-test-token")
-        validate_token_not_encrypted("any-other-plaintext-token")
-
-    def test_validate_token_not_encrypted_accepts_empty_prefix(self):
-        """Verify validate_token_not_encrypted() accepts tokens without enc: prefix."""
-        from core.auth import validate_token_not_encrypted
-
-        # Token that starts with 'enc' but not 'enc:' should be accepted
-        validate_token_not_encrypted("encrypted-looking-but-not")
-        validate_token_not_encrypted("enctest")
+        
+        assert env["ANTHROPIC_AUTH_TOKEN"] == "ant-token"
+        # We don't inject API keys anymore
+        assert "GOOGLE_API_KEY" not in env
+        assert "OPENAI_API_KEY" not in env

@@ -71,7 +71,7 @@ from ui import (
 )
 
 # Configuration - uses shorthand that resolves via API Profile if configured
-DEFAULT_MODEL = "sonnet"  # Changed from "opus" (fix #433)
+DEFAULT_MODEL = "gemini-3-flash-preview"
 
 
 def setup_environment() -> Path:
@@ -128,7 +128,11 @@ def find_spec(project_dir: Path, spec_identifier: str) -> Path | None:
     if worktree_base.exists():
         # Try exact match in worktree
         worktree_spec = (
-            worktree_base / spec_identifier / ".AutoOpenCode" / "specs" / spec_identifier
+            worktree_base
+            / spec_identifier
+            / ".AutoOpenCode"
+            / "specs"
+            / spec_identifier
         )
         if worktree_spec.exists() and (worktree_spec / "spec.md").exists():
             return worktree_spec

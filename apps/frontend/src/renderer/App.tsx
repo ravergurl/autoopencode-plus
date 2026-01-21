@@ -892,14 +892,35 @@ export function App() {
                 {activeView === 'agent-tools' && <AgentTools />}
               </>
             ) : (
-              <WelcomeScreen
+               <WelcomeScreen
                 projects={projects}
                 onNewProject={handleAddProject}
                 onOpenProject={handleAddProject}
                 onSelectProject={(projectId) => {
                   openProjectTab(projectId);
                 }}
+                onImportAutoClaude={async () => {
+                  try {
+                    const path = await window.electronAPI.selectDirectory();
+                    if (path) {
+                      const result = await window.electronAPI.migrateFromAutoClaude(path);
+                      if (result.success) {
+                        // Refresh projects list
+                        await loadProjects();
+                        // Find the newly added project (it's added to store by migrate IPC)
+                        // but loadProjects might take a moment.
+                        // The store is updated in loadProjects.
+                      } else {
+                        // Show error toast
+                        console.error('Migration failed:', result.error);
+                      }
+                    }
+                  } catch (error) {
+                    console.error('Failed to import from AutoClaude:', error);
+                  }
+                }}
               />
+
             )}
           </main>
         </div>

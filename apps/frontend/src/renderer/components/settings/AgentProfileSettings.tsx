@@ -1,30 +1,25 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Brain, Scale, Zap, Check, Sparkles, ChevronDown, ChevronUp, RotateCcw, Settings2 } from 'lucide-react';
+import { Brain, Scale, Zap, Check, Sparkles, ChevronDown, ChevronUp, RotateCcw, Settings2, RefreshCw, LogIn, AlertCircle } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import {
   DEFAULT_AGENT_PROFILES,
-  AVAILABLE_MODELS,
+  AVAILABLE_MODELS as CONSTANT_MODELS,
   THINKING_LEVELS,
   DEFAULT_PHASE_MODELS,
   DEFAULT_PHASE_THINKING
 } from '../../../shared/constants';
 import { useSettingsStore, saveSettings } from '../../stores/settings-store';
+import { useOpenCodeProfileStore } from '../../stores/opencode-profile-store';
 import { SettingsSection } from './SettingsSection';
 import { Label } from '../ui/label';
 import { Button } from '../ui/button';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue
-} from '../ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { AuthPromptDialog } from './AuthPromptDialog';
+import { ProfileEditDialog } from './ProfileEditDialog';
 import type { AgentProfile, PhaseModelConfig, PhaseThinkingConfig, ModelTypeShort, ThinkingLevel } from '../../../shared/types/settings';
 
-/**
- * Icon mapping for agent profile icons
- */
+// Icon mapping for agent profile icons
 const iconMap: Record<string, React.ElementType> = {
   Brain,
   Scale,
@@ -35,6 +30,11 @@ const iconMap: Record<string, React.ElementType> = {
 
 const PHASE_KEYS: Array<keyof PhaseModelConfig> = ['spec', 'planning', 'coding', 'qa'];
 
+interface OpenCodeModel {
+  modelId: string;
+  name: string;
+}
+
 /**
  * Agent Profile Settings component
  * Displays preset agent profiles for quick model/thinking level configuration
@@ -43,14 +43,78 @@ const PHASE_KEYS: Array<keyof PhaseModelConfig> = ['spec', 'planning', 'coding',
 export function AgentProfileSettings() {
   const { t } = useTranslation('settings');
   const settings = useSettingsStore((state) => state.settings);
+  const profiles = useSettingsStore((state) => state.profiles);
+  const opencodeProfiles = useOpenCodeProfileStore((state) => state.profiles);
   const selectedProfileId = settings.selectedAgentProfile || 'auto';
   const [showPhaseConfig, setShowPhaseConfig] = useState(true);
+  const [opencodeModels, setOpencodeModels] = useState<OpenCodeModel[]>([]);
+  const [isLoadingModels, setIsLoadingModels] = useState(false);
+  const [isAuthPromptOpen, setIsAuthPromptOpen] = useState(false);
+  const [isProfileDialogOpen, setIsProfileDialogOpen] = useState(false);
+
+  // Check if any authentication is set up (either opencode profiles or API profiles)
+  const isAuthenticated = useMemo(() => {
+    const hasOpencodeAuth = opencodeProfiles.some(p => p.oauthToken || (p.isDefault && p.isAuthenticated));
+    const hasApiProfiles = profiles.length > 0;
+    return hasOpencodeAuth || hasApiProfiles;
+  }, [opencodeProfiles, profiles]);
+
+  // Combine constant models with dynamically fetched models
+  const allModels = useMemo(() => {
+    const models = [...CONSTANT_MODELS];
+    
+    // Add models from OpenCode that aren't already in the constant list
+    opencodeModels.forEach(ocm => {
+      // Avoid duplicates based on value/modelId
+      if (!models.some(m => m.value === ocm.modelId)) {
+        models.push({ value: ocm.modelId as ModelTypeShort, label: ocm.name });
+      }
+    });
+    
+    return models;
+  }, [opencodeModels]);
+
+  // Fetch models from OpenCode CLI
+  const fetchOpenCodeModels = async () => {
+    if (!isAuthenticated) {
+      setIsAuthPromptOpen(true);
+      return;
+    }
+    
+    setIsLoadingModels(true);
+    try {
+      const result = await window.electronAPI.getOpenCodeModels();
+      if (result.success && result.data) {
+        setOpencodeModels(result.data);
+      }
+    } catch (err) {
+      console.error('Failed to fetch OpenCode models:', err);
+    } finally {
+      setIsLoadingModels(false);
+    }
+  };
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      fetchOpenCodeModels();
+    }
+  }, [isAuthenticated]);
+
+  const handleSelectOAuth = () => {
+    // Navigate to integrations settings to add an OpenCode profile
+    window.dispatchEvent(new CustomEvent('open-app-settings', { detail: 'integrations' }));
+  };
+
+  const handleSelectApiKey = () => {
+    setIsProfileDialogOpen(true);
+  };
 
   // Find the selected profile
   const selectedProfile = useMemo(() =>
     DEFAULT_AGENT_PROFILES.find(p => p.id === selectedProfileId) || DEFAULT_AGENT_PROFILES[0],
     [selectedProfileId]
   );
+
 
   // Get profile's default phase config
   const profilePhaseModels = selectedProfile.phaseModels || DEFAULT_PHASE_MODELS;
@@ -115,7 +179,7 @@ export function AgentProfileSettings() {
    * Get human-readable model label
    */
   const getModelLabel = (modelValue: string): string => {
-    const model = AVAILABLE_MODELS.find((m) => m.value === modelValue);
+    const model = allModels.find((m) => m.value === modelValue);
     return model?.label || modelValue;
   };
 
@@ -199,127 +263,191 @@ export function AgentProfileSettings() {
   };
 
   return (
-    <SettingsSection
-      title={t('agentProfile.title')}
-      description={t('agentProfile.sectionDescription')}
-    >
-      <div className="space-y-4">
-        {/* Description */}
-        <div className="rounded-lg bg-muted/50 p-3">
-          <p className="text-xs text-muted-foreground">
-            {t('agentProfile.profilesInfo')}
-          </p>
-        </div>
-
-        {/* Profile cards - 2 column grid on larger screens */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-          {DEFAULT_AGENT_PROFILES.map(renderProfileCard)}
-        </div>
-
-        {/* Phase Configuration - shown for all profiles */}
-        <div className="mt-6 rounded-lg border border-border bg-card">
-          {/* Header - Collapsible */}
-          <button
-            type="button"
-            onClick={() => setShowPhaseConfig(!showPhaseConfig)}
-            className="flex w-full items-center justify-between p-4 text-left hover:bg-muted/50 transition-colors rounded-t-lg"
-          >
-            <div>
-              <h4 className="font-medium text-sm text-foreground">{t('agentProfile.phaseConfiguration')}</h4>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                {t('agentProfile.phaseConfigurationDescription')}
-              </p>
-            </div>
-            {showPhaseConfig ? (
-              <ChevronUp className="h-4 w-4 text-muted-foreground" />
-            ) : (
-              <ChevronDown className="h-4 w-4 text-muted-foreground" />
-            )}
-          </button>
-
-          {/* Phase Configuration Content */}
-          {showPhaseConfig && (
-            <div className="border-t border-border p-4 space-y-4">
-              {/* Reset button - shown when customized */}
-              {hasCustomConfig && (
-                <div className="flex justify-end">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={handleResetToProfileDefaults}
-                    className="text-xs h-7"
-                  >
-                    <RotateCcw className="h-3 w-3 mr-1.5" />
-                    {t('agentProfile.resetToProfileDefaults', { profile: selectedProfile.name })}
-                  </Button>
-                </div>
-              )}
-
-              {/* Phase Configuration Grid */}
-              <div className="space-y-4">
-                {PHASE_KEYS.map((phase) => (
-                  <div key={phase} className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <Label className="text-sm font-medium text-foreground">
-                        {t(`agentProfile.phases.${phase}.label`)}
-                      </Label>
-                      <span className="text-xs text-muted-foreground">
-                        {t(`agentProfile.phases.${phase}.description`)}
-                      </span>
-                    </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      {/* Model Select */}
-                      <div className="space-y-1">
-                        <Label className="text-xs text-muted-foreground">{t('agentProfile.model')}</Label>
-                        <Select
-                          value={currentPhaseModels[phase]}
-                          onValueChange={(value) => handlePhaseModelChange(phase, value as ModelTypeShort)}
-                        >
-                          <SelectTrigger className="h-9">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {AVAILABLE_MODELS.map((m) => (
-                              <SelectItem key={m.value} value={m.value}>
-                                {m.label}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      {/* Thinking Level Select */}
-                      <div className="space-y-1">
-                        <Label className="text-xs text-muted-foreground">{t('agentProfile.thinkingLevel')}</Label>
-                        <Select
-                          value={currentPhaseThinking[phase]}
-                          onValueChange={(value) => handlePhaseThinkingChange(phase, value as ThinkingLevel)}
-                        >
-                          <SelectTrigger className="h-9">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {THINKING_LEVELS.map((level) => (
-                              <SelectItem key={level.value} value={level.value}>
-                                {level.label}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
-                  </div>
-                ))}
+    <>
+      <SettingsSection
+        title={t('agentProfile.title')}
+        description={t('agentProfile.sectionDescription')}
+      >
+        <div className="space-y-4">
+          {/* Description */}
+          {!isAuthenticated && (
+            <div className="rounded-lg bg-amber-500/10 border border-amber-500/20 p-3 flex items-start gap-3">
+              <AlertCircle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+              <div>
+                <p className="text-xs font-medium text-amber-700 dark:text-amber-400">
+                  {t('agentProfile.authRequiredTitle')}
+                </p>
+                <p className="text-[10px] text-amber-600 dark:text-amber-500 mt-0.5">
+                  {t('agentProfile.authRequiredDescription')}
+                </p>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="mt-2 h-7 text-[10px] border-amber-500/30 hover:bg-amber-500/10"
+                  onClick={() => setIsAuthPromptOpen(true)}
+                >
+                  <LogIn className="h-3 w-3 mr-1" />
+                  {t('agentProfile.connectAccount')}
+                </Button>
               </div>
-
-              {/* Info note */}
-              <p className="text-[10px] text-muted-foreground mt-4 pt-3 border-t border-border">
-                {t('agentProfile.phaseConfigNote')}
-              </p>
             </div>
           )}
-        </div>
 
-      </div>
-    </SettingsSection>
+          <div className="rounded-lg bg-muted/50 p-3">
+            <p className="text-xs text-muted-foreground">
+              {t('agentProfile.profilesInfo')}
+            </p>
+          </div>
+
+          {/* Profile cards - 2 column grid on larger screens */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            {DEFAULT_AGENT_PROFILES.map(renderProfileCard)}
+          </div>
+
+          {/* Phase Configuration - shown for all profiles */}
+          <div className="mt-6 rounded-lg border border-border bg-card">
+            {/* Header - Collapsible */}
+            <button
+              type="button"
+              onClick={() => setShowPhaseConfig(!showPhaseConfig)}
+              className="flex w-full items-center justify-between p-4 text-left hover:bg-muted/50 transition-colors rounded-t-lg"
+            >
+              <div>
+                <h4 className="font-medium text-sm text-foreground">{t('agentProfile.phaseConfiguration')}</h4>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  {t('agentProfile.phaseConfigurationDescription')}
+                </p>
+              </div>
+              {showPhaseConfig ? (
+                <ChevronUp className="h-4 w-4 text-muted-foreground" />
+              ) : (
+                <ChevronDown className="h-4 w-4 text-muted-foreground" />
+              )}
+            </button>
+
+            {/* Phase Configuration Content */}
+            {showPhaseConfig && (
+              <div className="border-t border-border p-4 space-y-4">
+                {/* Reset button - shown when customized */}
+                {hasCustomConfig && (
+                  <div className="flex justify-end">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleResetToProfileDefaults}
+                      className="text-xs h-7"
+                    >
+                      <RotateCcw className="h-3 w-3 mr-1.5" />
+                      {t('agentProfile.resetToProfileDefaults', { profile: selectedProfile.name })}
+                    </Button>
+                  </div>
+                )}
+
+                {/* Phase Configuration Grid */}
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between pb-2 border-b border-border/50">
+                     <div className="flex items-center gap-2">
+                       <Settings2 className="h-4 w-4 text-muted-foreground" />
+                       <span className="text-sm font-medium">{t('agentProfile.allAvailableModels')}</span>
+                     </div>
+                     <Button 
+                       variant="ghost" 
+                       size="sm" 
+                       onClick={fetchOpenCodeModels} 
+                       disabled={isLoadingModels}
+                       className="h-7 px-2 text-xs"
+                     >
+                       {isLoadingModels ? (
+                         <RefreshCw className="h-3 w-3 animate-spin mr-1" />
+                       ) : (
+                         <RefreshCw className="h-3 w-3 mr-1" />
+                       )}
+                       {t('agentProfile.refreshModels')}
+                     </Button>
+                  </div>
+                  {PHASE_KEYS.map((phase) => (
+
+                    <div key={phase} className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <Label className="text-sm font-medium text-foreground">
+                          {t(`agentProfile.phases.${phase}.label`)}
+                        </Label>
+                        <span className="text-xs text-muted-foreground">
+                          {t(`agentProfile.phases.${phase}.description`)}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        {/* Model Select */}
+                        <div className="space-y-1">
+                          <Label className="text-xs text-muted-foreground">{t('agentProfile.model')}</Label>
+                          <Select
+                            value={currentPhaseModels[phase]}
+                            onValueChange={(value) => handlePhaseModelChange(phase, value as ModelTypeShort)}
+                          >
+                            <SelectTrigger className="h-9">
+                              <SelectValue />
+                            </SelectTrigger>
+                             <SelectContent>
+                              {allModels.map((m) => (
+                                <SelectItem key={m.value} value={m.value}>
+                                  {m.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+
+                          </Select>
+                        </div>
+                        {/* Thinking Level Select */}
+                        <div className="space-y-1">
+                          <Label className="text-xs text-muted-foreground">{t('agentProfile.thinkingLevel')}</Label>
+                          <Select
+                            value={currentPhaseThinking[phase]}
+                            onValueChange={(value) => handlePhaseThinkingChange(phase, value as ThinkingLevel)}
+                          >
+                            <SelectTrigger className="h-9">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {THINKING_LEVELS.map((level) => (
+                                <SelectItem key={level.value} value={level.value}>
+                                  {level.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Info note */}
+                <p className="text-[10px] text-muted-foreground mt-4 pt-3 border-t border-border">
+                  {t('agentProfile.phaseConfigNote')}
+                </p>
+              </div>
+            )}
+          </div>
+
+        </div>
+      </SettingsSection>
+
+      <AuthPromptDialog
+        open={isAuthPromptOpen}
+        onOpenChange={setIsAuthPromptOpen}
+        onSelectOAuth={handleSelectOAuth}
+        onSelectApiKey={handleSelectApiKey}
+      />
+
+      <ProfileEditDialog
+        open={isProfileDialogOpen}
+        onOpenChange={setIsProfileDialogOpen}
+        onSaved={() => {
+          setIsProfileDialogOpen(false);
+          // Refresh models after saving a profile
+          fetchOpenCodeModels();
+        }}
+      />
+    </>
   );
 }

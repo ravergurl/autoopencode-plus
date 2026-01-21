@@ -1,4 +1,4 @@
-import { FolderOpen, FolderPlus, Clock, ChevronRight, Folder } from 'lucide-react';
+import { FolderOpen, FolderPlus, Clock, ChevronRight, Folder, Import } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
@@ -11,15 +11,18 @@ interface WelcomeScreenProps {
   onNewProject: () => void;
   onOpenProject: () => void;
   onSelectProject: (projectId: string) => void;
+  onImportAutoClaude?: () => void;
 }
 
 export function WelcomeScreen({
   projects,
   onNewProject,
   onOpenProject,
-  onSelectProject
+  onSelectProject,
+  onImportAutoClaude
 }: WelcomeScreenProps) {
   const { t } = useTranslation(['welcome', 'common']);
+
 
   // Sort projects by updatedAt (most recent first)
   const recentProjects = [...projects]
@@ -54,7 +57,7 @@ export function WelcomeScreen({
         </div>
 
         {/* Action Buttons */}
-        <div className="flex gap-4 justify-center mb-10">
+        <div className="flex flex-wrap gap-4 justify-center mb-10">
           <Button
             size="lg"
             onClick={onNewProject}
@@ -72,7 +75,19 @@ export function WelcomeScreen({
             <FolderOpen className="h-5 w-5" />
             {t('welcome:actions.openProject')}
           </Button>
+          {onImportAutoClaude && (
+            <Button
+              size="lg"
+              variant="outline"
+              onClick={onImportAutoClaude}
+              className="gap-2 px-6 border-primary/30 hover:border-primary/50 hover:bg-primary/5"
+            >
+              <Import className="h-5 w-5 text-primary" />
+              Import from AutoClaude
+            </Button>
+          )}
         </div>
+
 
         {/* Recent Projects Section */}
         {recentProjects.length > 0 && (

@@ -112,7 +112,13 @@ export interface OpenCodeCodeAPI {
    * Updates settings and CLI tool manager cache
    */
   setOpenCodeCodeActivePath: (cliPath: string) => Promise<OpenCodeCodeSetActivePathResult>;
+
+  /**
+   * Get all available models from OpenCode CLI
+   */
+  getOpenCodeModels: (provider?: string) => Promise<{ success: boolean; data?: { modelId: string; name: string }[]; error?: string }>;
 }
+
 
 /**
  * Creates the OpenCode CLI API implementation
@@ -135,4 +141,8 @@ export const createOpenCodeCodeAPI = (): OpenCodeCodeAPI => ({
 
   setOpenCodeCodeActivePath: (cliPath: string): Promise<OpenCodeCodeSetActivePathResult> =>
     invokeIpc(IPC_CHANNELS.OPENCODE_CODE_SET_ACTIVE_PATH, cliPath),
+
+  getOpenCodeModels: (provider?: string) =>
+    invokeIpc(IPC_CHANNELS.OPENCODE_CODE_GET_MODELS, provider),
 });
+

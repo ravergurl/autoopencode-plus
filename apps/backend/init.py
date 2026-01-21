@@ -251,4 +251,4 @@ def init_auto_opencode_dir(project_dir: Path) -> tuple[Path, bool]:
             gitignore_updated = len(added) > 0
             marker.touch()
 
-    retu
+    return auto_opencode_dir, gitignore_updated

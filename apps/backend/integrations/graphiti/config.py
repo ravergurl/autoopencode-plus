@@ -112,8 +112,8 @@ class GraphitiConfig:
 
     # Core settings
     enabled: bool = False
-    llm_provider: str = "openai"
-    embedder_provider: str = "openai"
+    llm_provider: str = "google"
+    embedder_provider: str = "google"
 
     # Database settings (LadybugDB - embedded, no Docker required)
     database: str = DEFAULT_DATABASE
@@ -163,9 +163,9 @@ class GraphitiConfig:
         enabled = enabled_str in ("true", "1", "yes")
 
         # Provider selection
-        llm_provider = os.environ.get("GRAPHITI_LLM_PROVIDER", "openai").lower()
+        llm_provider = os.environ.get("GRAPHITI_LLM_PROVIDER", "google").lower()
         embedder_provider = os.environ.get(
-            "GRAPHITI_EMBEDDER_PROVIDER", "openai"
+            "GRAPHITI_EMBEDDER_PROVIDER", "google"
         ).lower()
 
         # Database settings (LadybugDB - embedded)
